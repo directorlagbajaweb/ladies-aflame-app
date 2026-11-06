@@ -1,5 +1,5 @@
 {
-  "name": "grace-app",
+  "name": "ladies-aflame-app",
   "main": "expo-router/entry",
   "version": "1.0.0",
   "dependencies": {
@@ -39,11 +39,14 @@
     "typescript": "~6.0.3"
   },
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/design-reference/"
+    ]
   },
   "scripts": {
     "start": "expo start",
-    "reset-project": "node ./scripts/reset-project.js",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",

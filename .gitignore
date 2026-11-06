@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# Figma Make prototype: reference only, never committed
+design-reference/

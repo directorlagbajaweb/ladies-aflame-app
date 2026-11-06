@@ -13,10 +13,10 @@ export type Entry = {
 // What is written to AsyncStorage: same shape, but `text` is ciphertext.
 type StoredEntry = Entry;
 
-const ENTRIES_KEY = 'grace.entries';
-const ENCRYPTION_KEY_NAME = 'grace.encryptionKey';
+// Entries are kept until the person deletes them; there is no automatic expiry.
+export const ENTRIES_KEY = 'ladiesaflame.entries';
+const ENCRYPTION_KEY_NAME = 'ladiesaflame.encryptionKey';
 const KEY_BYTES = 32;
-export const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 
 let cachedKey: string | null = null;
 
@@ -80,11 +80,4 @@ export async function getAllEntries(): Promise<Entry[]> {
 
 export async function clearAllEntries(): Promise<void> {
   await AsyncStorage.removeItem(ENTRIES_KEY);
-}
-
-// Deletes entries older than 30 days. Runs on every launch (see app/_layout.tsx).
-export async function deleteOldEntries(now: number = Date.now()): Promise<void> {
-  const entries = await readStored();
-  const kept = entries.filter((entry) => now - entry.createdAt <= RETENTION_MS);
-  if (kept.length !== entries.length) await writeStored(kept);
 }

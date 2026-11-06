@@ -2,13 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { decrypt, encrypt } from '@/utils/encrypt';
 
-import {
-  clearAllEntries,
-  deleteOldEntries,
-  getAllEntries,
-  RETENTION_MS,
-  saveEntry,
-} from './storage';
+import { clearAllEntries, ENTRIES_KEY, getAllEntries, getOrCreateKey, saveEntry } from './storage';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
@@ -44,31 +38,32 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-describe('deleteOldEntries', () => {
-  it('deletes entries older than 30 days and keeps newer ones', async () => {
+describe('retention', () => {
+  it('keeps old entries: nothing expires after 30 days or a year', async () => {
+    await saveAt('400 days old', NOW - 400 * DAY);
     await saveAt('45 days old', NOW - 45 * DAY);
     await saveAt('31 days old', NOW - 31 * DAY);
     await saveAt('29 days old', NOW - 29 * DAY);
-    await saveAt('today', NOW);
 
-    await deleteOldEntries(NOW);
-
-    const texts = (await getAllEntries()).map((e) => e.text);
-    expect(texts).toEqual(['29 days old', 'today']);
-  });
-
-  it('keeps an entry exactly 30 days old and deletes one a millisecond older', async () => {
-    await saveAt('exactly 30 days', NOW - RETENTION_MS);
-    await saveAt('30 days and 1ms', NOW - RETENTION_MS - 1);
-
-    await deleteOldEntries(NOW);
+    jest.setSystemTime(NOW);
 
     const texts = (await getAllEntries()).map((e) => e.text);
-    expect(texts).toEqual(['exactly 30 days']);
+    expect(texts).toEqual(['400 days old', '45 days old', '31 days old', '29 days old']);
   });
 
-  it('does nothing when there are no entries', async () => {
-    await expect(deleteOldEntries(NOW)).resolves.toBeUndefined();
+  it('keeps old entries across a relaunch with the same stored key', async () => {
+    await saveAt('from last year', NOW - 365 * DAY);
+
+    // Simulate a later launch: launch work only loads the key, it never prunes.
+    jest.setSystemTime(NOW + 30 * DAY);
+    await getOrCreateKey();
+    await saveAt('today', NOW + 30 * DAY);
+
+    const texts = (await getAllEntries()).map((e) => e.text);
+    expect(texts).toEqual(['from last year', 'today']);
+  });
+
+  it('returns an empty list when there are no entries', async () => {
     expect(await getAllEntries()).toEqual([]);
   });
 });
@@ -77,7 +72,7 @@ describe('saveEntry / clearAllEntries', () => {
   it('stores text encrypted, never as plain text', async () => {
     await saveAt('I feel so alone tonight', NOW);
 
-    const raw = (await AsyncStorage.getItem('grace.entries')) ?? '';
+    const raw = (await AsyncStorage.getItem(ENTRIES_KEY)) ?? '';
     expect(raw).not.toContain('alone');
     expect((await getAllEntries())[0].text).toBe('I feel so alone tonight');
   });
@@ -93,9 +88,9 @@ describe('saveEntry / clearAllEntries', () => {
 
   it('skips entries that cannot be decrypted, such as old XOR entries', async () => {
     await saveAt('readable', NOW);
-    const stored = JSON.parse((await AsyncStorage.getItem('grace.entries')) ?? '[]');
+    const stored = JSON.parse((await AsyncStorage.getItem(ENTRIES_KEY)) ?? '[]');
     stored.push({ id: 'legacy', text: '0a1b2c3d', createdAt: NOW });
-    await AsyncStorage.setItem('grace.entries', JSON.stringify(stored));
+    await AsyncStorage.setItem(ENTRIES_KEY, JSON.stringify(stored));
 
     const texts = (await getAllEntries()).map((e) => e.text);
     expect(texts).toEqual(['readable']);

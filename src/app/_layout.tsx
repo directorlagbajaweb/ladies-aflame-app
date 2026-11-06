@@ -5,7 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Linking from "expo-linking";
 
 import { ONBOARDED_KEY, OnboardingContext } from "@/context/OnboardingContext";
-import { deleteOldEntries, getOrCreateKey } from "@/services/storage";
+import { getOrCreateKey } from "@/services/storage";
 
 // Keep the splash screen up until launch work has finished.
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -26,11 +26,7 @@ export default function RootLayout() {
   const [onboarded, setOnboarded] = useState(false);
 
   useEffect(() => {
-    Promise.all([
-      getOrCreateKey(),
-      deleteOldEntries(),
-      readOnboarded().then(setOnboarded),
-    ])
+    Promise.all([getOrCreateKey(), readOnboarded().then(setOnboarded)])
       .catch(() => {})
       .finally(() => {
         setReady(true);
@@ -56,10 +52,6 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={onboarded}>
           <Stack.Screen name="index" />
-          <Stack.Screen name="response" />
-          <Stack.Screen name="help" />
-          <Stack.Screen name="today" />
-          <Stack.Screen name="settings" />
         </Stack.Protected>
         <Stack.Protected guard={!onboarded}>
           <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />

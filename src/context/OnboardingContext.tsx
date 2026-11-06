@@ -1,9 +1,9 @@
 import { createContext, useContext } from 'react';
 
-export const ONBOARDED_KEY = 'grace.onboarded';
+export const ONBOARDED_KEY = 'ladiesaflame.onboarded';
 
 type OnboardingContextValue = {
-  // Marks onboarding as done; the root layout's route guards then move to the Vent screen.
+  // Marks onboarding as done; the root layout's route guards then move to the Home screen.
   completeOnboarding: () => Promise<void>;
 };
 

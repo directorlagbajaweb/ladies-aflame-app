@@ -1,16 +1,18 @@
 {
   "expo": {
-    "name": "grace-app",
-    "slug": "grace-app",
+    "name": "Ladies Aflame",
+    "slug": "ladies-aflame",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "graceapp",
-    "userInterfaceStyle": "automatic",
+    "scheme": "ladiesaflame",
+    "userInterfaceStyle": "dark",
     "ios": {
+      "bundleIdentifier": "org.ladiesaflame.app",
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "org.ladiesaflame.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
