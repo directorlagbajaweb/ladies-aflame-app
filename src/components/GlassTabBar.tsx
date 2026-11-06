@@ -29,12 +29,31 @@ const TABS: { name: string; label: string; icon: IconName; size: number }[] = [
 // crash). Users who turned on Reduce Transparency get the solid fallback too.
 const glassSupported = isGlassEffectAPIAvailable() && isLiquidGlassAvailable();
 
+// Reduce Transparency is an iOS setting. React Native documents the query and
+// its change event as iOS only, and React Native Web leaves the function out
+// entirely, so feature-detect it. Where it is missing or fails, treat it as off.
 function useReduceTransparency() {
   const [reduce, setReduce] = useState(false);
   useEffect(() => {
-    AccessibilityInfo.isReduceTransparencyEnabled().then(setReduce).catch(() => {});
-    const sub = AccessibilityInfo.addEventListener('reduceTransparencyChanged', setReduce);
-    return () => sub.remove();
+    if (typeof AccessibilityInfo.isReduceTransparencyEnabled !== 'function') return;
+
+    let active = true;
+    AccessibilityInfo.isReduceTransparencyEnabled()
+      .then((enabled) => {
+        if (active) setReduce(enabled);
+      })
+      .catch(() => {});
+
+    let sub: { remove: () => void } | undefined;
+    try {
+      sub = AccessibilityInfo.addEventListener('reduceTransparencyChanged', setReduce);
+    } catch {
+      // No change events on this platform; keep the value read above.
+    }
+    return () => {
+      active = false;
+      sub?.remove();
+    };
   }, []);
   return reduce;
 }
