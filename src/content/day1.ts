@@ -19,7 +19,7 @@ export const DAY_1: DevotionalDay = {
   reference: 'Job 8:7 KJV',
   tags: [
     { label: 'New beginnings' },
-    { label: 'Genesis 1–2', icon: 'book' },
+    { label: 'Genesis 1–2' },
     { label: '1:24', icon: 'headphones' },
   ],
 };

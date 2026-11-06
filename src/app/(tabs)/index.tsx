@@ -4,6 +4,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { TAB_BAR_SPACE } from '@/components/GlassTabBar';
 import { Icon } from '@/components/Icon';
+import { ScriptureText } from '@/components/ScriptureText';
 import {
   CHIP_GLASS,
   COLORS,
@@ -36,6 +37,10 @@ const HEADER_HIT_SLOP = (44 - HOME.headerButtonSize) / 2;
 // verse block sits above the tallest button.
 const ACTIONS_BOTTOM = TAB_BAR_SPACE - HOME.cardInset + HOME.actionsAboveBar;
 const CONTENT_BOTTOM = ACTIONS_BOTTOM + HOME.declarationButton + HOME.contentAboveActions;
+// The verse may grow upward until just below the Day badge (1px borders included).
+const BADGE_BOTTOM =
+  HOME.badgeInset + HOME.badgePaddingY * 2 + TYPE.badge.lineHeight + 2;
+const CONTENT_TOP = BADGE_BOTTOM + HOME.verseTopGap;
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -141,9 +146,8 @@ function Devotional() {
       </View>
 
       <View style={styles.content}>
-        <Text style={styles.verse} numberOfLines={HOME.verseMaxLines}>
-          {day.verse}
-        </Text>
+        {/* Never cut off: grows upward, shrinks to 80%, then scrolls. */}
+        <ScriptureText text={day.verse} style={styles.verse} minScale={HOME.verseMinScale} />
         <View style={styles.reference}>
           <Icon name="book" size={HOME.referenceIconSize} color={WHITE_ALPHA.reference} />
           <Text style={styles.referenceText}>{day.reference}</Text>
@@ -334,6 +338,7 @@ const styles = StyleSheet.create({
   },
   content: {
     position: 'absolute',
+    top: CONTENT_TOP,
     left: HOME.contentInset,
     right: HOME.contentInset,
     bottom: CONTENT_BOTTOM,

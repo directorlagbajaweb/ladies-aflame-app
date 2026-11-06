@@ -115,7 +115,10 @@ export const HOME = {
   badgePaddingY: 7,
   contentInset: 17,
   verseMaxWidth: 318,
-  verseMaxLines: 3,
+  // Long verses shrink to no less than 80% of full size, then scroll.
+  verseMinScale: 0.8,
+  // Gap between the Day badge and the top of the verse area.
+  verseTopGap: 16,
   rowGap: 10,
   referenceIconGap: 7,
   referenceIconSize: 16,
