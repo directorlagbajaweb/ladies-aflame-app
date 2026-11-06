@@ -2,8 +2,20 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { TAB_BAR_SPACE } from '@/components/GlassTabBar';
 import { Icon } from '@/components/Icon';
-import { COLORS, HOME, RADIUS, SPACING, TYPE, WHITE_ALPHA } from '@/constants/theme';
+import {
+  CHIP_GLASS,
+  COLORS,
+  GLASS,
+  HOME,
+  RADIUS,
+  SHADOW,
+  SPACING,
+  TYPE,
+  WHITE_ALPHA,
+} from '@/constants/theme';
+import { DAY_1 } from '@/content/day1';
 
 // Fixed for now: Friday is the only day done. Real progress comes later.
 const WEEK = [
@@ -19,6 +31,12 @@ const WEEK = [
 // Header buttons are 42px; this brings their tap area to 44px.
 const HEADER_HIT_SLOP = (44 - HOME.headerButtonSize) / 2;
 
+// Card-relative positions. The card ends 12px above the screen bottom and runs
+// behind the tab bar, so the buttons sit a fixed gap above the bar, and the
+// verse block sits above the tallest button.
+const ACTIONS_BOTTOM = TAB_BAR_SPACE - HOME.cardInset + HOME.actionsAboveBar;
+const CONTENT_BOTTOM = ACTIONS_BOTTOM + HOME.declarationButton + HOME.contentAboveActions;
+
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
 
@@ -28,6 +46,7 @@ export default function HomeScreen() {
       <Week />
       <View style={styles.card}>
         <CardGradient />
+        <Devotional />
       </View>
     </View>
   );
@@ -111,6 +130,75 @@ function CardGradient() {
     </Svg>
   );
 }
+
+function Devotional() {
+  const day = DAY_1;
+
+  return (
+    <>
+      <View style={styles.badge}>
+        <Text style={styles.badgeText}>{day.badge}</Text>
+      </View>
+
+      <View style={styles.content}>
+        <Text style={styles.verse} numberOfLines={HOME.verseMaxLines}>
+          {day.verse}
+        </Text>
+        <View style={styles.reference}>
+          <Icon name="book" size={HOME.referenceIconSize} color={WHITE_ALPHA.reference} />
+          <Text style={styles.referenceText}>{day.reference}</Text>
+        </View>
+        <View style={styles.tags}>
+          {day.tags.map((tag) => (
+            <View key={tag.label} style={[styles.tag, tag.icon && styles.tagWithIcon]}>
+              {tag.icon && (
+                <Icon name={tag.icon} size={HOME.tagIconSize} color={WHITE_ALPHA.tagText} />
+              )}
+              <Text style={styles.tagText}>{tag.label}</Text>
+            </View>
+          ))}
+        </View>
+      </View>
+
+      <View style={styles.actions}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Journal"
+          style={[styles.glassButton, styles.journalButton]}
+        >
+          <Icon name="journal" size={HOME.journalIconSize} color={COLORS.white} />
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Listen"
+          style={[styles.glassButton, styles.listenButton]}
+        >
+          <Icon name="headphones" size={HOME.listenIconSize} color={COLORS.gold} />
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Declaration"
+          style={styles.declarationButton}
+        >
+          <Icon
+            name="pray"
+            size={HOME.declarationIconSize}
+            strokeWidth={HOME.declarationStroke}
+            color={COLORS.pink}
+          />
+        </Pressable>
+      </View>
+    </>
+  );
+}
+
+const circle = (size: number) => ({
+  width: size,
+  height: size,
+  borderRadius: size / 2,
+  alignItems: 'center' as const,
+  justifyContent: 'center' as const,
+});
 
 const styles = StyleSheet.create({
   screen: {
@@ -228,5 +316,91 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
+  },
+  badge: {
+    position: 'absolute',
+    top: HOME.badgeInset,
+    left: HOME.badgeInset,
+    paddingHorizontal: HOME.badgePaddingX,
+    paddingVertical: HOME.badgePaddingY,
+    borderRadius: RADIUS.pill,
+    borderWidth: 1,
+    borderColor: GLASS.border,
+    backgroundColor: GLASS.fill,
+  },
+  badgeText: {
+    ...TYPE.badge,
+    color: COLORS.white,
+  },
+  content: {
+    position: 'absolute',
+    left: HOME.contentInset,
+    right: HOME.contentInset,
+    bottom: CONTENT_BOTTOM,
+  },
+  verse: {
+    ...TYPE.verse,
+    maxWidth: HOME.verseMaxWidth,
+    color: COLORS.verse,
+  },
+  reference: {
+    marginTop: HOME.rowGap,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: HOME.referenceIconGap,
+  },
+  referenceText: {
+    ...TYPE.reference,
+    color: WHITE_ALPHA.reference,
+  },
+  tags: {
+    marginTop: HOME.rowGap,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: HOME.tagGap,
+  },
+  tag: {
+    height: HOME.tagHeight,
+    paddingHorizontal: HOME.tagPaddingX,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: RADIUS.pill,
+    borderWidth: 1,
+    borderColor: CHIP_GLASS.border,
+    backgroundColor: CHIP_GLASS.fill,
+  },
+  tagWithIcon: {
+    gap: HOME.tagIconGap,
+    paddingLeft: HOME.tagIconPaddingLeft,
+    paddingRight: HOME.tagIconPaddingRight,
+  },
+  tagText: {
+    ...TYPE.tag,
+    color: WHITE_ALPHA.tagText,
+  },
+  actions: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: ACTIONS_BOTTOM,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: HOME.actionGap,
+  },
+  glassButton: {
+    borderWidth: 1,
+    borderColor: GLASS.border,
+    backgroundColor: GLASS.fill,
+    ...SHADOW.glassButton,
+  },
+  journalButton: circle(HOME.journalButton),
+  listenButton: circle(HOME.listenButton),
+  declarationButton: {
+    ...circle(HOME.declarationButton),
+    borderWidth: 1,
+    borderColor: WHITE_ALPHA.declarationBorder,
+    backgroundColor: COLORS.white,
+    ...SHADOW.whiteButton,
   },
 });

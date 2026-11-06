@@ -57,6 +57,7 @@ export const NAV_GLASS = {
 export const RADIUS = {
   card: 20,
   homeCard: 30,
+  pill: 999,
 };
 
 export const SPACING = {
@@ -122,6 +123,8 @@ export const HOME = {
   tagHeight: 25,
   tagPaddingX: 9,
   tagIconGap: 4,
+  tagIconPaddingLeft: 7,
+  tagIconPaddingRight: 8,
   tagIconSize: 12,
   // Gap between the verse block and the tallest action button.
   contentAboveActions: 20,
