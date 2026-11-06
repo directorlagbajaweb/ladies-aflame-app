@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { Platform } from 'react-native';
+import Svg, { Circle, Path, Rect, type SvgProps } from 'react-native-svg';
 
 import { COLORS } from '@/constants/theme';
 
@@ -163,9 +164,22 @@ const ICONS: Record<IconName, Draw> = {
   ),
 };
 
+// Icons are decorative: the button or text next to them carries the label, so
+// screen readers skip them. On web, react-native-svg passes props straight to
+// the <svg> element, where only aria-hidden is valid; `accessible` would be
+// rejected by React as a non-boolean DOM attribute.
+const HIDDEN_FROM_SCREEN_READERS: SvgProps =
+  Platform.OS === 'web'
+    ? { 'aria-hidden': true }
+    : {
+        accessible: false,
+        accessibilityElementsHidden: true, // iOS VoiceOver
+        importantForAccessibility: 'no-hide-descendants', // Android TalkBack
+      };
+
 export function Icon({ name, size = 20, color = COLORS.text, strokeWidth = 1.8 }: IconProps) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" accessible={false}>
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" {...HIDDEN_FROM_SCREEN_READERS}>
       {ICONS[name](color, strokeWidth)}
     </Svg>
   );
