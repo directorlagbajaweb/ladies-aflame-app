@@ -1,4 +1,4 @@
-// Learn more: https://docs.expo.dev/versions/v57.0.0/config/metro/
+// Learn more: https://docs.expo.dev/versions/v58.0.0/config/metro/
 const path = require('path');
 const { getDefaultConfig } = require('expo/metro-config');
 
