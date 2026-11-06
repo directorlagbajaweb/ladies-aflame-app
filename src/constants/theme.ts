@@ -10,6 +10,15 @@ export const COLORS = {
   muted: '#8E8E98',
   pink: '#E91E8C',
   gold: '#C9A84C',
+  // Solid white controls (active tab, play button) with dark content on them.
+  white: '#FFFFFF',
+  onWhite: '#19191B',
+  // Flame mark on the pink app logo.
+  logoMark: '#1B0B13',
+  // Home devotional card, behind its photo.
+  homeCard: '#151313',
+  // Day letters under the Home week row.
+  weekday: '#9B9BA3',
 };
 
 // Frosted glass used for buttons, chips and badges over content.
@@ -22,6 +31,7 @@ export const GLASS = {
 export const NAV_GLASS = {
   fill: 'rgba(28,28,32,0.42)',
   border: 'rgba(255,255,255,0.16)',
+  inactiveIcon: 'rgba(255,255,255,0.85)',
 };
 
 export const RADIUS = {
@@ -44,6 +54,7 @@ export const TYPE = {
     fontSize: 22,
     lineHeight: 28,
     fontWeight: '800',
+    letterSpacing: -0.65,
   },
   body: {
     fontFamily: FONT_FAMILY,

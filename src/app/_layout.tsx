@@ -13,7 +13,7 @@ import { Inter_800ExtraBold } from "@expo-google-fonts/inter/800ExtraBold";
 
 import { ONBOARDED_KEY, OnboardingContext } from "@/context/OnboardingContext";
 import { getOrCreateKey } from "@/services/storage";
-import { FONT_FAMILY } from "@/constants/theme";
+import { COLORS, FONT_FAMILY } from "@/constants/theme";
 
 // Keep the splash screen up until launch work and fonts have finished.
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -76,11 +76,18 @@ export default function RootLayout() {
 
   return (
     <OnboardingContext.Provider value={onboardingContext}>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={onboarded}>
-          <Stack.Screen name="index" />
+      {/*
+        SDK 58: a failing guard redirects instead of removing the screen, and
+        when a guard flips off, that screen's history is dropped. So finishing
+        onboarding lands on the tabs with nothing to swipe back to.
+      */}
+      <Stack
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: COLORS.background } }}
+      >
+        <Stack.Protected guard={onboarded} redirectTo="/onboarding">
+          <Stack.Screen name="(tabs)" />
         </Stack.Protected>
-        <Stack.Protected guard={!onboarded}>
+        <Stack.Protected guard={!onboarded} redirectTo="/">
           <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
         </Stack.Protected>
       </Stack>
