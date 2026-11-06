@@ -19,12 +19,32 @@ export const COLORS = {
   homeCard: '#151313',
   // Day letters under the Home week row.
   weekday: '#9B9BA3',
+  // Home verse text, a touch brighter than body text.
+  verse: '#F7F7F8',
+  // Base colour of the Home card gradient (same as the background).
+  overlay: '#09090A',
+};
+
+// Translucent white used over the dark Home card and header.
+export const WHITE_ALPHA = {
+  headerButtonBorder: 'rgba(255,255,255,0.025)',
+  todayHalo: 'rgba(255,255,255,0.06)',
+  cardBorder: 'rgba(255,255,255,0.08)',
+  reference: 'rgba(255,255,255,0.78)',
+  tagText: 'rgba(255,255,255,0.88)',
+  declarationBorder: 'rgba(255,255,255,0.7)',
 };
 
 // Frosted glass used for buttons, chips and badges over content.
 export const GLASS = {
   fill: 'rgba(255,255,255,0.12)',
   border: 'rgba(255,255,255,0.18)',
+};
+
+// Lighter, smaller glass for the tag chips on the Home card.
+export const CHIP_GLASS = {
+  fill: 'rgba(255,255,255,0.14)',
+  border: 'rgba(255,255,255,0.12)',
 };
 
 // Darker glass for the floating bottom navigation bar.
@@ -43,6 +63,80 @@ export const SPACING = {
   screenX: 22,
 };
 
+export const SHADOW = {
+  glassButton: {
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 9,
+    shadowOffset: { width: 0, height: 7 },
+    elevation: 6,
+  },
+  whiteButton: {
+    shadowColor: '#000',
+    shadowOpacity: 0.28,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
+  },
+};
+
+// Home screen measurements, from the design.
+export const HOME = {
+  // Header
+  topBarHeight: 62,
+  topBarPaddingTop: 9,
+  topBarPaddingBottom: 7,
+  brandGap: 10,
+  logoSize: 31,
+  logoRadius: 9,
+  logoIconSize: 20,
+  headerButtonSize: 42,
+  headerButtonGap: 8,
+  headerIconSize: 19,
+  dotSize: 6,
+  dotInset: 8,
+  dotBorder: 1.5,
+  // This week
+  weekPaddingTop: 13,
+  weekHeadingHeight: 26,
+  weekRowMarginTop: 10,
+  dayGap: 7,
+  daySize: 40,
+  dayLabelGap: 4,
+  dayRing: 1.5,
+  todayRing: 2,
+  checkSize: 17,
+  // Devotional card
+  cardInset: 12,
+  gradientHeight: 430,
+  badgeInset: 15,
+  badgePaddingX: 11,
+  badgePaddingY: 7,
+  contentInset: 17,
+  verseMaxWidth: 318,
+  verseMaxLines: 3,
+  rowGap: 10,
+  referenceIconGap: 7,
+  referenceIconSize: 16,
+  tagGap: 5,
+  tagHeight: 25,
+  tagPaddingX: 9,
+  tagIconGap: 4,
+  tagIconSize: 12,
+  // Gap between the verse block and the tallest action button.
+  contentAboveActions: 20,
+  // Gap between the action buttons and the top of the floating tab bar.
+  actionsAboveBar: 33,
+  actionGap: 17,
+  journalButton: 54,
+  journalIconSize: 23,
+  listenButton: 46,
+  listenIconSize: 21,
+  declarationButton: 62,
+  declarationIconSize: 29,
+  declarationStroke: 1.65,
+};
+
 // Every Inter weight is registered under this one family in the root layout,
 // so pick a weight with `fontWeight`. If the fonts fail to load, React Native
 // falls back to the system font and still honours the weight.
@@ -59,5 +153,50 @@ export const TYPE = {
   body: {
     fontFamily: FONT_FAMILY,
     fontSize: 16,
+  },
+  brand: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 21,
+    lineHeight: 21,
+    fontWeight: '800',
+    letterSpacing: -0.75,
+  },
+  sectionHeading: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 17,
+    lineHeight: 21,
+    fontWeight: '700',
+    letterSpacing: -0.35,
+  },
+  dayLabel: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: '600',
+  },
+  badge: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '700',
+  },
+  verse: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 23,
+    lineHeight: 27,
+    fontWeight: '800',
+    letterSpacing: -0.8,
+  },
+  reference: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 13,
+    lineHeight: 16,
+    fontWeight: '600',
+  },
+  tag: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 10,
+    lineHeight: 12,
+    fontWeight: '600',
   },
 } satisfies Record<string, TextStyle>;
