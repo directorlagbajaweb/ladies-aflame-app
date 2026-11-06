@@ -3,12 +3,36 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Linking from "expo-linking";
+import { useFonts } from "expo-font";
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
+} from "@expo-google-fonts/inter";
 
 import { ONBOARDED_KEY, OnboardingContext } from "@/context/OnboardingContext";
 import { getOrCreateKey } from "@/services/storage";
+import { FONT_FAMILY } from "@/constants/theme";
 
-// Keep the splash screen up until launch work has finished.
+// Keep the splash screen up until launch work and fonts have finished.
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// All the Inter weights the design uses, registered as one family so text
+// picks a face with `fontWeight`.
+const FONTS = [
+  {
+    fontFamily: FONT_FAMILY,
+    fontDefinitions: [
+      { path: Inter_400Regular, weight: 400 },
+      { path: Inter_500Medium, weight: 500 },
+      { path: Inter_600SemiBold, weight: 600 },
+      { path: Inter_700Bold, weight: 700 },
+      { path: Inter_800ExtraBold, weight: 800 },
+    ],
+  },
+];
 
 async function readOnboarded(): Promise<boolean> {
   // TEMP DEV: launching with ?reset=onboarding shows onboarding again. Dev builds only.
@@ -24,15 +48,19 @@ async function readOnboarded(): Promise<boolean> {
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
   const [onboarded, setOnboarded] = useState(false);
+  // On a font error we carry on: text falls back to the system font.
+  const [fontsLoaded, fontError] = useFonts(FONTS);
+  const fontsDone = fontsLoaded || fontError !== null;
 
   useEffect(() => {
     Promise.all([getOrCreateKey(), readOnboarded().then(setOnboarded)])
       .catch(() => {})
-      .finally(() => {
-        setReady(true);
-        SplashScreen.hideAsync().catch(() => {});
-      });
+      .finally(() => setReady(true));
   }, []);
+
+  useEffect(() => {
+    if (ready && fontsDone) SplashScreen.hideAsync().catch(() => {});
+  }, [ready, fontsDone]);
 
   const completeOnboarding = useCallback(async () => {
     try {
@@ -45,7 +73,7 @@ export default function RootLayout() {
 
   const onboardingContext = useMemo(() => ({ completeOnboarding }), [completeOnboarding]);
 
-  if (!ready) return null;
+  if (!ready || !fontsDone) return null;
 
   return (
     <OnboardingContext.Provider value={onboardingContext}>
