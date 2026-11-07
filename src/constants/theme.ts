@@ -263,6 +263,40 @@ export const READER = {
   navButtonHeight: 48,
   navIconSize: 16,
   bottomGap: 24,
+  // A verse opened from search: scrolled near the top, softly highlighted.
+  verseScrollOffset: 12,
+  highlightPadX: 10,
+  highlightPadY: 6,
+  highlightRadius: 12,
+  highlightFill: 'rgba(255,255,255,0.08)',
+};
+
+// Bible search. Not in the design; built from the same parts.
+export const SEARCH = {
+  headerGap: 8,
+  fieldHeight: 48,
+  fieldPaddingLeft: 16,
+  fieldIconSize: 18,
+  fieldIconGap: 10,
+  clearSize: 44,
+  clearIconSize: 16,
+  contentMarginTop: 18,
+  hintGap: 14,
+  chipGap: 8,
+  chipHeight: 36,
+  chipPaddingX: 14,
+  goMarginBottom: 16,
+  goGap: 6,
+  rowMinHeight: 56,
+  rowPaddingY: 12,
+  rowGap: 4,
+  countMarginBottom: 4,
+  limitMarginTop: 16,
+  bottomGap: 24,
+  // Typing must pause this long before a word search runs.
+  debounceMs: 300,
+  minQueryLength: 2,
+  maxResults: 100,
 };
 
 // Write/edit screen. Not in the design; built from the same parts.
@@ -507,6 +541,29 @@ export const TYPE = {
     fontFamily: FONT_FAMILY,
     fontSize: 15,
     lineHeight: 22,
+    fontWeight: '400',
+  },
+  searchInput: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  chip: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 14,
+    lineHeight: 18,
+    fontWeight: '600',
+  },
+  resultReference: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 13,
+    lineHeight: 17,
+    fontWeight: '700',
+  },
+  resultVerse: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 16,
+    lineHeight: 24,
     fontWeight: '400',
   },
   pickerOption: {

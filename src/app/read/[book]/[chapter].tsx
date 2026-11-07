@@ -1,5 +1,12 @@
-import { Fragment, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
@@ -11,19 +18,34 @@ import {
   chapterTitle,
   nextChapter,
   parseChapterRef,
+  parseVerse,
   previousChapter,
   type ChapterRef,
 } from '@/content/bible/navigation';
 
 type Load = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; book: BibleBook };
 
-// One chapter. The route carries only the book id and chapter number; the text
-// comes from the book file, loaded the first time the book is opened.
+// One chapter. The route carries only the book id, chapter number and, from
+// search, an optional verse; the text comes from the book file, loaded the
+// first time the book is opened.
 export default function ReadingScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const params = useLocalSearchParams<{ book: string; chapter: string }>();
+  const params = useLocalSearchParams<{ book: string; chapter: string; verse?: string }>();
   const ref = parseChapterRef(params.book, params.chapter);
+  const verse = ref ? parseVerse(ref, params.verse) : null;
+
+  // Opening at a verse: scroll once both the chapter and the verse are laid out.
+  const scroll = useRef<ScrollViewInstance>(null);
+  const chapterY = useRef<number | null>(null);
+  const verseY = useRef<number | null>(null);
+  const scrolled = useRef(false);
+  const scrollToVerse = () => {
+    if (scrolled.current || chapterY.current === null || verseY.current === null) return;
+    scrolled.current = true;
+    const y = chapterY.current + verseY.current - READER.verseScrollOffset;
+    scroll.current?.scrollTo({ y: Math.max(0, y), animated: false });
+  };
 
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -55,6 +77,7 @@ export default function ReadingScreen() {
 
   return (
     <ScrollView
+      ref={scroll}
       style={styles.screen}
       contentContainerStyle={[
         styles.content,
@@ -81,7 +104,21 @@ export default function ReadingScreen() {
         </View>
       )}
 
-      {ref && load.status === 'ready' && <Chapter book={load.book} chapter={ref.chapter} />}
+      {ref && load.status === 'ready' && (
+        <Chapter
+          book={load.book}
+          chapter={ref.chapter}
+          verse={verse}
+          onChapterLayout={(y) => {
+            chapterY.current = y;
+            scrollToVerse();
+          }}
+          onVerseLayout={(y) => {
+            verseY.current = y;
+            scrollToVerse();
+          }}
+        />
+      )}
 
       {ref && load.status === 'ready' && (previous || next) && (
         <View style={styles.nav}>
@@ -101,14 +138,23 @@ export default function ReadingScreen() {
   );
 }
 
-function Chapter({ book, chapter }: { book: BibleBook; chapter: number }) {
+type ChapterProps = {
+  book: BibleBook;
+  chapter: number;
+  /** Verse to highlight and scroll to, opened from search. */
+  verse: number | null;
+  onChapterLayout: (y: number) => void;
+  onVerseLayout: (y: number) => void;
+};
+
+function Chapter({ book, chapter, verse, onChapterLayout, onVerseLayout }: ChapterProps) {
   const verses = book.chapters[chapter - 1] ?? [];
   const title = book.titles?.[String(chapter)];
   const headings = book.headings?.[String(chapter)] ?? {};
   // Closing notes after Romans–Hebrews (book.subscription) are hidden for now.
 
   return (
-    <View style={styles.chapter}>
+    <View style={styles.chapter} onLayout={(e) => onChapterLayout(e.nativeEvent.layout.y)}>
       {title && <Text style={styles.psalmTitle}>{title}</Text>}
       {verses.map((text, i) => {
         const n = i + 1;
@@ -117,10 +163,22 @@ function Chapter({ book, chapter }: { book: BibleBook; chapter: number }) {
           <Fragment key={n}>
             {heading && <Text style={styles.heading}>{heading}</Text>}
             {/* Selectable so it can be copied; no line limit, so never cut off. */}
-            <Text selectable style={styles.verse}>
-              <Text style={styles.verseNumber}>{n} </Text>
-              {text}
-            </Text>
+            {n === verse ? (
+              <View
+                style={styles.highlight}
+                onLayout={(e) => onVerseLayout(e.nativeEvent.layout.y)}
+              >
+                <Text selectable style={styles.verse}>
+                  <Text style={styles.verseNumber}>{n} </Text>
+                  {text}
+                </Text>
+              </View>
+            ) : (
+              <Text selectable style={styles.verse}>
+                <Text style={styles.verseNumber}>{n} </Text>
+                {text}
+              </Text>
+            )}
           </Fragment>
         );
       })}
@@ -199,6 +257,17 @@ const styles = StyleSheet.create({
     marginTop: READER.headingMarginTop,
     marginBottom: READER.headingGap - READER.verseGap,
     color: COLORS.gold,
+  },
+  // Padding pushed outwards with negative margins, so the text stays in line.
+  highlight: {
+    marginHorizontal: -READER.highlightPadX,
+    marginVertical: -READER.highlightPadY,
+    paddingHorizontal: READER.highlightPadX,
+    paddingVertical: READER.highlightPadY,
+    borderRadius: READER.highlightRadius,
+    borderWidth: 1,
+    borderColor: GLASS.border,
+    backgroundColor: READER.highlightFill,
   },
   verse: {
     ...TYPE.readerVerse,

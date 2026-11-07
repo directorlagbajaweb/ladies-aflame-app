@@ -21,6 +21,10 @@ import { DAY_1 } from '@/content/day1';
 import { useStreak } from '@/hooks/useStreak';
 
 
+// The design's pink dot on the bell means something new is waiting. Nothing
+// is yet, so it is hidden; set this to true to bring it back.
+const SHOW_BELL_DOT = false;
+
 // Header buttons are 42px; this brings their tap area to 44px.
 const HEADER_HIT_SLOP = (44 - HOME.headerButtonSize) / 2;
 
@@ -65,9 +69,10 @@ function Header() {
       <View style={styles.headerActions}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Search"
+          accessibilityLabel="Search the Bible"
           hitSlop={HEADER_HIT_SLOP}
           style={styles.headerButton}
+          onPress={() => router.push('/search')}
         >
           <Icon name="search" size={HOME.headerIconSize} color={COLORS.text} />
         </Pressable>
@@ -79,7 +84,7 @@ function Header() {
           onPress={() => router.push('/reminders')}
         >
           <Icon name="bell" size={HOME.headerIconSize} color={COLORS.text} />
-          <View style={styles.notificationDot} />
+          {SHOW_BELL_DOT && <View style={styles.notificationDot} />}
         </Pressable>
       </View>
     </View>

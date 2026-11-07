@@ -21,6 +21,7 @@ export const ICON_NAMES = [
   'lock',
   'plus',
   'camera',
+  'close',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
@@ -133,6 +134,10 @@ const ICONS: Record<IconName, Draw> = {
       strokeLinejoin="round"
       d="m9 5.5 6.5 6.5L9 18.5"
     />
+  ),
+  // An X, for clearing a text field.
+  close: (c, w) => (
+    <Path stroke={c} strokeWidth={w} strokeLinecap="round" d="m7 7 10 10M17 7 7 17" />
   ),
   // The chevron mirrored, for the back button on the write screen.
   back: (c, w) => (

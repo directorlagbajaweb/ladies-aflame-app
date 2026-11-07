@@ -64,3 +64,11 @@ export function parseChapterRef(bookParam: unknown, chapterParam: unknown): Chap
   const chapter = Number(chapterParam);
   return chapter <= getBook(book).chapters ? { book, chapter } : null;
 }
+
+/** A verse number from the route, or null if absent or not in this chapter. */
+export function parseVerse(ref: ChapterRef, verseParam: unknown): number | null {
+  if (typeof verseParam !== 'string' || !/^[1-9]\d{0,2}$/.test(verseParam)) return null;
+  const verse = Number(verseParam);
+  const count = BIBLE_INDEX.books.find((b) => b.id === ref.book)?.verses[ref.chapter - 1] ?? 0;
+  return verse <= count ? verse : null;
+}

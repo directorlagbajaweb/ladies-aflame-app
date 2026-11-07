@@ -54,12 +54,12 @@ export default function BibleScreen() {
           </Text>
           <Text style={styles.subtitle}>{BIBLE_INDEX.name}</Text>
         </View>
-        {/* Search comes later; the button does nothing yet. */}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Search Bible"
+          accessibilityLabel="Search the Bible"
           hitSlop={SEARCH_HIT_SLOP}
           style={styles.searchButton}
+          onPress={() => router.push('/search')}
         >
           <Icon name="search" size={BIBLE.searchIconSize} color={COLORS.text} />
         </Pressable>
