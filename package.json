@@ -43,7 +43,8 @@
     "preset": "jest-expo",
     "testPathIgnorePatterns": [
       "/node_modules/",
-      "/design-reference/"
+      "/design-reference/",
+      "/data/"
     ]
   },
   "scripts": {
