@@ -40,6 +40,8 @@ export const WHITE_ALPHA = {
   declaration: 'rgba(255,255,255,0.85)',
   // Barely-there edge on dark cards (Journal cards, Home header buttons).
   faintBorder: 'rgba(255,255,255,0.025)',
+  // Profile streak card fill.
+  streakFill: 'rgba(255,255,255,0.1)',
 };
 
 // Frosted glass used for buttons, chips and badges over content.
@@ -145,6 +147,32 @@ export const JOURNAL = {
   // Gap between the new-entry button and the top of the tab bar.
   newButtonAboveBar: 12,
   plusIconSize: 25,
+};
+
+// Profile tab, from the design.
+export const PROFILE = {
+  screenPaddingTop: 14,
+  // Space left between the footer and the top of the tab bar.
+  bottomGap: 18,
+  headerHeight: 34,
+  identityMarginTop: 9,
+  avatarSize: 96,
+  avatarIconSize: 42,
+  nameMarginTop: 13,
+  taglineAfterName: 2,
+  taglineAfterAvatar: 13,
+  streakMarginTop: 18,
+  streakHeight: 72,
+  streakGap: 8,
+  streakFlameSize: 25,
+  // Top highlight inside the glass streak card.
+  streakHighlight: 'inset 0 1px 0 rgba(255,255,255,0.08)',
+  streakHintGap: 6,
+  listMarginTop: 16,
+  rowHeight: 49,
+  rowPaddingX: 16,
+  chevronSize: 16,
+  footerMarginTop: 17,
 };
 
 // Back arrow used on screens outside the tabs.
@@ -417,6 +445,24 @@ export const TYPE = {
     fontSize: 13,
     lineHeight: 18,
     fontWeight: '600',
+  },
+  tagline: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '500',
+  },
+  streakNumber: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 28,
+    lineHeight: 32,
+    fontWeight: '800',
+  },
+  profileRow: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 15,
+    lineHeight: 20,
+    fontWeight: '500',
   },
   tag: {
     fontFamily: FONT_FAMILY,

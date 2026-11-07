@@ -18,17 +18,8 @@ import {
   WHITE_ALPHA,
 } from '@/constants/theme';
 import { DAY_1 } from '@/content/day1';
+import { useStreak } from '@/hooks/useStreak';
 
-// Fixed for now: Friday is the only day done. Real progress comes later.
-const WEEK = [
-  { label: 'M', name: 'Monday', done: false },
-  { label: 'T', name: 'Tuesday', done: false },
-  { label: 'W', name: 'Wednesday', done: false },
-  { label: 'T', name: 'Thursday', done: false },
-  { label: 'F', name: 'Friday', done: true },
-  { label: 'S', name: 'Saturday', done: false },
-  { label: 'S', name: 'Sunday', done: false },
-];
 
 // Header buttons are 42px; this brings their tap area to 44px.
 const HEADER_HIT_SLOP = (44 - HOME.headerButtonSize) / 2;
@@ -93,9 +84,13 @@ function Header() {
   );
 }
 
+// The real week, Monday to Sunday. A day is done when Prayer was opened that day.
 function Week() {
-  const done = WEEK.filter((d) => d.done).map((d) => d.name);
-  const summary = done.length ? `Done: ${done.join(', ')}` : 'No days done yet';
+  const { week } = useStreak();
+  const done = week.filter((d) => d.done).map((d) => d.name);
+  const summary = done.length
+    ? `This week, done on ${done.join(', ')}`
+    : 'This week, no day done yet';
 
   return (
     <View style={styles.week}>
@@ -105,12 +100,13 @@ function Week() {
         </Text>
       </View>
       <View style={styles.weekRow} accessible accessibilityLabel={summary}>
-        {WEEK.map((day, i) => (
-          <View key={i} style={styles.day}>
-            <View style={[styles.dayCircle, day.done && styles.dayDone]}>
+        {week.map((day) => (
+          <View key={day.key} style={styles.day}>
+            {/* Done: white ring and check. Today, not done yet: white ring only. */}
+            <View style={[styles.dayCircle, (day.done || day.isToday) && styles.dayDone]}>
               {day.done && <Icon name="check" size={HOME.checkSize} color={COLORS.white} />}
             </View>
-            <Text style={styles.dayLabel}>{day.label}</Text>
+            <Text style={styles.dayLabel}>{day.letter}</Text>
           </View>
         ))}
       </View>
