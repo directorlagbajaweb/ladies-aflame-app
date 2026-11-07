@@ -10,6 +10,7 @@ import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
 import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
 import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
 import { Inter_800ExtraBold } from "@expo-google-fonts/inter/800ExtraBold";
+import { Inter_400Regular_Italic } from "@expo-google-fonts/inter/400Regular_Italic";
 
 import { ONBOARDED_KEY, OnboardingContext } from "@/context/OnboardingContext";
 import { getOrCreateKey } from "@/services/storage";
@@ -29,6 +30,8 @@ const FONTS = [
       { path: Inter_600SemiBold, weight: 600 },
       { path: Inter_700Bold, weight: 700 },
       { path: Inter_800ExtraBold, weight: 800 },
+      // Psalm titles in the Bible reader.
+      { path: Inter_400Regular_Italic, weight: 400, style: "italic" as const },
     ],
   },
 ];
@@ -86,8 +89,10 @@ export default function RootLayout() {
       >
         <Stack.Protected guard={onboarded} redirectTo="/onboarding">
           <Stack.Screen name="(tabs)" />
-          {/* Outside the tabs, so the floating bar never shows here. */}
+          {/* Outside the tabs, so the floating bar never shows on these. */}
           <Stack.Screen name="journal-entry" />
+          <Stack.Screen name="read/[book]/index" />
+          <Stack.Screen name="read/[book]/[chapter]" />
         </Stack.Protected>
         <Stack.Protected guard={!onboarded} redirectTo="/">
           <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />

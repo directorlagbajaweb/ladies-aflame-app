@@ -10,6 +10,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
 
+import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/Icon';
 import {
   COLORS,
@@ -128,14 +129,7 @@ export default function JournalEntryScreen() {
           },
         ]}
       >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          style={styles.back}
-          onPress={() => router.back()}
-        >
-          <Icon name="back" size={JOURNAL_ENTRY.backIconSize} color={COLORS.text} />
-        </Pressable>
+        <BackButton fallback="/journal" />
 
         <Text style={styles.title} accessibilityRole="header">
           {isEdit ? 'Edit entry' : 'New entry'}
@@ -189,13 +183,6 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: SPACING.screenX,
-  },
-  back: {
-    width: JOURNAL_ENTRY.backButton,
-    height: JOURNAL_ENTRY.backButton,
-    marginLeft: -(JOURNAL_ENTRY.backButton - JOURNAL_ENTRY.backIconSize) / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   title: {
     ...TYPE.title,

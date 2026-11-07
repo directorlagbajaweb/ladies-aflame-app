@@ -147,10 +147,59 @@ export const JOURNAL = {
   plusIconSize: 25,
 };
 
+// Back arrow used on screens outside the tabs.
+export const BACK_BUTTON = {
+  size: 44,
+  iconSize: 22,
+};
+
+// Bible tab, from the design.
+export const BIBLE = {
+  screenPaddingTop: 14,
+  // Space left between the last row and the top of the tab bar.
+  bottomGap: 24,
+  subtitleGap: 4,
+  searchButton: 42,
+  searchIconSize: 19,
+  toggleMarginTop: 22,
+  toggleGap: 8,
+  toggleHeight: 38,
+  togglePaddingX: 16,
+  listMarginTop: 20,
+  rowHeight: 58,
+  rowPaddingX: 16,
+  metaGap: 8,
+  chevronSize: 16,
+  divider: 1,
+};
+
+// Chapter grid. Not in the design; built from the same parts.
+export const CHAPTER_GRID = {
+  columns: 5,
+  gap: 10,
+  radius: 14,
+  marginTop: 20,
+  // Tap area never smaller than this, even on narrow phones.
+  minCell: 48,
+  bottomGap: 24,
+};
+
+// Reading screen. Not in the design; built from the same parts.
+export const READER = {
+  contentMarginTop: 16,
+  verseGap: 10,
+  titleGap: 12,
+  headingMarginTop: 14,
+  headingGap: 6,
+  navMarginTop: 32,
+  navGap: 12,
+  navButtonHeight: 48,
+  navIconSize: 16,
+  bottomGap: 24,
+};
+
 // Write/edit screen. Not in the design; built from the same parts.
 export const JOURNAL_ENTRY = {
-  backButton: 44,
-  backIconSize: 22,
   titleMarginTop: 6,
   editorMarginTop: 20,
   editorPadding: 16,
@@ -326,6 +375,48 @@ export const TYPE = {
     fontSize: 16,
     lineHeight: 20,
     fontWeight: '700',
+  },
+  toggle: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 13,
+    lineHeight: 16,
+    fontWeight: '600',
+  },
+  bookName: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 16,
+    lineHeight: 20,
+    fontWeight: '500',
+  },
+  chapterNumber: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 16,
+    lineHeight: 20,
+    fontWeight: '600',
+  },
+  readerVerse: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 18,
+    lineHeight: 28.8,
+    fontWeight: '400',
+  },
+  readerVerseNumber: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  psalmTitle: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 14,
+    lineHeight: 21,
+    fontWeight: '400',
+    fontStyle: 'italic',
+  },
+  scriptureHeading: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '600',
   },
   tag: {
     fontFamily: FONT_FAMILY,

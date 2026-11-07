@@ -25,7 +25,7 @@ declaration. Readers can keep a private journal alongside it.
 
 ## Stack
 
-- React Native + Expo (SDK 57)
+- React Native + Expo (SDK 58)
 - expo-router for navigation
 - AsyncStorage + expo-secure-store for local encrypted storage (AES-256-GCM via expo-crypto)
 
