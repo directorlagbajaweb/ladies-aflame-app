@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { useRouter } from 'expo-router';
 
 import { TAB_BAR_SPACE } from '@/components/GlassTabBar';
 import { Icon } from '@/components/Icon';
@@ -138,6 +139,9 @@ function CardGradient() {
 
 function Devotional() {
   const day = DAY_1;
+  // Switching tabs this way updates the tab state, so the floating bar
+  // highlights the tab that opens.
+  const router = useRouter();
 
   return (
     <>
@@ -168,6 +172,7 @@ function Devotional() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Journal"
+          onPress={() => router.navigate('/journal')}
           style={[styles.glassButton, styles.journalButton]}
         >
           <Icon name="journal" size={HOME.journalIconSize} color={COLORS.white} />
@@ -175,6 +180,7 @@ function Devotional() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Listen"
+          onPress={() => router.navigate('/prayer')}
           style={[styles.glassButton, styles.listenButton]}
         >
           <Icon name="headphones" size={HOME.listenIconSize} color={COLORS.gold} />
@@ -182,6 +188,7 @@ function Devotional() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Declaration"
+          onPress={() => router.navigate('/prayer')}
           style={styles.declarationButton}
         >
           <Icon

@@ -33,6 +33,12 @@ export const WHITE_ALPHA = {
   reference: 'rgba(255,255,255,0.78)',
   tagText: 'rgba(255,255,255,0.88)',
   declarationBorder: 'rgba(255,255,255,0.7)',
+  // Prayer orb
+  orbFill: 'rgba(255,255,255,0.08)',
+  orbRing: 'rgba(255,255,255,0.08)',
+  orbInnerFill: 'rgba(255,255,255,0.04)',
+  // Prayer declaration text
+  declaration: 'rgba(255,255,255,0.85)',
 };
 
 // Frosted glass used for buttons, chips and badges over content.
@@ -79,6 +85,31 @@ export const SHADOW = {
     shadowOffset: { width: 0, height: 8 },
     elevation: 8,
   },
+};
+
+// Prayer screen measurements, from the design.
+export const PRAYER = {
+  screenPaddingTop: 14,
+  // Space left between the end of the content and the top of the tab bar.
+  bottomGap: 24,
+  subtitleGap: 4,
+  orbSize: 200,
+  orbMarginTop: 28,
+  orbPadding: 13,
+  orbRingInset: 25,
+  flameSize: 70,
+  // Top highlight and drop shadow around the orb.
+  orbShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), 0 20px 52px rgba(0,0,0,0.26)',
+  titleMarginTop: 20,
+  playerMarginTop: 19,
+  playerGap: 16,
+  playButton: 62,
+  playIconSize: 25,
+  // No audio yet: the play button is greyed out.
+  disabledOpacity: 0.4,
+  trackHeight: 3,
+  timesMarginTop: 8,
+  declarationMarginTop: 22,
 };
 
 // Home screen measurements, from the design.
@@ -198,6 +229,31 @@ export const TYPE = {
     fontSize: 13,
     lineHeight: 16,
     fontWeight: '600',
+  },
+  subtitle: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 13,
+    lineHeight: 17,
+    fontWeight: '500',
+  },
+  prayerTitle: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 24,
+    lineHeight: 30,
+    fontWeight: '700',
+    letterSpacing: -0.6,
+  },
+  time: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: '500',
+  },
+  declaration: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 16,
+    lineHeight: 25.6,
+    fontWeight: '400',
   },
   tag: {
     fontFamily: FONT_FAMILY,
