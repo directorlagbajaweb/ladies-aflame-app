@@ -1,0 +1,179 @@
+import { useEffect, useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { BackButton } from '@/components/BackButton';
+import { Icon } from '@/components/Icon';
+import { TimePickerSheet } from '@/components/TimePickerSheet';
+import {
+  COLORS,
+  DISABLED_OPACITY,
+  GLASS,
+  RADIUS,
+  REMINDERS,
+  SPACING,
+  TYPE,
+} from '@/constants/theme';
+import {
+  DEFAULT_REMINDER,
+  formatTime,
+  loadReminder,
+  saveReminder,
+  type ReminderSettings,
+} from '@/services/reminder';
+
+// On web, Switch takes the "on" thumb colour from a separate prop that
+// React Native's types don't include.
+const WEB_SWITCH: object = Platform.OS === 'web' ? { activeThumbColor: COLORS.onWhite } : {};
+
+// Settings only: nothing is scheduled yet.
+export default function RemindersScreen() {
+  const insets = useSafeAreaInsets();
+  const [settings, setSettings] = useState<ReminderSettings>(DEFAULT_REMINDER);
+  const [loaded, setLoaded] = useState(false);
+  const [picking, setPicking] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    loadReminder().then((stored) => {
+      if (!active) return;
+      setSettings(stored);
+      setLoaded(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const update = (next: ReminderSettings) => {
+    setSettings(next);
+    saveReminder(next);
+  };
+
+  const time = formatTime(settings.hour, settings.minute);
+  const timeEnabled = loaded && settings.enabled;
+
+  return (
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={[
+        styles.content,
+        { paddingTop: insets.top, paddingBottom: insets.bottom + REMINDERS.bottomGap },
+      ]}
+    >
+      <BackButton fallback="/" />
+      <Text style={styles.title} accessibilityRole="header">
+        Reminders
+      </Text>
+
+      <View style={styles.card}>
+        <View style={styles.row}>
+          <Text style={styles.rowText}>Daily reminder</Text>
+          <Switch
+            accessibilityLabel="Daily reminder"
+            value={settings.enabled}
+            disabled={!loaded}
+            onValueChange={(enabled) => update({ ...settings, enabled })}
+            trackColor={{ false: COLORS.border, true: COLORS.white }}
+            ios_backgroundColor={COLORS.border}
+            thumbColor={settings.enabled ? COLORS.onWhite : COLORS.muted}
+            {...WEB_SWITCH}
+          />
+        </View>
+
+        <View style={styles.divider} />
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Reminder time, ${time}`}
+          accessibilityState={{ disabled: !timeEnabled }}
+          disabled={!timeEnabled}
+          style={[styles.row, !timeEnabled && styles.dimmed]}
+          onPress={() => setPicking(true)}
+        >
+          <Text style={styles.rowText}>Reminder time</Text>
+          <View style={styles.value}>
+            <Text style={styles.valueText}>{time}</Text>
+            <Icon name="chevron" size={REMINDERS.chevronSize} color={COLORS.muted} />
+          </View>
+        </Pressable>
+      </View>
+
+      <Text style={[styles.note, styles.firstNote]}>
+        A short daily reminder to open your devotional.
+      </Text>
+      {/* TEMP: remove once reminders are scheduled. */}
+      <Text style={styles.note}>Reminders will start working in a later update.</Text>
+
+      <TimePickerSheet
+        visible={picking}
+        hour={settings.hour}
+        minute={settings.minute}
+        onCancel={() => setPicking(false)}
+        onDone={(hour, minute) => {
+          update({ ...settings, hour, minute });
+          setPicking(false);
+        }}
+      />
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  content: {
+    paddingHorizontal: SPACING.screenX,
+  },
+  title: {
+    ...TYPE.title,
+    marginTop: REMINDERS.titleMarginTop,
+    color: COLORS.text,
+  },
+  card: {
+    marginTop: REMINDERS.cardMarginTop,
+    overflow: 'hidden',
+    borderRadius: RADIUS.card,
+    borderWidth: 1,
+    borderColor: GLASS.border,
+    backgroundColor: GLASS.fill,
+  },
+  row: {
+    minHeight: REMINDERS.rowMinHeight,
+    paddingHorizontal: REMINDERS.rowPaddingX,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: REMINDERS.rowPaddingX,
+    backgroundColor: GLASS.border,
+  },
+  dimmed: {
+    opacity: DISABLED_OPACITY,
+  },
+  rowText: {
+    ...TYPE.profileRow,
+    color: COLORS.text,
+  },
+  value: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: REMINDERS.valueGap,
+  },
+  valueText: {
+    ...TYPE.profileRow,
+    color: COLORS.muted,
+  },
+  note: {
+    ...TYPE.subtitle,
+    marginTop: REMINDERS.noteGap,
+    color: COLORS.muted,
+  },
+  firstNote: {
+    marginTop: REMINDERS.noteMarginTop,
+  },
+});

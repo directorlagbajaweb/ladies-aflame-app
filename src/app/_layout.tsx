@@ -94,6 +94,7 @@ export default function RootLayout() {
           <Stack.Screen name="read/[book]/index" />
           <Stack.Screen name="read/[book]/[chapter]" />
           <Stack.Screen name="about" />
+          <Stack.Screen name="reminders" />
         </Stack.Protected>
         <Stack.Protected guard={!onboarded} redirectTo="/">
           <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />

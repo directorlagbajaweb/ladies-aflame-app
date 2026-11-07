@@ -187,6 +187,33 @@ export const ABOUT = {
   bottomGap: 24,
 };
 
+// Reminders screen and its time picker sheet. Not in the design; built from
+// the same parts as Profile and About.
+export const REMINDERS = {
+  titleMarginTop: 6,
+  cardMarginTop: 20,
+  rowMinHeight: 56,
+  rowPaddingX: 16,
+  valueGap: 6,
+  chevronSize: 16,
+  noteMarginTop: 12,
+  noteGap: 6,
+  bottomGap: 24,
+  // Off switch: dark track (COLORS.border) with a muted thumb.
+  // On switch: white track with a dark thumb (COLORS.onWhite).
+  // Picker sheet
+  backdrop: 'rgba(0,0,0,0.6)',
+  sheetPaddingTop: 20,
+  sheetBottomGap: 16,
+  columnsMarginTop: 16,
+  columnGap: 8,
+  visibleOptions: 5,
+  optionHeight: 44,
+  buttonsMarginTop: 20,
+  buttonGap: 12,
+  buttonHeight: 50,
+};
+
 // Back arrow used on screens outside the tabs.
 export const BACK_BUTTON = {
   size: 44,
@@ -481,6 +508,18 @@ export const TYPE = {
     fontSize: 15,
     lineHeight: 22,
     fontWeight: '400',
+  },
+  pickerOption: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 17,
+    lineHeight: 22,
+    fontWeight: '500',
+  },
+  pickerOptionSelected: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 17,
+    lineHeight: 22,
+    fontWeight: '700',
   },
   tag: {
     fontFamily: FONT_FAMILY,

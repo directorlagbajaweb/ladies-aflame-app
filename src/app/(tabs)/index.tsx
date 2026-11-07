@@ -50,6 +50,7 @@ export default function HomeScreen() {
 }
 
 function Header() {
+  const router = useRouter();
   return (
     <View style={styles.topBar}>
       <View style={styles.brand}>
@@ -72,9 +73,10 @@ function Header() {
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Notifications"
+          accessibilityLabel="Reminders"
           hitSlop={HEADER_HIT_SLOP}
           style={styles.headerButton}
+          onPress={() => router.push('/reminders')}
         >
           <Icon name="bell" size={HOME.headerIconSize} color={COLORS.text} />
           <View style={styles.notificationDot} />
