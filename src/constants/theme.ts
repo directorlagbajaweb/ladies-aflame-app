@@ -271,6 +271,30 @@ export const READER = {
   highlightFill: 'rgba(255,255,255,0.08)',
 };
 
+// Onboarding: three slides, same layout on each.
+export const ONBOARDING = {
+  screenPaddingTop: 14,
+  bottomGap: 16,
+  brandGap: 10,
+  logoSize: 30,
+  logoRadius: 9,
+  logoIconSize: 20,
+  // Below this screen height the orb shrinks so everything fits.
+  smallScreenHeight: 700,
+  orbSize: 200,
+  orbSizeSmall: 160,
+  // Icon size as a share of the orb (70px in a 200px orb, as on Prayer).
+  orbIconRatio: 0.35,
+  contentPaddingY: 24,
+  headlineMarginTop: 32,
+  bodyMarginTop: 12,
+  dotSize: 8,
+  dotGap: 8,
+  buttonMarginTop: 24,
+  buttonHeight: 54,
+  fadeMs: 220,
+};
+
 // Bible search. Not in the design; built from the same parts.
 export const SEARCH = {
   headerGap: 8,
@@ -542,6 +566,25 @@ export const TYPE = {
     fontSize: 15,
     lineHeight: 22,
     fontWeight: '400',
+  },
+  onboardingHeadline: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: '800',
+    letterSpacing: -0.65,
+  },
+  onboardingBody: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: '400',
+  },
+  onboardingButton: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 16,
+    lineHeight: 20,
+    fontWeight: '600',
   },
   searchInput: {
     fontFamily: FONT_FAMILY,

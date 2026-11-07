@@ -1,10 +1,11 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/Icon';
-import { ABOUT, COLORS, SPACING, TYPE } from '@/constants/theme';
+import { ABOUT, COLORS, PROFILE, RADIUS, SPACING, TYPE } from '@/constants/theme';
 import { BIBLE_INDEX } from '@/content/bible/bible';
+import { useOnboarding } from '@/context/OnboardingContext';
 
 // The Scripture credit is read from the Bible index, which the build script
 // fills from data/bible-source.json, so it changes without code changes.
@@ -45,7 +46,21 @@ export default function AboutScreen() {
         <Icon name="lock" size={ABOUT.lockIconSize} color={COLORS.muted} />
         <Text style={styles.muted}>Your journal is saved only on this phone.</Text>
       </View>
+
+      {/* TEMP DEV: remove before release. __DEV__ is false in release builds,
+          so this row is never shown there. */}
+      {__DEV__ && <DevResetOnboarding />}
     </ScrollView>
+  );
+}
+
+// TEMP DEV: clears the onboarded flag; the route guard then shows onboarding.
+function DevResetOnboarding() {
+  const { resetOnboarding } = useOnboarding();
+  return (
+    <Pressable accessibilityRole="button" style={styles.devRow} onPress={resetOnboarding}>
+      <Text style={styles.devText}>Show onboarding again (development only)</Text>
+    </Pressable>
   );
 }
 
@@ -86,6 +101,18 @@ const styles = StyleSheet.create({
   muted: {
     ...TYPE.subtitle,
     color: COLORS.muted,
+  },
+  devRow: {
+    minHeight: PROFILE.rowHeight,
+    marginTop: ABOUT.sectionMarginTop,
+    paddingHorizontal: PROFILE.rowPaddingX,
+    justifyContent: 'center',
+    borderRadius: RADIUS.card,
+    backgroundColor: COLORS.surface,
+  },
+  devText: {
+    ...TYPE.profileRow,
+    color: COLORS.gold,
   },
   privacy: {
     marginTop: ABOUT.sectionMarginTop,

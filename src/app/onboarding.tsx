@@ -1,164 +1,241 @@
-import { useState, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
+import { useEffect, useRef, useState } from 'react';
+import {
+  AccessibilityInfo,
+  Animated,
+  BackHandler,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { COLORS } from '@/constants/theme';
+import { Icon } from '@/components/Icon';
+import {
+  COLORS,
+  GLASS,
+  ONBOARDING,
+  PRAYER,
+  SPACING,
+  TYPE,
+  WHITE_ALPHA,
+} from '@/constants/theme';
+import { LAST_SLIDE, nextSlide, pageLabel, previousSlide, SLIDES } from '@/content/onboarding';
 import { useOnboarding } from '@/context/OnboardingContext';
 
-const SERIF = Platform.select({ ios: 'Georgia', default: 'serif' });
-
-const stroke = {
-  stroke: COLORS.pink,
-  strokeWidth: 2,
-  strokeLinecap: 'round' as const,
-  fill: 'none',
-};
-
-// A: an unsettled line coming to rest, with a stone set down on it.
-const PutItDown = () => (
-  <Svg width={220} height={160} viewBox="0 0 220 160">
-    <Path {...stroke} d="M10 60 C 40 20, 60 100, 90 60 S 130 40, 150 110" />
-    <Path {...stroke} d="M30 130 H 190" />
-    <Circle {...stroke} cx={160} cy={118} r={12} />
-  </Svg>
-);
-
-// B: an open, unclosed circle sheltering a single small dot.
-const NoName = () => (
-  <Svg width={220} height={160} viewBox="0 0 220 160">
-    <Path {...stroke} d="M150 50 A 50 50 0 1 0 156 110" />
-    <Path {...stroke} d="M134 64 A 30 30 0 1 0 138 100" />
-    <Circle cx={110} cy={80} r={5} fill={COLORS.pink} />
-  </Svg>
-);
-
-// C: two lines reaching toward each other, almost touching.
-const OneTapAway = () => (
-  <Svg width={220} height={160} viewBox="0 0 220 160">
-    <Path {...stroke} d="M20 130 C 50 130, 70 80, 100 78" />
-    <Path {...stroke} d="M200 30 C 170 30, 150 76, 120 78" />
-    <Circle cx={100} cy={78} r={4} fill={COLORS.pink} />
-    <Circle cx={120} cy={78} r={4} fill={COLORS.pink} />
-  </Svg>
-);
-
-type Step = { heading: string; body: string; illustration: ReactNode };
-
-const STEPS: Step[] = [
-  {
-    heading: 'A place to put it down.',
-    body: 'However heavy the day was, you can say it here.',
-    illustration: <PutItDown />,
-  },
-  {
-    heading: 'Nothing here has your name on it.',
-    body: 'No account, no email, no sign-up. What you write is saved only on your phone.',
-    illustration: <NoName />,
-  },
-  {
-    heading: 'And if it gets too heavy.',
-    body: 'Real people are one tap away, any hour.',
-    illustration: <OneTapAway />,
-  },
-];
+// The native driver isn't available on web.
+const NATIVE_DRIVER = Platform.OS !== 'web';
 
 export default function OnboardingScreen() {
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const { completeOnboarding } = useOnboarding();
   const [index, setIndex] = useState(0);
-  const step = STEPS[index];
-  const isLast = index === STEPS.length - 1;
+  const reduceMotion = useReduceMotion();
+  const opacity = useRef(new Animated.Value(1)).current;
+  // The slide last faded in, so the first slide (and a re-run effect) doesn't fade.
+  const shown = useRef(0);
 
-  const next = () => (isLast ? completeOnboarding() : setIndex(index + 1));
+  const slide = SLIDES[index];
+  const orbSize = height < ONBOARDING.smallScreenHeight ? ONBOARDING.orbSizeSmall : ONBOARDING.orbSize;
+
+  // A short fade in for each new slide; none with Reduce Motion on.
+  useEffect(() => {
+    if (shown.current === index) return;
+    shown.current = index;
+    AccessibilityInfo.announceForAccessibility(`${SLIDES[index].headline} ${pageLabel(index)}`);
+    if (reduceMotion) {
+      opacity.setValue(1);
+      return;
+    }
+    opacity.setValue(0);
+    Animated.timing(opacity, {
+      toValue: 1,
+      duration: ONBOARDING.fadeMs,
+      useNativeDriver: NATIVE_DRIVER,
+    }).start();
+  }, [index, reduceMotion, opacity]);
+
+  // Android back goes to the previous slide, and does nothing on the first.
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setIndex(previousSlide);
+      return true;
+    });
+    return () => sub.remove();
+  }, []);
+
+  const onPress = () => (index === LAST_SLIDE ? completeOnboarding() : setIndex(nextSlide(index)));
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.body}>
-        <View style={styles.illustration}>{step.illustration}</View>
-        <Text style={styles.heading} accessibilityRole="header">
-          {step.heading}
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={[
+        styles.content,
+        {
+          paddingTop: insets.top + ONBOARDING.screenPaddingTop,
+          paddingBottom: insets.bottom + ONBOARDING.bottomGap,
+        },
+      ]}
+    >
+      <View style={styles.brand}>
+        <View style={styles.logo}>
+          <Icon name="flame" size={ONBOARDING.logoIconSize} color={COLORS.logoMark} />
+        </View>
+        <Text style={styles.brandText} accessibilityRole="header">
+          Ladies Aflame
         </Text>
-        <Text style={styles.text}>{step.body}</Text>
       </View>
+
+      <Animated.View style={[styles.slide, { opacity }]}>
+        <View style={[styles.orb, { width: orbSize, height: orbSize, borderRadius: orbSize / 2 }]}>
+          <View style={[styles.orbRing, { borderRadius: orbSize / 2 }]} />
+          <View style={[styles.orbInner, { borderRadius: orbSize / 2 }]}>
+            <Icon
+              name={slide.icon}
+              size={Math.round(orbSize * ONBOARDING.orbIconRatio)}
+              color={slide.icon === 'flame' ? COLORS.pink : WHITE_ALPHA.declaration}
+            />
+          </View>
+        </View>
+        <Text style={styles.headline} accessibilityRole="header">
+          {slide.headline}
+        </Text>
+        <Text style={styles.body}>{slide.body}</Text>
+      </Animated.View>
 
       <View style={styles.footer}>
-        <View style={styles.dots} accessibilityLabel={`Step ${index + 1} of ${STEPS.length}`}>
-          {STEPS.map((s, i) => (
-            <View key={s.heading} style={[styles.dot, i === index && styles.dotActive]} />
+        <View style={styles.dots} accessible accessibilityLabel={pageLabel(index)}>
+          {SLIDES.map((s, i) => (
+            <View key={s.headline} style={[styles.dot, i === index && styles.dotCurrent]} />
           ))}
         </View>
-
-        <Pressable
-          onPress={next}
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-        >
-          <Text style={styles.buttonLabel}>{isLast ? 'Begin' : 'Next'}</Text>
+        <Pressable accessibilityRole="button" style={styles.button} onPress={onPress}>
+          <Text style={styles.buttonText}>{slide.button}</Text>
         </Pressable>
       </View>
-    </SafeAreaView>
+    </ScrollView>
   );
 }
 
+/** Follows the system Reduce Motion setting. */
+function useReduceMotion(): boolean {
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => {
+    let active = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((on) => active && setReduce(on))
+      .catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
+    return () => {
+      active = false;
+      sub.remove();
+    };
+  }, []);
+  return reduce;
+}
+
 const styles = StyleSheet.create({
-  safeArea: {
+  screen: {
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  body: {
+  // Fills the screen when the text fits, and scrolls when it doesn't.
+  content: {
+    flexGrow: 1,
+    paddingHorizontal: SPACING.screenX,
+  },
+  brand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: ONBOARDING.brandGap,
+  },
+  logo: {
+    width: ONBOARDING.logoSize,
+    height: ONBOARDING.logoSize,
+    borderRadius: ONBOARDING.logoRadius,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.pink,
+  },
+  brandText: {
+    ...TYPE.brand,
+    color: COLORS.text,
+  },
+  slide: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: ONBOARDING.contentPaddingY,
+  },
+  // The Prayer orb, without the blur.
+  orb: {
+    padding: PRAYER.orbPadding,
+    borderWidth: 1,
+    borderColor: GLASS.border,
+    backgroundColor: WHITE_ALPHA.orbFill,
+    boxShadow: PRAYER.orbShadow,
+  },
+  orbRing: {
+    position: 'absolute',
+    top: PRAYER.orbRingInset,
+    right: PRAYER.orbRingInset,
+    bottom: PRAYER.orbRingInset,
+    left: PRAYER.orbRingInset,
+    borderWidth: 1,
+    borderColor: WHITE_ALPHA.orbRing,
+  },
+  orbInner: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 32,
+    borderWidth: 1,
+    borderColor: WHITE_ALPHA.orbRing,
+    backgroundColor: WHITE_ALPHA.orbInnerFill,
   },
-  illustration: {
-    marginBottom: 40,
-  },
-  heading: {
-    fontFamily: SERIF,
-    fontSize: 30,
-    lineHeight: 38,
+  headline: {
+    ...TYPE.onboardingHeadline,
+    marginTop: ONBOARDING.headlineMarginTop,
     color: COLORS.text,
     textAlign: 'center',
-    marginBottom: 16,
   },
-  text: {
-    fontSize: 17,
-    lineHeight: 25,
+  body: {
+    ...TYPE.onboardingBody,
+    marginTop: ONBOARDING.bodyMarginTop,
     color: COLORS.muted,
     textAlign: 'center',
   },
   footer: {
-    paddingHorizontal: 24,
-    paddingBottom: 16,
-    gap: 24,
+    alignItems: 'stretch',
   },
   dots: {
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: 8,
+    gap: ONBOARDING.dotGap,
   },
   dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: ONBOARDING.dotSize,
+    height: ONBOARDING.dotSize,
+    borderRadius: ONBOARDING.dotSize / 2,
     backgroundColor: COLORS.border,
   },
-  dotActive: {
-    backgroundColor: COLORS.pink,
+  dotCurrent: {
+    backgroundColor: COLORS.white,
   },
   button: {
-    paddingVertical: 16,
-    borderRadius: 999,
+    height: ONBOARDING.buttonHeight,
+    marginTop: ONBOARDING.buttonMarginTop,
     alignItems: 'center',
-    backgroundColor: COLORS.pink,
+    justifyContent: 'center',
+    borderRadius: ONBOARDING.buttonHeight / 2,
+    backgroundColor: COLORS.white,
   },
-  pressed: {
-    opacity: 0.85,
-  },
-  buttonLabel: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '700',
+  buttonText: {
+    ...TYPE.onboardingButton,
+    color: COLORS.onWhite,
   },
 });

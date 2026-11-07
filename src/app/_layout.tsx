@@ -73,7 +73,20 @@ export default function RootLayout() {
     setOnboarded(true);
   }, []);
 
-  const onboardingContext = useMemo(() => ({ completeOnboarding }), [completeOnboarding]);
+  // TEMP DEV: only reachable from the About screen's development-only row.
+  const resetOnboarding = useCallback(async () => {
+    try {
+      await AsyncStorage.removeItem(ONBOARDED_KEY);
+    } catch {
+      // The guard still flips below; the flag returns on the next launch.
+    }
+    setOnboarded(false);
+  }, []);
+
+  const onboardingContext = useMemo(
+    () => ({ completeOnboarding, resetOnboarding }),
+    [completeOnboarding, resetOnboarding]
+  );
 
   if (!ready || !fontsDone) return null;
 
