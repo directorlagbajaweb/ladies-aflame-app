@@ -1,5 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 
 import { TAB_BAR_SPACE } from '@/components/GlassTabBar';
 import { Icon } from '@/components/Icon';
@@ -20,6 +21,7 @@ const DISPLAY_NAME: string | null = null;
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { current } = useStreak();
 
   return (
@@ -74,11 +76,11 @@ export default function ProfileScreen() {
       </View>
 
       <View style={styles.list}>
-        {/* The About screen comes later; the row does nothing yet. */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="About Ladies Aflame"
           style={styles.row}
+          onPress={() => router.push('/about')}
         >
           <Text style={styles.rowText}>About Ladies Aflame</Text>
           <Icon name="chevron" size={PROFILE.chevronSize} color={COLORS.muted} />

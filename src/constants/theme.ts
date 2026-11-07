@@ -175,6 +175,18 @@ export const PROFILE = {
   footerMarginTop: 17,
 };
 
+// About screen. Not in the design; built from the same parts.
+export const ABOUT = {
+  titleMarginTop: 6,
+  appMarginTop: 24,
+  lineGap: 4,
+  sectionMarginTop: 28,
+  sectionGap: 10,
+  lockIconSize: 14,
+  footerGap: 6,
+  bottomGap: 24,
+};
+
 // Back arrow used on screens outside the tabs.
 export const BACK_BUTTON = {
   size: 44,
@@ -463,6 +475,12 @@ export const TYPE = {
     fontSize: 15,
     lineHeight: 20,
     fontWeight: '500',
+  },
+  aboutBody: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: '400',
   },
   tag: {
     fontFamily: FONT_FAMILY,
