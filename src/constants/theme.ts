@@ -27,7 +27,6 @@ export const COLORS = {
 
 // Translucent white used over the dark Home card and header.
 export const WHITE_ALPHA = {
-  headerButtonBorder: 'rgba(255,255,255,0.025)',
   todayHalo: 'rgba(255,255,255,0.06)',
   cardBorder: 'rgba(255,255,255,0.08)',
   reference: 'rgba(255,255,255,0.78)',
@@ -39,6 +38,8 @@ export const WHITE_ALPHA = {
   orbInnerFill: 'rgba(255,255,255,0.04)',
   // Prayer declaration text
   declaration: 'rgba(255,255,255,0.85)',
+  // Barely-there edge on dark cards (Journal cards, Home header buttons).
+  faintBorder: 'rgba(255,255,255,0.025)',
 };
 
 // Frosted glass used for buttons, chips and badges over content.
@@ -59,6 +60,9 @@ export const NAV_GLASS = {
   border: 'rgba(255,255,255,0.16)',
   inactiveIcon: 'rgba(255,255,255,0.85)',
 };
+
+// Controls that can't be used yet (no audio, no secure storage) are dimmed.
+export const DISABLED_OPACITY = 0.4;
 
 export const RADIUS = {
   card: 20,
@@ -85,6 +89,13 @@ export const SHADOW = {
     shadowOffset: { width: 0, height: 8 },
     elevation: 8,
   },
+  floatingButton: {
+    shadowColor: '#000',
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
+  },
 };
 
 // Prayer screen measurements, from the design.
@@ -105,11 +116,48 @@ export const PRAYER = {
   playerGap: 16,
   playButton: 62,
   playIconSize: 25,
-  // No audio yet: the play button is greyed out.
-  disabledOpacity: 0.4,
   trackHeight: 3,
   timesMarginTop: 8,
   declarationMarginTop: 22,
+};
+
+// Journal list measurements, from the design.
+export const JOURNAL = {
+  screenPaddingTop: 14,
+  // Space left between the last item and the top of the tab bar.
+  bottomGap: 24,
+  subtitleGap: 4,
+  noticeMarginTop: 16,
+  listMarginTop: 22,
+  cardGap: 12,
+  cardMinHeight: 118,
+  cardPadding: 16,
+  cardInnerGap: 10,
+  previewMarginTop: 8,
+  previewLines: 2,
+  trashButton: 28,
+  trashIconSize: 19,
+  footerMarginTop: 20,
+  footerGap: 6,
+  lockIconSize: 14,
+  newButton: 54,
+  newButtonRight: 25,
+  // Gap between the new-entry button and the top of the tab bar.
+  newButtonAboveBar: 12,
+  plusIconSize: 25,
+};
+
+// Write/edit screen. Not in the design; built from the same parts.
+export const JOURNAL_ENTRY = {
+  backButton: 44,
+  backIconSize: 22,
+  titleMarginTop: 6,
+  editorMarginTop: 20,
+  editorPadding: 16,
+  footerMarginTop: 14,
+  saveHeight: 52,
+  saveMarginTop: 14,
+  bottomPadding: 16,
 };
 
 // Home screen measurements, from the design.
@@ -254,6 +302,30 @@ export const TYPE = {
     fontSize: 16,
     lineHeight: 25.6,
     fontWeight: '400',
+  },
+  entryDate: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '600',
+  },
+  entryText: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 16,
+    lineHeight: 23.2,
+    fontWeight: '500',
+  },
+  caption: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '500',
+  },
+  button: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 16,
+    lineHeight: 20,
+    fontWeight: '700',
   },
   tag: {
     fontFamily: FONT_FAMILY,

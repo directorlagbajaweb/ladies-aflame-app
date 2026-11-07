@@ -5,6 +5,7 @@ import { TAB_BAR_SPACE } from '@/components/GlassTabBar';
 import { Icon } from '@/components/Icon';
 import {
   COLORS,
+  DISABLED_OPACITY,
   GLASS,
   PRAYER,
   RADIUS,
@@ -141,7 +142,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.white,
-    opacity: PRAYER.disabledOpacity,
+    opacity: DISABLED_OPACITY,
     ...SHADOW.whiteButton,
   },
   trackWrap: {

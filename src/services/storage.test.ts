@@ -2,7 +2,17 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { decrypt, encrypt } from '@/utils/encrypt';
 
-import { clearAllEntries, ENTRIES_KEY, getAllEntries, getOrCreateKey, saveEntry } from './storage';
+import {
+  clearAllEntries,
+  deleteEntry,
+  ENTRIES_KEY,
+  getAllEntries,
+  getEntry,
+  getOrCreateKey,
+  isJournalAvailable,
+  saveEntry,
+  updateEntry,
+} from './storage';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
@@ -11,6 +21,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 jest.mock('expo-secure-store', () => {
   const store = new Map<string, string>();
   return {
+    isAvailableAsync: jest.fn(async () => true),
     getItemAsync: jest.fn(async (key: string) => store.get(key) ?? null),
     setItemAsync: jest.fn(async (key: string, value: string) => {
       store.set(key, value);
@@ -94,6 +105,69 @@ describe('saveEntry / clearAllEntries', () => {
 
     const texts = (await getAllEntries()).map((e) => e.text);
     expect(texts).toEqual(['readable']);
+  });
+});
+
+describe('updateEntry', () => {
+  it('replaces the text, keeps it encrypted, and keeps id, date and day', async () => {
+    jest.setSystemTime(NOW);
+    const saved = await saveEntry('first draft', { day: 1 });
+
+    jest.setSystemTime(NOW + DAY);
+    expect(await updateEntry(saved.id, 'second thoughts')).toBe(true);
+
+    const raw = (await AsyncStorage.getItem(ENTRIES_KEY)) ?? '';
+    expect(raw).not.toContain('second');
+    expect(raw).not.toContain('first draft');
+
+    const entry = await getEntry(saved.id);
+    expect(entry).toMatchObject({
+      id: saved.id,
+      text: 'second thoughts',
+      createdAt: NOW,
+      updatedAt: NOW + DAY,
+      day: 1,
+    });
+  });
+
+  it('returns false for an entry that does not exist', async () => {
+    expect(await updateEntry('missing', 'text')).toBe(false);
+    expect(await getAllEntries()).toEqual([]);
+  });
+});
+
+describe('deleteEntry', () => {
+  it('removes only that entry', async () => {
+    jest.setSystemTime(NOW);
+    const a = await saveEntry('keep me');
+    const b = await saveEntry('delete me');
+
+    expect(await deleteEntry(b.id)).toBe(true);
+
+    const entries = await getAllEntries();
+    expect(entries.map((e) => e.id)).toEqual([a.id]);
+    expect(await getEntry(b.id)).toBeNull();
+  });
+
+  it('returns false when the entry is already gone', async () => {
+    expect(await deleteEntry('missing')).toBe(false);
+  });
+});
+
+describe('day field', () => {
+  it('stores the devotional day when given, and leaves it out otherwise', async () => {
+    jest.setSystemTime(NOW);
+    const withDay = await saveEntry('day one thoughts', { day: 1 });
+    const withoutDay = await saveEntry('no day');
+
+    expect((await getEntry(withDay.id))?.day).toBe(1);
+    expect((await getEntry(withoutDay.id))?.day).toBeUndefined();
+  });
+});
+
+describe('isJournalAvailable', () => {
+  it('follows SecureStore availability', async () => {
+    expect(await isJournalAvailable()).toBe(true);
   });
 });
 

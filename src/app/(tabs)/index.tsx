@@ -172,7 +172,11 @@ function Devotional() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Journal"
-          onPress={() => router.navigate('/journal')}
+          onPress={() => {
+            // Open the write screen over the Journal tab, so saving returns to the list.
+            router.navigate('/journal');
+            router.push('/journal-entry');
+          }}
           style={[styles.glassButton, styles.journalButton]}
         >
           <Icon name="journal" size={HOME.journalIconSize} color={COLORS.white} />
@@ -254,7 +258,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: WHITE_ALPHA.headerButtonBorder,
+    borderColor: WHITE_ALPHA.faintBorder,
     backgroundColor: COLORS.surface,
   },
   notificationDot: {

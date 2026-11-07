@@ -4,10 +4,19 @@ import * as SecureStore from 'expo-secure-store';
 
 import { decrypt, encrypt } from '@/utils/encrypt';
 
+/*
+ * Journal entries live on this phone only. The AES key is kept in SecureStore;
+ * each entry's text is encrypted with it before anything is written, so only
+ * ciphertext ever reaches AsyncStorage. Entry text is never logged.
+ */
+
 export type Entry = {
   id: string;
   text: string;
   createdAt: number;
+  updatedAt?: number;
+  // Devotional day the entry was written on. Older entries may not have one.
+  day?: number;
 };
 
 // What is written to AsyncStorage: same shape, but `text` is ciphertext.
@@ -22,6 +31,19 @@ let cachedKey: string | null = null;
 
 const toHex = (bytes: Uint8Array) =>
   Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+
+/**
+ * Whether entries can be saved here. SecureStore, which holds the key, exists
+ * on iPhone and Android only, so this is false in a web browser. Without it we
+ * never store anything, and never fall back to unencrypted storage.
+ */
+export async function isJournalAvailable(): Promise<boolean> {
+  try {
+    return await SecureStore.isAvailableAsync();
+  } catch {
+    return false;
+  }
+}
 
 // Creates the key on first launch; reuses it after that.
 export async function getOrCreateKey(): Promise<string> {
@@ -49,16 +71,62 @@ async function readStored(): Promise<StoredEntry[]> {
 const writeStored = (entries: StoredEntry[]) =>
   AsyncStorage.setItem(ENTRIES_KEY, JSON.stringify(entries));
 
-export async function saveEntry(text: string): Promise<void> {
-  const key = await getOrCreateKey();
-  const entry: StoredEntry = {
-    id: Crypto.randomUUID(),
-    text: await encrypt(text, key),
-    createdAt: Date.now(),
-  };
-  const entries = await readStored();
-  entries.push(entry);
-  await writeStored(entries);
+// Changes are read-modify-write on one list, so run them one at a time to
+// make sure a quick save and delete can't overwrite each other.
+let queue: Promise<unknown> = Promise.resolve();
+function serial<T>(task: () => Promise<T>): Promise<T> {
+  const run = queue.then(task, task);
+  queue = run.catch(() => {});
+  return run;
+}
+
+export function saveEntry(text: string, options: { day?: number } = {}): Promise<Entry> {
+  return serial(async () => {
+    const key = await getOrCreateKey();
+    const createdAt = Date.now();
+    const stored: StoredEntry = {
+      id: Crypto.randomUUID(),
+      text: await encrypt(text, key),
+      createdAt,
+      ...(options.day !== undefined && { day: options.day }),
+    };
+    const entries = await readStored();
+    entries.push(stored);
+    await writeStored(entries);
+    return { ...stored, text };
+  });
+}
+
+/** Re-encrypts an entry with new text. Returns false if the entry no longer exists. */
+export function updateEntry(id: string, text: string): Promise<boolean> {
+  return serial(async () => {
+    const key = await getOrCreateKey();
+    const entries = await readStored();
+    const index = entries.findIndex((e) => e.id === id);
+    if (index === -1) return false;
+    entries[index] = { ...entries[index], text: await encrypt(text, key), updatedAt: Date.now() };
+    await writeStored(entries);
+    return true;
+  });
+}
+
+/** Removes one entry. Returns false if it was already gone. */
+export function deleteEntry(id: string): Promise<boolean> {
+  return serial(async () => {
+    const entries = await readStored();
+    const remaining = entries.filter((e) => e.id !== id);
+    if (remaining.length === entries.length) return false;
+    await writeStored(remaining);
+    return true;
+  });
+}
+
+async function decryptEntry(entry: StoredEntry, key: string): Promise<Entry | null> {
+  try {
+    return { ...entry, text: await decrypt(entry.text, key) };
+  } catch {
+    return null;
+  }
 }
 
 // Returns entries with their text decrypted, oldest first. Entries that can't
@@ -66,18 +134,17 @@ export async function saveEntry(text: string): Promise<void> {
 export async function getAllEntries(): Promise<Entry[]> {
   const key = await getOrCreateKey();
   const entries = await readStored();
-  const decrypted = await Promise.all(
-    entries.map(async (entry) => {
-      try {
-        return { ...entry, text: await decrypt(entry.text, key) };
-      } catch {
-        return null;
-      }
-    })
-  );
+  const decrypted = await Promise.all(entries.map((entry) => decryptEntry(entry, key)));
   return decrypted.filter((entry): entry is Entry => entry !== null);
 }
 
+/** One entry, decrypted, or null if it doesn't exist or can't be read. */
+export async function getEntry(id: string): Promise<Entry | null> {
+  const key = await getOrCreateKey();
+  const entry = (await readStored()).find((e) => e.id === id);
+  return entry ? decryptEntry(entry, key) : null;
+}
+
 export async function clearAllEntries(): Promise<void> {
-  await AsyncStorage.removeItem(ENTRIES_KEY);
+  await serial(() => AsyncStorage.removeItem(ENTRIES_KEY));
 }

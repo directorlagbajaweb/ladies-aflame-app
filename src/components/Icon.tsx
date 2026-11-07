@@ -16,6 +16,7 @@ export const ICON_NAMES = [
   'pray',
   'play',
   'chevron',
+  'back',
   'trash',
   'lock',
   'plus',
@@ -131,6 +132,16 @@ const ICONS: Record<IconName, Draw> = {
       strokeLinecap="round"
       strokeLinejoin="round"
       d="m9 5.5 6.5 6.5L9 18.5"
+    />
+  ),
+  // The chevron mirrored, for the back button on the write screen.
+  back: (c, w) => (
+    <Path
+      stroke={c}
+      strokeWidth={w}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="m15 5.5-6.5 6.5 6.5 6.5"
     />
   ),
   trash: (c, w) => (

@@ -86,6 +86,8 @@ export default function RootLayout() {
       >
         <Stack.Protected guard={onboarded} redirectTo="/onboarding">
           <Stack.Screen name="(tabs)" />
+          {/* Outside the tabs, so the floating bar never shows here. */}
+          <Stack.Screen name="journal-entry" />
         </Stack.Protected>
         <Stack.Protected guard={!onboarded} redirectTo="/">
           <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
