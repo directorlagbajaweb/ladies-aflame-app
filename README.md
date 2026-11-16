@@ -55,7 +55,9 @@ src/
 
 `design-reference/` (gitignored) holds a Figma Make web prototype of the design.
 It is reference only: it is excluded from TypeScript, Jest and the Metro bundle,
-and none of its code or images are used in the app.
+and none of its code is used in the app. One image was copied from it with
+approval: `assets/images/home-card.jpg` (the Home card photo). Its source and
+licence are unverified; see `RELEASE-CHECKLIST.md`.
 
 ## Bible text
 

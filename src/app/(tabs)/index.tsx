@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 
 import { TAB_BAR_SPACE } from '@/components/GlassTabBar';
@@ -25,6 +26,10 @@ import { useStreak } from '@/hooks/useStreak';
 // is yet, so it is hidden; set this to true to bring it back.
 const SHOW_BELL_DOT = false;
 
+// The same photo every day for now.
+// TEMP: source and licence unverified (from Figma Make). See RELEASE-CHECKLIST.md.
+const CARD_PHOTO = require('../../../assets/images/home-card.jpg');
+
 // Header buttons are 42px; this brings their tap area to 44px.
 const HEADER_HIT_SLOP = (44 - HOME.headerButtonSize) / 2;
 
@@ -46,6 +51,7 @@ export default function HomeScreen() {
       <Header />
       <Week />
       <View style={styles.card}>
+        <CardPhoto />
         <CardGradient />
         <Devotional />
       </View>
@@ -117,6 +123,29 @@ function Week() {
           </View>
         ))}
       </View>
+    </View>
+  );
+}
+
+// Fills the card, cropped from the top so the head and hands stay in view.
+// The card's own #151313 shows while it loads. Decorative, so it is hidden
+// from screen readers (aria-hidden on web).
+function CardPhoto() {
+  return (
+    <View
+      style={StyleSheet.absoluteFill}
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      aria-hidden
+    >
+      <Image
+        source={CARD_PHOTO}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        contentPosition="top center"
+        accessible={false}
+      />
     </View>
   );
 }
