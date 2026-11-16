@@ -14,6 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
+import { LogoMark } from '@/components/LogoMark';
 import {
   COLORS,
   GLASS,
@@ -82,9 +83,7 @@ export default function OnboardingScreen() {
       ]}
     >
       <View style={styles.brand}>
-        <View style={styles.logo}>
-          <Icon name="flame" size={ONBOARDING.logoIconSize} color={COLORS.logoMark} />
-        </View>
+        <LogoMark />
         <Text style={styles.brandText} accessibilityRole="header">
           Ladies Aflame
         </Text>
@@ -153,14 +152,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: ONBOARDING.brandGap,
-  },
-  logo: {
-    width: ONBOARDING.logoSize,
-    height: ONBOARDING.logoSize,
-    borderRadius: ONBOARDING.logoRadius,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.pink,
   },
   brandText: {
     ...TYPE.brand,

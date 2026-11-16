@@ -13,8 +13,6 @@ export const COLORS = {
   // Solid white controls (active tab, play button) with dark content on them.
   white: '#FFFFFF',
   onWhite: '#19191B',
-  // Flame mark on the pink app logo.
-  logoMark: '#1B0B13',
   // Home devotional card, behind its photo.
   homeCard: '#151313',
   // Day letters under the Home week row.
@@ -271,14 +269,16 @@ export const READER = {
   highlightFill: 'rgba(255,255,255,0.08)',
 };
 
+// The ministry's butterfly-and-leaf mark beside the app name (Home and onboarding).
+export const BRAND = {
+  logoHeight: 32,
+};
+
 // Onboarding: three slides, same layout on each.
 export const ONBOARDING = {
   screenPaddingTop: 14,
   bottomGap: 16,
   brandGap: 10,
-  logoSize: 30,
-  logoRadius: 9,
-  logoIconSize: 20,
   // Below this screen height the orb shrinks so everything fits.
   smallScreenHeight: 700,
   orbSize: 200,
@@ -341,9 +341,6 @@ export const HOME = {
   topBarPaddingTop: 9,
   topBarPaddingBottom: 7,
   brandGap: 10,
-  logoSize: 31,
-  logoRadius: 9,
-  logoIconSize: 20,
   headerButtonSize: 42,
   headerButtonGap: 8,
   headerIconSize: 19,

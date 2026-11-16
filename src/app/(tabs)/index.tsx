@@ -6,6 +6,7 @@ import { useRouter } from 'expo-router';
 
 import { TAB_BAR_SPACE } from '@/components/GlassTabBar';
 import { Icon } from '@/components/Icon';
+import { LogoMark } from '@/components/LogoMark';
 import { ScriptureText } from '@/components/ScriptureText';
 import {
   CHIP_GLASS,
@@ -64,9 +65,7 @@ function Header() {
   return (
     <View style={styles.topBar}>
       <View style={styles.brand}>
-        <View style={styles.logo}>
-          <Icon name="flame" size={HOME.logoIconSize} color={COLORS.logoMark} />
-        </View>
+        <LogoMark />
         <Text style={styles.brandText} accessibilityRole="header">
           Ladies Aflame
         </Text>
@@ -267,14 +266,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: HOME.brandGap,
-  },
-  logo: {
-    width: HOME.logoSize,
-    height: HOME.logoSize,
-    borderRadius: HOME.logoRadius,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.pink,
   },
   brandText: {
     ...TYPE.brand,

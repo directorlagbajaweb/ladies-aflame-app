@@ -4,19 +4,25 @@ Everything that must be done or removed before a store build. Tick each item
 off when it is done, and delete this file's finished sections only after the
 first store release.
 
-## Branding (Step 17b, not done yet)
+## Branding
 
-- [ ] **Logo, app icon, splash and in-app logo are not done yet.** Waiting for
-      the logo at `assets/brand/logo-source.png`.
-  - `app.json` still points at the Expo default icons:
-    `assets/images/icon.png`, `assets/images/android-icon-*.png`,
-    `assets/images/favicon.png`, `assets/images/splash-icon.png`, and
-    `ios.icon` → `assets/expo.icon`.
-  - `app.json` → `android.adaptiveIcon.backgroundColor` is `#E6F4FE` (light blue).
-  - `app.json` → `expo-splash-screen` plugin: `backgroundColor` is `#208AEF`
-    (bright blue), so the splash flashes blue before the dark app.
-  - Home header (`src/app/(tabs)/index.tsx`, `Header`) and the onboarding
-    screens (`src/app/onboarding.tsx`) still draw the pink square with the flame.
+- [x] **Logo, app icon, splash and in-app logo** (Step 17b). Generated from
+      `assets/brand/logo-source.png` by `scripts/build-brand-assets.py`; the
+      settings are in `app.json` (`icon`, `android.adaptiveIcon`, the
+      `expo-splash-screen` plugin).
+- [ ] **Icon and splash only show in a real build, not in Expo Go. Check both on
+      a real build before submission.** On iOS check the icon on the home screen
+      and in Settings; on Android check the icon in round and squircle launcher
+      shapes, the themed (monochrome) icon on Android 13+, and the splash on
+      Android 12+ and on an older Android.
+- [ ] **Larger original logo.** The source is 1280x573 and the mark in it is
+      523px tall, so the 1024px icon enlarges the mark 1.37x and it is slightly
+      soft. The source is also cut off at the edges: the olive leaf at the left,
+      the last "E" and "..." at the right, and the tagline's descenders at the
+      bottom. Ask the ministry for the original artwork (vector, or a PNG at
+      least 1760x790 with nothing cut off), put it at
+      `assets/brand/logo-source.png`, and run
+      `python3 scripts/build-brand-assets.py`.
 
 ## Remove development-only code (TEMP DEV)
 
@@ -82,7 +88,7 @@ they should still go before release.
 - [ ] **Identifiers.** `ios.bundleIdentifier` and `android.package` are
       `org.ladiesaflame.app`. Confirm the ministry owns `ladiesaflame.org` (or
       change these before the first upload; they cannot change after).
-- [ ] **Icons and splash colours**: see Branding above.
+- [x] **Icons and splash colours**: see Branding above.
 
 ## Before every store build
 

@@ -59,6 +59,28 @@ and none of its code is used in the app. One image was copied from it with
 approval: `assets/images/home-card.jpg` (the Home card photo). Its source and
 licence are unverified; see `RELEASE-CHECKLIST.md`.
 
+## Logo, icons and splash
+
+Every logo, icon and splash image is generated from one file,
+`assets/brand/logo-source.png` (the ministry's logo on black). To regenerate
+them all, for example after swapping in a larger original:
+
+```bash
+python3 scripts/build-brand-assets.py
+```
+
+It needs Python 3 with Pillow and numpy (`python3 -m pip install pillow numpy`;
+nothing is added to `package.json`). It never changes `logo-source.png`. It
+writes these files in `assets/images/`: `logo-mark.png`, `logo-full.png`,
+`icon.png` (RGB, no alpha, for iOS), `android-icon-foreground.png`,
+`android-icon-monochrome.png` and `favicon.png`. It also writes
+`src/constants/brand-assets.ts` (the size of `logo-mark.png`, used for the
+in-app logo). It prints the largest Android splash `imageWidth` that Android 12+
+won't cut off, and warns if `app.json` is above it. Test the script's logic with
+`python3 -B -m unittest discover -s scripts -p 'test_*.py'`.
+
+The splash and app icon only appear in a real build, not in Expo Go.
+
 ## Bible text
 
 The app ships the whole King James Version (66 books, 1,189 chapters, 31,102
