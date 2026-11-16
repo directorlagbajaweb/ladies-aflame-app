@@ -112,6 +112,11 @@ export default function SearchScreen() {
   // Results only for the text currently in the field.
   const shown = searchable && state.status === 'done' && state.query === query ? state : null;
   const results = shown ? shown.result.results : [];
+  // From the second character, say "Searching..." while typing pauses and
+  // while the search runs, instead of leaving the list blank.
+  const settled = query === text;
+  const searching =
+    searchable && !shown && (!settled || state.status === 'loading' || state.status === 'idle');
 
   const header = (
     <View style={styles.listHeader}>
@@ -149,8 +154,8 @@ export default function SearchScreen() {
         </View>
       )}
 
-      {searchable && state.status === 'loading' && <Text style={styles.muted}>Searching...</Text>}
-      {searchable && state.status === 'failed' && (
+      {searching && <Text style={styles.muted}>Searching...</Text>}
+      {searchable && settled && state.status === 'failed' && (
         <Text style={styles.muted}>Couldn&apos;t search right now. Press Search to try again.</Text>
       )}
       {shown && shown.result.total === 0 && (
@@ -272,7 +277,8 @@ const styles = StyleSheet.create({
   },
   field: {
     flex: 1,
-    height: SEARCH.fieldHeight,
+    minHeight: SEARCH.fieldHeight,
+    paddingVertical: SEARCH.fieldPaddingY,
     paddingLeft: SEARCH.fieldPaddingLeft,
     flexDirection: 'row',
     alignItems: 'center',
@@ -312,8 +318,10 @@ const styles = StyleSheet.create({
     gap: SEARCH.chipGap,
   },
   chip: {
-    height: SEARCH.chipHeight,
+    minHeight: SEARCH.chipHeight,
+    maxWidth: '100%',
     paddingHorizontal: SEARCH.chipPaddingX,
+    paddingVertical: SEARCH.chipPaddingY,
     justifyContent: 'center',
     borderRadius: RADIUS.pill,
     borderWidth: 1,

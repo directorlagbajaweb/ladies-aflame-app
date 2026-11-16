@@ -23,7 +23,7 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const tabBarSpace = useTabBarSpace();
   const router = useRouter();
-  const { current } = useStreak();
+  const { current, loaded } = useStreak();
 
   return (
     <ScrollView
@@ -61,17 +61,20 @@ export default function ProfileScreen() {
         style={styles.streakCard}
         accessible
         accessibilityLabel={
-          current === 0
-            ? 'Streak: 0 days. Open today’s prayer to start your streak.'
-            : `Streak: ${current} ${current === 1 ? 'day' : 'days'}`
+          !loaded
+            ? 'Streak: loading'
+            : current === 0
+              ? 'Streak: 0 days. Open today’s prayer to start your streak.'
+              : `Streak: ${current} ${current === 1 ? 'day' : 'days'}`
         }
       >
         <View style={styles.streakRow}>
-          <Text style={styles.streakNumber}>{current}</Text>
+          {/* A dash until the saved days are read, so it never flashes 0. */}
+          <Text style={styles.streakNumber}>{loaded ? current : '–'}</Text>
           <Icon name="flame" size={PROFILE.streakFlameSize} color={COLORS.gold} />
           <Text style={styles.streakLabel}>day streak</Text>
         </View>
-        {current === 0 && (
+        {loaded && current === 0 && (
           <Text style={styles.streakHint}>Open today&apos;s prayer to start your streak.</Text>
         )}
       </View>
@@ -102,7 +105,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.screenX,
   },
   header: {
-    height: PROFILE.headerHeight,
+    minHeight: PROFILE.headerHeight,
   },
   title: {
     ...TYPE.title,
@@ -172,14 +175,17 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
   },
   row: {
-    height: PROFILE.rowHeight,
+    minHeight: PROFILE.rowHeight,
     paddingHorizontal: PROFILE.rowPaddingX,
+    paddingVertical: PROFILE.rowPaddingY,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: PROFILE.streakGap,
   },
   rowText: {
     ...TYPE.profileRow,
+    flexShrink: 1,
     color: COLORS.text,
   },
   footer: {

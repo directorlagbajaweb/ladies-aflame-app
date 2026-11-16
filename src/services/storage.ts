@@ -129,13 +129,49 @@ async function decryptEntry(entry: StoredEntry, key: string): Promise<Entry | nu
   }
 }
 
-// Returns entries with their text decrypted, oldest first. Entries that can't
-// be decrypted (corrupted, or written by the old XOR cipher) are skipped.
-export async function getAllEntries(): Promise<Entry[]> {
+export type JournalContents = {
+  /** Entries whose text could be decrypted, oldest first. */
+  entries: Entry[];
+  /** How many stored entries could not be decrypted. */
+  unreadable: number;
+};
+
+/**
+ * Every entry that can be read, and how many cannot (corrupted, written by the
+ * old XOR cipher, or encrypted with a key this phone no longer has, e.g. after
+ * a restore from a backup). Unreadable entries are left exactly as they are:
+ * nothing is changed or deleted here. Throws if storage itself can't be read.
+ */
+export async function loadJournal(): Promise<JournalContents> {
   const key = await getOrCreateKey();
-  const entries = await readStored();
-  const decrypted = await Promise.all(entries.map((entry) => decryptEntry(entry, key)));
-  return decrypted.filter((entry): entry is Entry => entry !== null);
+  const stored = await readStored();
+  const decrypted = await Promise.all(stored.map((entry) => decryptEntry(entry, key)));
+  const entries = decrypted.filter((entry): entry is Entry => entry !== null);
+  return { entries, unreadable: stored.length - entries.length };
+}
+
+/** Readable entries only, oldest first. See loadJournal for the unreadable count. */
+export async function getAllEntries(): Promise<Entry[]> {
+  return (await loadJournal()).entries;
+}
+
+/**
+ * Deletes only the entries that can't be decrypted now; every readable entry
+ * stays. Returns how many were deleted. If the key can't be read, it throws
+ * and nothing is deleted.
+ */
+export function deleteUnreadableEntries(): Promise<number> {
+  return serial(async () => {
+    const key = await getOrCreateKey();
+    const stored = await readStored();
+    const readable = await Promise.all(
+      stored.map(async (entry) => (await decryptEntry(entry, key)) !== null)
+    );
+    const remaining = stored.filter((_, i) => readable[i]);
+    const deleted = stored.length - remaining.length;
+    if (deleted > 0) await writeStored(remaining);
+    return deleted;
+  });
 }
 
 /** One entry, decrypted, or null if it doesn't exist or can't be read. */

@@ -2,14 +2,18 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { decrypt, encrypt } from '@/utils/encrypt';
 
+import * as SecureStore from 'expo-secure-store';
+
 import {
   clearAllEntries,
   deleteEntry,
+  deleteUnreadableEntries,
   ENTRIES_KEY,
   getAllEntries,
   getEntry,
   getOrCreateKey,
   isJournalAvailable,
+  loadJournal,
   saveEntry,
   updateEntry,
 } from './storage';
@@ -203,5 +207,83 @@ describe('encrypt / decrypt', () => {
     const otherKey = 'ff'.repeat(32);
 
     await expect(decrypt(payload, otherKey)).rejects.toThrow();
+  });
+});
+
+describe('unreadable entries', () => {
+  // Entries this phone can't decrypt: an old XOR entry and one encrypted with
+  // another key (as after a restore from a backup).
+  async function addUnreadable() {
+    const stored = JSON.parse((await AsyncStorage.getItem(ENTRIES_KEY)) ?? '[]');
+    const otherKey = 'ab'.repeat(32);
+    stored.push({ id: 'legacy', text: '0a1b2c3d', createdAt: NOW });
+    stored.push({ id: 'other-key', text: await encrypt('from another phone', otherKey), createdAt: NOW });
+    await AsyncStorage.setItem(ENTRIES_KEY, JSON.stringify(stored));
+    return stored.length;
+  }
+  const storedIds = async () =>
+    JSON.parse((await AsyncStorage.getItem(ENTRIES_KEY)) ?? '[]').map((e: { id: string }) => e.id);
+
+  it('counts readable and unreadable entries', async () => {
+    await saveAt('one', NOW);
+    await saveAt('two', NOW + 1);
+    await addUnreadable();
+    const { entries, unreadable } = await loadJournal();
+    expect(entries.map((e) => e.text)).toEqual(['one', 'two']);
+    expect(unreadable).toBe(2);
+  });
+
+  it('counts all as unreadable when none can be opened', async () => {
+    await addUnreadable();
+    expect(await loadJournal()).toEqual({ entries: [], unreadable: 2 });
+  });
+
+  it('deletes and changes nothing when entries are unreadable', async () => {
+    await saveAt('kept', NOW);
+    await addUnreadable();
+    const before = await AsyncStorage.getItem(ENTRIES_KEY);
+    await loadJournal();
+    await getAllEntries();
+    expect(await AsyncStorage.getItem(ENTRIES_KEY)).toBe(before);
+  });
+
+  it('the delete action removes only the unreadable entries', async () => {
+    await saveAt('first', NOW);
+    await addUnreadable();
+    await saveAt('last', NOW + 2);
+    const readableIds = (await loadJournal()).entries.map((e) => e.id);
+
+    expect(await deleteUnreadableEntries()).toBe(2);
+
+    expect(await storedIds()).toEqual(readableIds);
+    expect((await loadJournal()).entries.map((e) => e.text)).toEqual(['first', 'last']);
+    expect((await loadJournal()).unreadable).toBe(0);
+  });
+
+  it('the delete action leaves storage untouched when everything is readable', async () => {
+    await saveAt('only', NOW);
+    const before = await AsyncStorage.getItem(ENTRIES_KEY);
+    expect(await deleteUnreadableEntries()).toBe(0);
+    expect(await AsyncStorage.getItem(ENTRIES_KEY)).toBe(before);
+  });
+
+  it('deletes nothing when the key cannot be read', async () => {
+    await saveAt('kept', NOW);
+    await addUnreadable();
+    const before = await AsyncStorage.getItem(ENTRIES_KEY);
+    // A fresh module has no cached key, so it must ask SecureStore, which fails.
+    let fresh!: typeof import('./storage');
+    jest.isolateModules(() => {
+      fresh = require('./storage');
+    });
+    (SecureStore.getItemAsync as jest.Mock).mockRejectedValueOnce(new Error('keychain locked'));
+    await expect(fresh.deleteUnreadableEntries()).rejects.toThrow('keychain locked');
+    expect(await AsyncStorage.getItem(ENTRIES_KEY)).toBe(before);
+  });
+
+  it('a storage read error is thrown, not shown as an empty journal', async () => {
+    const spy = jest.spyOn(AsyncStorage, 'getItem').mockRejectedValueOnce(new Error('disk'));
+    await expect(loadJournal()).rejects.toThrow('disk');
+    spy.mockRestore();
   });
 });

@@ -136,7 +136,10 @@ export default function JournalEntryScreen() {
         <Text style={styles.title} accessibilityRole="header">
           {isEdit ? 'Edit entry' : 'New entry'}
         </Text>
-        <Text style={styles.date}>{formatEntryDate(meta.createdAt, meta.day)}</Text>
+        {/* An existing entry's date is only known once it has loaded. */}
+        <Text style={styles.date}>
+          {isEdit && loading ? ' ' : formatEntryDate(meta.createdAt, meta.day)}
+        </Text>
 
         {available === false && (
           <Text style={styles.notice}>Saving works on iPhone and Android only.</Text>
@@ -145,18 +148,24 @@ export default function JournalEntryScreen() {
         {error && <Text style={styles.notice}>Could not save. Please try again.</Text>}
 
         {/* Multiline input scrolls on its own, so long entries are never cut off. */}
-        <TextInput
-          style={styles.editor}
-          value={text}
-          onChangeText={setText}
-          multiline
-          textAlignVertical="top"
-          autoFocus={!isEdit}
-          editable={!loading && !missing}
-          placeholder="Write what today's word stirred in you..."
-          placeholderTextColor={COLORS.muted}
-          accessibilityLabel="Journal entry"
-        />
+        {isEdit && loading ? (
+          <View style={styles.editor}>
+            <Text style={styles.opening}>Opening your entry...</Text>
+          </View>
+        ) : (
+          <TextInput
+            style={styles.editor}
+            value={text}
+            onChangeText={setText}
+            multiline
+            textAlignVertical="top"
+            autoFocus={!isEdit}
+            editable={!loading && !missing}
+            placeholder="Write what today's word stirred in you..."
+            placeholderTextColor={COLORS.muted}
+            accessibilityLabel="Journal entry"
+          />
+        )}
 
         <View style={styles.footer}>
           <Icon name="lock" size={JOURNAL.lockIconSize} color={COLORS.muted} />
@@ -211,6 +220,10 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
     color: COLORS.text,
   },
+  opening: {
+    ...TYPE.entryText,
+    color: COLORS.muted,
+  },
   footer: {
     marginTop: JOURNAL_ENTRY.footerMarginTop,
     flexDirection: 'row',
@@ -223,7 +236,8 @@ const styles = StyleSheet.create({
     color: COLORS.muted,
   },
   save: {
-    height: BUTTON.height,
+    minHeight: BUTTON.height,
+    paddingVertical: BUTTON.paddingY,
     marginTop: JOURNAL_ENTRY.saveMarginTop,
     borderRadius: RADIUS.pill,
     alignItems: 'center',

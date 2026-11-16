@@ -98,7 +98,8 @@ const styles = StyleSheet.create({
     gap: MESSAGE.buttonGap,
   },
   button: {
-    height: BUTTON.height,
+    minHeight: BUTTON.height,
+    paddingVertical: BUTTON.paddingY,
     paddingHorizontal: MESSAGE.buttonPaddingX,
     alignItems: 'center',
     justifyContent: 'center',

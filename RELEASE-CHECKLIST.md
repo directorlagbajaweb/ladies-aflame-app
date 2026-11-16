@@ -86,6 +86,15 @@ they should still go before release.
       to the end of Bible, Journal, Prayer and Profile, and check Home's buttons,
       on an Android phone with three-button navigation.
 
+- [ ] **Largest text size on a real phone (Step 19).** Checked only in a web
+      build with simulated text scaling (3.12x and 2x). On an iPhone (Settings →
+      Accessibility → Display & Text Size → Larger Text, largest) and an Android
+      phone (font size and display size at maximum): open every screen, scroll
+      Home to the end, and check that nothing is cut off or overlapping.
+- [ ] **Encryption key on first launch.** Decide on the change proposed in
+      Step 19 (create the key only once even if two parts of the app ask at the
+      same moment).
+
 ## Store settings (`app.json`)
 
 - [ ] **Build numbers.** Add `ios.buildNumber` (for example `"1"`) and

@@ -33,7 +33,19 @@ export const COLORS = {
 // The main white pill buttons (onboarding, Save, Done, Try again, the reading
 // screen's buttons, Go to Home) share one height; their text is TYPE.button.
 export const BUTTON = {
+  // Minimum height; the button grows with large text.
   height: 52,
+  paddingY: 12,
+};
+
+// Large text (the system text size setting). Heights that hold text are
+// minimum heights, so text can grow; these adapt layouts that would not fit.
+export const LARGE_TEXT = {
+  // From this text scale, buttons that sit side by side stack instead, and
+  // the chapter grid uses fewer columns.
+  stackButtonsAt: 1.5,
+  // The app name beside the logo grows no more than this (maxFontSizeMultiplier).
+  brandMaxScale: 1.3,
 };
 
 // Screens outside the tabs: the back button, then the title this far below it.
@@ -172,6 +184,7 @@ export const PROFILE = {
   screenPaddingTop: 14,
   // Space left between the footer and the top of the tab bar.
   bottomGap: 24,
+  // Minimum heights: they grow with large text.
   headerHeight: 34,
   identityMarginTop: 9,
   avatarSize: 96,
@@ -189,6 +202,7 @@ export const PROFILE = {
   listMarginTop: 16,
   rowHeight: 49,
   rowPaddingX: 16,
+  rowPaddingY: 12,
   chevronSize: 16,
   footerMarginTop: 17,
 };
@@ -209,6 +223,8 @@ export const REMINDERS = {
   cardMarginTop: 20,
   rowMinHeight: 56,
   rowPaddingX: 16,
+  rowPaddingY: 12,
+  rowGap: 12,
   valueGap: 6,
   chevronSize: 16,
   noteMarginTop: 12,
@@ -222,7 +238,9 @@ export const REMINDERS = {
   columnsMarginTop: 16,
   columnGap: 8,
   visibleOptions: 5,
+  // Minimum height of one option; it grows with large text.
   optionHeight: 44,
+  optionPaddingY: 8,
   buttonsMarginTop: 20,
   buttonGap: 12,
 };
@@ -243,12 +261,14 @@ export const BIBLE = {
   searchIconSize: 19,
   toggleMarginTop: 22,
   toggleGap: 8,
-  // At least 44px: the minimum tap area.
+  // At least 44px: the minimum tap area. Minimum heights grow with large text.
   toggleHeight: 44,
   togglePaddingX: 16,
+  togglePaddingY: 8,
   listMarginTop: 20,
   rowHeight: 58,
   rowPaddingX: 16,
+  rowPaddingY: 12,
   metaGap: 8,
   chevronSize: 16,
   divider: 1,
@@ -262,6 +282,10 @@ export const CHAPTER_GRID = {
   marginTop: 20,
   // Tap area never smaller than this, even on narrow phones.
   minCell: 48,
+  // Fewer columns at large text, so the numbers fit their cells: three, or
+  // two for books with 100 chapters or more (Psalms).
+  largeTextColumns: 3,
+  largeTextColumnsThreeDigits: 2,
 };
 
 // Reading screen. Not in the design; built from the same parts.
@@ -322,6 +346,8 @@ export const ONBOARDING = {
 export const SEARCH = {
   headerGap: 8,
   fieldHeight: 48,
+  // The 44px clear button plus this padding is the 48px minimum.
+  fieldPaddingY: 2,
   fieldPaddingLeft: 16,
   fieldIconSize: 18,
   fieldIconGap: 10,
@@ -332,6 +358,7 @@ export const SEARCH = {
   chipGap: 8,
   chipHeight: 36,
   chipPaddingX: 14,
+  chipPaddingY: 6,
   goMarginBottom: 16,
   goGap: 6,
   rowMinHeight: 56,
@@ -354,7 +381,7 @@ export const JOURNAL_ENTRY = {
 
 // Home screen measurements, from the design.
 export const HOME = {
-  // Header
+  // Header (minimum height; it grows with large text)
   topBarHeight: 62,
   topBarPaddingTop: 9,
   topBarPaddingBottom: 7,
@@ -380,7 +407,13 @@ export const HOME = {
   // Even dark wash (COLORS.overlay) over the whole photo, under the gradient,
   // so a verse that grows up over the face and hands stays readable.
   photoWashOpacity: 0.4,
+  // The gradient is at least this tall, and always reaches this far above the
+  // top of the verse, so it covers the verse, reference, tags and buttons.
   gradientHeight: 430,
+  gradientAboveContent: 56,
+  // The verse area is never squeezed below this many verse lines; past that,
+  // the page scrolls.
+  verseMinLines: 2,
   badgeInset: 15,
   badgePaddingX: 11,
   badgePaddingY: 7,
@@ -396,6 +429,7 @@ export const HOME = {
   tagGap: 5,
   tagHeight: 25,
   tagPaddingX: 9,
+  tagPaddingY: 4,
   tagIconGap: 4,
   tagIconPaddingLeft: 7,
   tagIconPaddingRight: 8,
@@ -518,6 +552,8 @@ export const TYPE = {
     fontSize: 16,
     lineHeight: 20,
     fontWeight: '700',
+    // Labels that wrap with large text stay centred.
+    textAlign: 'center',
   },
   toggle: {
     fontFamily: FONT_FAMILY,

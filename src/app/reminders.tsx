@@ -168,12 +168,16 @@ const styles = StyleSheet.create({
     borderColor: GLASS.border,
     backgroundColor: GLASS.fill,
   },
+  // With large text the time wraps under the label.
   row: {
     minHeight: REMINDERS.rowMinHeight,
     paddingHorizontal: REMINDERS.rowPaddingX,
+    paddingVertical: REMINDERS.rowPaddingY,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    columnGap: REMINDERS.rowGap,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
@@ -185,6 +189,7 @@ const styles = StyleSheet.create({
   },
   rowText: {
     ...TYPE.profileRow,
+    flexShrink: 1,
     color: COLORS.text,
   },
   value: {

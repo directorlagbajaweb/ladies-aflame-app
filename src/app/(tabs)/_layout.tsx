@@ -10,7 +10,7 @@ import { COLORS } from '@/constants/theme';
 export default function TabsLayout() {
   return (
     <Tabs style={styles.container}>
-      <TabSlot />
+      <TabSlot style={styles.slot} />
       <GlassTabBar />
       <TabList style={styles.hidden}>
         <TabTrigger name="index" href="/" />
@@ -27,6 +27,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
+  },
+  // TabSlot's own container may grow past the screen (flexShrink 0). On web
+  // that made every tab screen as tall as its content, so nothing scrolled.
+  // Keep it exactly the screen's size, so each screen's ScrollView scrolls.
+  slot: {
+    flexShrink: 1,
+    flexBasis: 0,
   },
   hidden: {
     display: 'none',

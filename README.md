@@ -87,6 +87,14 @@ src/
   below 3:1.
 - Every tap target is at least 44px (hitSlop where the visible button is
   smaller; note that hitSlop does nothing on web).
+- Large text: text follows the system text size everywhere. Heights that hold
+  text are minimum heights, side-by-side buttons stack from 1.5x text, and Home
+  scrolls when its content no longer fits. Only the "Ladies Aflame" name beside
+  the logo is capped (1.3x). The Home card's dark gradient grows with the
+  content (`src/utils/homeLayout.ts`).
+- Journal: entries that can't be decrypted (for example after a restore from a
+  backup) are counted and kept, never deleted silently; the Journal tab offers
+  to delete only those. A storage error shows "Couldn't load your journal".
 - Unknown addresses show `src/app/+not-found.tsx`. A screen that throws shows
   "Something went wrong" (`ErrorBoundary` in `src/app/_layout.tsx`). Release
   builds never show or log the error message, because it could contain journal

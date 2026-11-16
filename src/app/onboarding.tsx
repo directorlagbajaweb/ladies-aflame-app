@@ -19,6 +19,7 @@ import {
   BUTTON,
   COLORS,
   GLASS,
+  LARGE_TEXT,
   ONBOARDING,
   PRAYER,
   RADIUS,
@@ -28,6 +29,7 @@ import {
 } from '@/constants/theme';
 import { LAST_SLIDE, nextSlide, pageLabel, previousSlide, SLIDES } from '@/content/onboarding';
 import { useOnboarding } from '@/context/OnboardingContext';
+import { useReduceMotion } from '@/hooks/useReduceMotion';
 
 // The native driver isn't available on web.
 const NATIVE_DRIVER = Platform.OS !== 'web';
@@ -86,7 +88,11 @@ export default function OnboardingScreen() {
     >
       <View style={styles.brand}>
         <LogoMark />
-        <Text style={styles.brandText} accessibilityRole="header">
+        <Text
+          style={styles.brandText}
+          accessibilityRole="header"
+          maxFontSizeMultiplier={LARGE_TEXT.brandMaxScale}
+        >
           Ladies Aflame
         </Text>
       </View>
@@ -120,23 +126,6 @@ export default function OnboardingScreen() {
       </View>
     </ScrollView>
   );
-}
-
-/** Follows the system Reduce Motion setting. */
-function useReduceMotion(): boolean {
-  const [reduce, setReduce] = useState(false);
-  useEffect(() => {
-    let active = true;
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then((on) => active && setReduce(on))
-      .catch(() => {});
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
-    return () => {
-      active = false;
-      sub.remove();
-    };
-  }, []);
-  return reduce;
 }
 
 const styles = StyleSheet.create({
@@ -220,7 +209,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
   },
   button: {
-    height: BUTTON.height,
+    minHeight: BUTTON.height,
+    paddingVertical: BUTTON.paddingY,
     marginTop: ONBOARDING.buttonMarginTop,
     alignItems: 'center',
     justifyContent: 'center',

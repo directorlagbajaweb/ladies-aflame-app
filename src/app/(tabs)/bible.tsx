@@ -49,7 +49,7 @@ export default function BibleScreen() {
       ]}
     >
       <View style={styles.titleRow}>
-        <View>
+        <View style={styles.titleBlock}>
           <Text style={styles.title} accessibilityRole="header">
             Holy Bible
           </Text>
@@ -120,6 +120,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
+    gap: BIBLE.metaGap,
+  },
+  titleBlock: {
+    flexShrink: 1,
   },
   title: {
     ...TYPE.title,
@@ -143,11 +147,14 @@ const styles = StyleSheet.create({
   toggle: {
     marginTop: BIBLE.toggleMarginTop,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: BIBLE.toggleGap,
   },
   pill: {
-    height: BIBLE.toggleHeight,
+    minHeight: BIBLE.toggleHeight,
+    maxWidth: '100%',
     paddingHorizontal: BIBLE.togglePaddingX,
+    paddingVertical: BIBLE.togglePaddingY,
     justifyContent: 'center',
     borderRadius: RADIUS.pill,
     borderWidth: 1,
@@ -171,12 +178,16 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.card,
     backgroundColor: COLORS.surface,
   },
+  // With large text the chapter count wraps under the book name.
   row: {
-    height: BIBLE.rowHeight,
+    minHeight: BIBLE.rowHeight,
     paddingHorizontal: BIBLE.rowPaddingX,
+    paddingVertical: BIBLE.rowPaddingY,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    columnGap: BIBLE.metaGap,
   },
   rowDivider: {
     borderBottomWidth: BIBLE.divider,
@@ -184,6 +195,9 @@ const styles = StyleSheet.create({
   },
   bookName: {
     ...TYPE.bookName,
+    flexShrink: 1,
+    // Lets a name longer than the row break onto two lines, as on a phone.
+    minWidth: 0,
     color: COLORS.text,
   },
   meta: {

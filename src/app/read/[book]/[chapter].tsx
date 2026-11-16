@@ -4,6 +4,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
   type ScrollViewInstance,
 } from 'react-native';
@@ -16,6 +17,7 @@ import {
   BUTTON,
   COLORS,
   GLASS,
+  LARGE_TEXT,
   RADIUS,
   READER,
   SPACING,
@@ -84,6 +86,8 @@ export default function ReadingScreen() {
 
   const previous = ref && previousChapter(ref);
   const next = ref && nextChapter(ref);
+  // With large text, Previous and Next stack instead of sitting side by side.
+  const stacked = useWindowDimensions().fontScale >= LARGE_TEXT.stackButtonsAt;
 
   return (
     <ScrollView
@@ -131,16 +135,21 @@ export default function ReadingScreen() {
       )}
 
       {ref && load.status === 'ready' && (previous || next) && (
-        <View style={styles.nav}>
+        <View style={[styles.nav, stacked && styles.navStacked]}>
           {previous ? (
-            <NavButton direction="previous" target={previous} onPress={() => go(previous)} />
+            <NavButton
+              direction="previous"
+              target={previous}
+              stacked={stacked}
+              onPress={() => go(previous)}
+            />
           ) : (
-            <View style={styles.navSpacer} />
+            !stacked && <View style={styles.navSpacer} />
           )}
           {next ? (
-            <NavButton direction="next" target={next} onPress={() => go(next)} />
+            <NavButton direction="next" target={next} stacked={stacked} onPress={() => go(next)} />
           ) : (
-            <View style={styles.navSpacer} />
+            !stacked && <View style={styles.navSpacer} />
           )}
         </View>
       )}
@@ -199,10 +208,12 @@ function Chapter({ book, chapter, verse, onChapterLayout, onVerseLayout }: Chapt
 function NavButton({
   direction,
   target,
+  stacked,
   onPress,
 }: {
   direction: 'previous' | 'next';
   target: ChapterRef;
+  stacked: boolean;
   onPress: () => void;
 }) {
   const isNext = direction === 'next';
@@ -212,7 +223,7 @@ function NavButton({
       accessibilityRole="button"
       accessibilityLabel={`${label} chapter, ${chapterTitle(target)}`}
       onPress={onPress}
-      style={styles.navButton}
+      style={[styles.navButton, !stacked && styles.navButtonInRow]}
     >
       {!isNext && <Icon name="back" size={READER.navIconSize} color={COLORS.text} />}
       <Text style={styles.navText}>{label}</Text>
@@ -244,7 +255,8 @@ const styles = StyleSheet.create({
   },
   retry: {
     marginTop: READER.navGap,
-    height: BUTTON.height,
+    minHeight: BUTTON.height,
+    paddingVertical: BUTTON.paddingY,
     paddingHorizontal: SPACING.screenX,
     justifyContent: 'center',
     borderRadius: RADIUS.pill,
@@ -293,12 +305,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: READER.navGap,
   },
+  navStacked: {
+    flexDirection: 'column',
+  },
   navSpacer: {
     flex: 1,
   },
-  navButton: {
+  navButtonInRow: {
     flex: 1,
-    height: BUTTON.height,
+  },
+  navButton: {
+    minHeight: BUTTON.height,
+    paddingVertical: BUTTON.paddingY,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -310,6 +328,7 @@ const styles = StyleSheet.create({
   },
   navText: {
     ...TYPE.button,
+    flexShrink: 1,
     color: WHITE_ALPHA.tagText,
   },
 });

@@ -6,6 +6,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useTabBarSpace } from '@/components/GlassTabBar';
 import { Icon } from '@/components/Icon';
 import {
+  BUTTON,
   COLORS,
   DISABLED_OPACITY,
   GLASS,
@@ -16,7 +17,20 @@ import {
   TYPE,
   WHITE_ALPHA,
 } from '@/constants/theme';
-import { deleteEntry, getAllEntries, isJournalAvailable, type Entry } from '@/services/storage';
+import {
+  countLabel,
+  DELETE_UNREADABLE,
+  LOAD_ERROR,
+  LOADING_LABEL,
+  unreadableNotice,
+} from '@/content/journalMessages';
+import {
+  deleteEntry,
+  deleteUnreadableEntries,
+  isJournalAvailable,
+  loadJournal,
+  type Entry,
+} from '@/services/storage';
 import { confirmAsync } from '@/utils/confirm';
 import { formatEntryDate } from '@/utils/date';
 
@@ -26,10 +40,8 @@ const TRASH_HIT_SLOP = (44 - JOURNAL.trashButton) / 2;
 type State =
   | { status: 'loading' }
   | { status: 'unavailable' }
-  | { status: 'ready'; entries: Entry[] };
-
-const countLabel = (n: number) =>
-  n === 0 ? 'No reflections yet' : n === 1 ? '1 reflection' : `${n} reflections`;
+  | { status: 'error' }
+  | { status: 'ready'; entries: Entry[]; unreadable: number };
 
 export default function JournalScreen() {
   const insets = useSafeAreaInsets();
@@ -37,18 +49,26 @@ export default function JournalScreen() {
   const router = useRouter();
   const [state, setState] = useState<State>({ status: 'loading' });
 
+  // Only the first load shows "Loading..."; later reloads (on coming back to
+  // the tab) keep the current list until the new one is ready.
   const load = useCallback(async () => {
     if (!(await isJournalAvailable())) {
       setState({ status: 'unavailable' });
       return;
     }
     try {
-      const entries = await getAllEntries();
-      setState({ status: 'ready', entries: [...entries].reverse() }); // newest first
+      const { entries, unreadable } = await loadJournal();
+      setState({ status: 'ready', entries: [...entries].reverse(), unreadable }); // newest first
     } catch {
-      setState({ status: 'ready', entries: [] });
+      // Storage itself failed: say so, rather than showing an empty journal.
+      setState({ status: 'error' });
     }
   }, []);
+
+  const retry = () => {
+    setState({ status: 'loading' });
+    load();
+  };
 
   // Reload whenever the tab comes into view, e.g. after saving an entry.
   useFocusEffect(
@@ -72,8 +92,31 @@ export default function JournalScreen() {
     }
   };
 
+  const confirmDeleteUnreadable = async () => {
+    const ok = await confirmAsync({
+      title: DELETE_UNREADABLE.confirmTitle,
+      message: DELETE_UNREADABLE.confirmBody,
+      cancelText: DELETE_UNREADABLE.cancel,
+      confirmText: DELETE_UNREADABLE.confirm,
+      destructive: true,
+    });
+    if (!ok) return;
+    try {
+      await deleteUnreadableEntries();
+    } finally {
+      load();
+    }
+  };
+
   const available = state.status !== 'unavailable';
   const entries = state.status === 'ready' ? state.entries : [];
+  const notice = state.status === 'ready' ? unreadableNotice(state.unreadable, entries.length) : null;
+  const subtitle =
+    state.status === 'loading'
+      ? LOADING_LABEL
+      : state.status === 'ready'
+        ? countLabel(entries.length)
+        : ' ';
 
   return (
     <View style={styles.screen}>
@@ -89,15 +132,42 @@ export default function JournalScreen() {
         <Text style={styles.title} accessibilityRole="header">
           My Journal
         </Text>
-        <Text style={styles.subtitle}>
-          {state.status === 'ready' ? countLabel(entries.length) : ' '}
-        </Text>
+        <Text style={styles.subtitle}>{subtitle}</Text>
 
         {!available && (
           <Text style={styles.notice}>Saving works on iPhone and Android only.</Text>
         )}
 
-        {state.status !== 'loading' && entries.length === 0 && (
+        {state.status === 'error' && (
+          <View style={styles.stateCard}>
+            <Text style={styles.stateTitle} accessibilityRole="header">
+              {LOAD_ERROR.title}
+            </Text>
+            <Text style={styles.stateBody}>{LOAD_ERROR.body}</Text>
+            <Pressable accessibilityRole="button" style={styles.retryButton} onPress={retry}>
+              <Text style={styles.retryText}>{LOAD_ERROR.button}</Text>
+            </Pressable>
+          </View>
+        )}
+
+        {notice && (
+          <View style={styles.stateCard}>
+            <Text style={styles.stateTitle} accessibilityRole="header">
+              {notice.title}
+            </Text>
+            <Text style={styles.stateBody}>{notice.body}</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={DELETE_UNREADABLE.button}
+              style={styles.textButton}
+              onPress={confirmDeleteUnreadable}
+            >
+              <Text style={styles.textButtonText}>{DELETE_UNREADABLE.button}</Text>
+            </Pressable>
+          </View>
+        )}
+
+        {state.status === 'ready' && entries.length === 0 && !notice && (
           <Text style={styles.empty}>Your reflections will appear here.</Text>
         )}
 
@@ -180,6 +250,52 @@ const styles = StyleSheet.create({
     ...TYPE.subtitle,
     marginTop: JOURNAL.noticeMarginTop,
     color: COLORS.gold,
+  },
+  // Load error and unreadable-entries cards.
+  stateCard: {
+    marginTop: JOURNAL.listMarginTop,
+    padding: JOURNAL.cardPadding,
+    borderRadius: RADIUS.card,
+    borderWidth: 1,
+    borderColor: GLASS.border,
+    backgroundColor: GLASS.fill,
+  },
+  stateTitle: {
+    ...TYPE.sectionHeading,
+    color: COLORS.text,
+  },
+  stateBody: {
+    ...TYPE.aboutBody,
+    marginTop: JOURNAL.previewMarginTop,
+    color: COLORS.muted,
+  },
+  retryButton: {
+    minHeight: BUTTON.height,
+    marginTop: JOURNAL.cardPadding,
+    paddingVertical: BUTTON.paddingY,
+    paddingHorizontal: SPACING.screenX,
+    alignSelf: 'flex-start',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.white,
+  },
+  retryText: {
+    ...TYPE.button,
+    color: COLORS.onWhite,
+  },
+  // A text-only button with a full 44px tap area.
+  textButton: {
+    minHeight: 44,
+    marginTop: JOURNAL.previewMarginTop,
+    justifyContent: 'center',
+    alignSelf: 'flex-start',
+  },
+  textButtonText: {
+    ...TYPE.button,
+    textAlign: 'left',
+    color: COLORS.text,
+    textDecorationLine: 'underline',
   },
   empty: {
     ...TYPE.body,

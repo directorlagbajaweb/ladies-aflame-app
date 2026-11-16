@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Image } from 'expo-image';
@@ -13,6 +14,7 @@ import {
   COLORS,
   GLASS,
   HOME,
+  LARGE_TEXT,
   RADIUS,
   SHADOW,
   SPACING,
@@ -21,7 +23,7 @@ import {
 } from '@/constants/theme';
 import { DAY_1 } from '@/content/day1';
 import { useStreak } from '@/hooks/useStreak';
-
+import { homeGradientHeight } from '@/utils/homeLayout';
 
 // The design's pink dot on the bell means something new is waiting. Nothing
 // is yet, so it is hidden; set this to true to bring it back.
@@ -34,32 +36,26 @@ const CARD_PHOTO = require('../../../assets/images/home-card.jpg');
 // Header buttons are 42px; this brings their tap area to 44px.
 const HEADER_HIT_SLOP = (44 - HOME.headerButtonSize) / 2;
 
-// Card-relative positions. The card ends 12px above the screen bottom and runs
-// behind the tab bar, so the buttons sit a fixed gap above the bar (which
-// moves up on phones with a tall bottom inset), and the verse block sits above
-// the tallest button.
-function cardPositions(tabBarSpace: number) {
-  const actionsBottom = tabBarSpace - HOME.cardInset + HOME.actionsAboveBar;
-  const contentBottom = actionsBottom + HOME.declarationButton + HOME.contentAboveActions;
-  return { actionsBottom, contentBottom };
-}
-// The verse may grow upward until just below the Day badge (1px borders included).
-const BADGE_BOTTOM =
-  HOME.badgeInset + HOME.badgePaddingY * 2 + TYPE.badge.lineHeight + 2;
-const CONTENT_TOP = BADGE_BOTTOM + HOME.verseTopGap;
+// Day badge height at normal text size (1px borders included). With large
+// text it is measured instead.
+const BADGE_HEIGHT = HOME.badgePaddingY * 2 + TYPE.badge.lineHeight + 2;
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
 
+  // The card fills the rest of the screen. When large text makes the content
+  // taller than that, the whole page scrolls instead of anything overlapping.
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
-      <Header />
-      <Week />
-      <View style={styles.card}>
-        <CardPhoto />
-        <CardGradient />
-        <Devotional />
-      </View>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.page}
+        showsVerticalScrollIndicator={false}
+      >
+        <Header />
+        <Week />
+        <DevotionalCard />
+      </ScrollView>
     </View>
   );
 }
@@ -70,7 +66,11 @@ function Header() {
     <View style={styles.topBar}>
       <View style={styles.brand}>
         <LogoMark />
-        <Text style={styles.brandText} accessibilityRole="header">
+        <Text
+          style={styles.brandText}
+          accessibilityRole="header"
+          maxFontSizeMultiplier={LARGE_TEXT.brandMaxScale}
+        >
           Ladies Aflame
         </Text>
       </View>
@@ -155,11 +155,12 @@ function CardPhoto() {
   );
 }
 
-// Darkens the bottom of the card so the verse and buttons read clearly.
-// The stops follow the design's gradient curve within the bottom 430px.
-function CardGradient() {
+// Darkens the bottom of the card so the verse and buttons read clearly. The
+// stops follow the design's gradient curve over the given height (430px, or
+// more when large text makes the content taller).
+function CardGradient({ height }: { height: number }) {
   return (
-    <Svg style={styles.gradient} width="100%" height={HOME.gradientHeight} pointerEvents="none">
+    <Svg style={styles.gradient} width="100%" height={height} pointerEvents="none">
       <Defs>
         <LinearGradient id="homeCardFade" x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={COLORS.overlay} stopOpacity={0} />
@@ -174,74 +175,120 @@ function CardGradient() {
   );
 }
 
-function Devotional() {
+function DevotionalCard() {
   const day = DAY_1;
   // Switching tabs this way updates the tab state, so the floating bar
   // highlights the tab that opens.
   const router = useRouter();
-  const { actionsBottom, contentBottom } = cardPositions(useTabBarSpace());
+  const { fontScale } = useWindowDimensions();
+
+  // The card ends 12px above the screen bottom and runs behind the tab bar, so
+  // the buttons sit a fixed gap above the bar (which moves up on phones with a
+  // tall bottom inset).
+  const actionsBottom = useTabBarSpace() - HOME.cardInset + HOME.actionsAboveBar;
+
+  // The verse may grow upward until just below the Day badge.
+  const [badgeHeight, setBadgeHeight] = useState(BADGE_HEIGHT);
+  const contentTop = HOME.badgeInset + badgeHeight + HOME.verseTopGap;
+
+  // The verse area is never squeezed below two lines, nor below the height the
+  // verse needs at 80%. When that is more than the screen has room for, the
+  // page scrolls instead of the verse.
+  const [minScaleHeight, setMinScaleHeight] = useState(0);
+  const verseMinHeight = Math.max(
+    TYPE.verse.lineHeight * fontScale * HOME.verseMinLines,
+    minScaleHeight
+  );
+
+  // The gradient always covers the verse, reference, tags and buttons.
+  const [verseHeight, setVerseHeight] = useState(0);
+  const [belowVerseHeight, setBelowVerseHeight] = useState(0);
+  const gradientHeight = homeGradientHeight(verseHeight + belowVerseHeight);
 
   return (
-    <>
-      <View style={styles.badge}>
+    <View style={styles.card}>
+      <CardPhoto />
+      <CardGradient height={gradientHeight} />
+
+      <View style={styles.badge} onLayout={(e) => setBadgeHeight(e.nativeEvent.layout.height)}>
         <Text style={styles.badgeText}>{day.badge}</Text>
       </View>
 
-      <View style={[styles.content, { bottom: contentBottom }]}>
-        {/* Never cut off: grows upward, shrinks to 80%, then scrolls. */}
-        <ScriptureText text={day.verse} style={styles.verse} minScale={HOME.verseMinScale} />
-        <View style={styles.reference}>
-          <Icon name="book" size={HOME.referenceIconSize} color={WHITE_ALPHA.reference} />
-          <Text style={styles.referenceText}>{day.reference}</Text>
+      <View style={[styles.content, { paddingTop: contentTop }]}>
+        <View style={[styles.verseArea, { minHeight: verseMinHeight }]}>
+          {/* Never cut off: grows upward, shrinks to 80%, then the page scrolls.
+              The verse sits in an absolute layer, so its full-size height never
+              stretches the area; only the free space and the minimum set it. */}
+          <View style={StyleSheet.absoluteFill}>
+            <ScriptureText
+              text={day.verse}
+              style={styles.verse}
+              minScale={HOME.verseMinScale}
+              onTextHeight={setVerseHeight}
+              onMinScaleHeight={setMinScaleHeight}
+            />
+          </View>
         </View>
-        <View style={styles.tags}>
-          {day.tags.map((tag) => (
-            <View key={tag.label} style={[styles.tag, tag.icon && styles.tagWithIcon]}>
-              {tag.icon && (
-                <Icon name={tag.icon} size={HOME.tagIconSize} color={WHITE_ALPHA.tagText} />
-              )}
-              <Text style={styles.tagText}>{tag.label}</Text>
-            </View>
-          ))}
-        </View>
-      </View>
 
-      <View style={[styles.actions, { bottom: actionsBottom }]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Journal"
-          onPress={() => {
-            // Open the write screen over the Journal tab, so saving returns to the list.
-            router.navigate('/journal');
-            router.push('/journal-entry');
-          }}
-          style={[styles.glassButton, styles.journalButton]}
+        {/* Reference, tags and buttons stack in normal flow, so they can
+            never overlap; the bottom padding keeps the buttons above the bar. */}
+        <View
+          style={{ paddingBottom: actionsBottom }}
+          onLayout={(e) => setBelowVerseHeight(e.nativeEvent.layout.height)}
         >
-          <Icon name="journal" size={HOME.journalIconSize} color={COLORS.white} />
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Listen"
-          onPress={() => router.navigate('/prayer')}
-          style={[styles.glassButton, styles.listenButton]}
-        >
-          <Icon name="headphones" size={HOME.listenIconSize} color={COLORS.gold} />
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Declaration"
-          onPress={() => router.navigate('/prayer')}
-          style={styles.declarationButton}
-        >
-          <Icon
-            name="pray"
-            size={HOME.declarationIconSize}
-            strokeWidth={HOME.declarationStroke}
-            color={COLORS.pink}
-          />
-        </Pressable>
+          <View style={styles.reference}>
+            <Icon name="book" size={HOME.referenceIconSize} color={WHITE_ALPHA.reference} />
+            <Text style={styles.referenceText}>{day.reference}</Text>
+          </View>
+          <View style={styles.tags}>
+            {day.tags.map((tag) => (
+              <View key={tag.label} style={[styles.tag, tag.icon && styles.tagWithIcon]}>
+                {tag.icon && (
+                  <Icon name={tag.icon} size={HOME.tagIconSize} color={WHITE_ALPHA.tagText} />
+                )}
+                <Text style={styles.tagText}>{tag.label}</Text>
+              </View>
+            ))}
+          </View>
+
+          <View style={styles.actions}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Journal"
+              onPress={() => {
+                // Open the write screen over the Journal tab, so saving returns to the list.
+                router.navigate('/journal');
+                router.push('/journal-entry');
+              }}
+              style={[styles.glassButton, styles.journalButton]}
+            >
+              <Icon name="journal" size={HOME.journalIconSize} color={COLORS.white} />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Listen"
+              onPress={() => router.navigate('/prayer')}
+              style={[styles.glassButton, styles.listenButton]}
+            >
+              <Icon name="headphones" size={HOME.listenIconSize} color={COLORS.gold} />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Declaration"
+              onPress={() => router.navigate('/prayer')}
+              style={styles.declarationButton}
+            >
+              <Icon
+                name="pray"
+                size={HOME.declarationIconSize}
+                strokeWidth={HOME.declarationStroke}
+                color={COLORS.pink}
+              />
+            </Pressable>
+          </View>
+        </View>
       </View>
-    </>
+    </View>
   );
 }
 
@@ -258,8 +305,14 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
+  scroll: {
+    flex: 1,
+  },
+  page: {
+    flexGrow: 1,
+  },
   topBar: {
-    height: HOME.topBarHeight,
+    minHeight: HOME.topBarHeight,
     paddingTop: HOME.topBarPaddingTop,
     paddingBottom: HOME.topBarPaddingBottom,
     paddingHorizontal: SPACING.screenX,
@@ -307,7 +360,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.screenX,
   },
   weekHeading: {
-    height: HOME.weekHeadingHeight,
+    minHeight: HOME.weekHeadingHeight,
     justifyContent: 'center',
   },
   weekTitle: {
@@ -346,8 +399,10 @@ const styles = StyleSheet.create({
     ...TYPE.dayLabel,
     color: COLORS.weekday,
   },
+  // Grows to fill the screen, and past it with large text (never shrinks
+  // below its content).
   card: {
-    flex: 1,
+    flexGrow: 1,
     marginHorizontal: HOME.cardInset,
     marginBottom: HOME.cardInset,
     overflow: 'hidden',
@@ -387,10 +442,11 @@ const styles = StyleSheet.create({
     color: COLORS.white,
   },
   content: {
-    position: 'absolute',
-    top: CONTENT_TOP,
-    left: HOME.contentInset,
-    right: HOME.contentInset,
+    flexGrow: 1,
+    paddingHorizontal: HOME.contentInset,
+  },
+  verseArea: {
+    flexGrow: 1,
   },
   verse: {
     ...TYPE.verse,
@@ -405,6 +461,7 @@ const styles = StyleSheet.create({
   },
   referenceText: {
     ...TYPE.reference,
+    flexShrink: 1,
     color: WHITE_ALPHA.reference,
   },
   tags: {
@@ -414,8 +471,10 @@ const styles = StyleSheet.create({
     gap: HOME.tagGap,
   },
   tag: {
-    height: HOME.tagHeight,
+    minHeight: HOME.tagHeight,
+    maxWidth: '100%',
     paddingHorizontal: HOME.tagPaddingX,
+    paddingVertical: HOME.tagPaddingY,
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: RADIUS.pill,
@@ -430,12 +489,11 @@ const styles = StyleSheet.create({
   },
   tagText: {
     ...TYPE.tag,
+    flexShrink: 1,
     color: WHITE_ALPHA.tagText,
   },
   actions: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
+    marginTop: HOME.contentAboveActions,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
