@@ -4,7 +4,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 
-import { TAB_BAR_SPACE } from '@/components/GlassTabBar';
+import { useTabBarSpace } from '@/components/GlassTabBar';
 import { Icon } from '@/components/Icon';
 import { LogoMark } from '@/components/LogoMark';
 import { ScriptureText } from '@/components/ScriptureText';
@@ -35,10 +35,14 @@ const CARD_PHOTO = require('../../../assets/images/home-card.jpg');
 const HEADER_HIT_SLOP = (44 - HOME.headerButtonSize) / 2;
 
 // Card-relative positions. The card ends 12px above the screen bottom and runs
-// behind the tab bar, so the buttons sit a fixed gap above the bar, and the
-// verse block sits above the tallest button.
-const ACTIONS_BOTTOM = TAB_BAR_SPACE - HOME.cardInset + HOME.actionsAboveBar;
-const CONTENT_BOTTOM = ACTIONS_BOTTOM + HOME.declarationButton + HOME.contentAboveActions;
+// behind the tab bar, so the buttons sit a fixed gap above the bar (which
+// moves up on phones with a tall bottom inset), and the verse block sits above
+// the tallest button.
+function cardPositions(tabBarSpace: number) {
+  const actionsBottom = tabBarSpace - HOME.cardInset + HOME.actionsAboveBar;
+  const contentBottom = actionsBottom + HOME.declarationButton + HOME.contentAboveActions;
+  return { actionsBottom, contentBottom };
+}
 // The verse may grow upward until just below the Day badge (1px borders included).
 const BADGE_BOTTOM =
   HOME.badgeInset + HOME.badgePaddingY * 2 + TYPE.badge.lineHeight + 2;
@@ -175,6 +179,7 @@ function Devotional() {
   // Switching tabs this way updates the tab state, so the floating bar
   // highlights the tab that opens.
   const router = useRouter();
+  const { actionsBottom, contentBottom } = cardPositions(useTabBarSpace());
 
   return (
     <>
@@ -182,7 +187,7 @@ function Devotional() {
         <Text style={styles.badgeText}>{day.badge}</Text>
       </View>
 
-      <View style={styles.content}>
+      <View style={[styles.content, { bottom: contentBottom }]}>
         {/* Never cut off: grows upward, shrinks to 80%, then scrolls. */}
         <ScriptureText text={day.verse} style={styles.verse} minScale={HOME.verseMinScale} />
         <View style={styles.reference}>
@@ -201,7 +206,7 @@ function Devotional() {
         </View>
       </View>
 
-      <View style={styles.actions}>
+      <View style={[styles.actions, { bottom: actionsBottom }]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Journal"
@@ -386,7 +391,6 @@ const styles = StyleSheet.create({
     top: CONTENT_TOP,
     left: HOME.contentInset,
     right: HOME.contentInset,
-    bottom: CONTENT_BOTTOM,
   },
   verse: {
     ...TYPE.verse,
@@ -432,7 +436,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: ACTIONS_BOTTOM,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

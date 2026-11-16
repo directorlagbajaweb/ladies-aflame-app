@@ -13,12 +13,14 @@ import { useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
 import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/Icon';
 import {
+  BUTTON,
   COLORS,
   DISABLED_OPACITY,
   JOURNAL,
   JOURNAL_ENTRY,
   RADIUS,
   SPACING,
+  STACK_SCREEN,
   TYPE,
 } from '@/constants/theme';
 import { DAY_1 } from '@/content/day1';
@@ -125,7 +127,7 @@ export default function JournalEntryScreen() {
           styles.content,
           {
             paddingTop: insets.top,
-            paddingBottom: insets.bottom + JOURNAL_ENTRY.bottomPadding,
+            paddingBottom: insets.bottom + STACK_SCREEN.bottomGap,
           },
         ]}
       >
@@ -186,7 +188,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TYPE.title,
-    marginTop: JOURNAL_ENTRY.titleMarginTop,
+    marginTop: STACK_SCREEN.titleGap,
     color: COLORS.text,
   },
   date: {
@@ -221,7 +223,7 @@ const styles = StyleSheet.create({
     color: COLORS.muted,
   },
   save: {
-    height: JOURNAL_ENTRY.saveHeight,
+    height: BUTTON.height,
     marginTop: JOURNAL_ENTRY.saveMarginTop,
     borderRadius: RADIUS.pill,
     alignItems: 'center',

@@ -12,6 +12,7 @@ import {
   RADIUS,
   REMINDERS,
   SPACING,
+  STACK_SCREEN,
   TYPE,
 } from '@/constants/theme';
 import {
@@ -23,8 +24,17 @@ import {
 } from '@/services/reminder';
 
 // On web, Switch takes the "on" thumb colour from a separate prop that
-// React Native's types don't include.
-const WEB_SWITCH: object = Platform.OS === 'web' ? { activeThumbColor: COLORS.onWhite } : {};
+// React Native's types don't include. Its ref is the hidden checkbox inside;
+// the row is the control, so that checkbox is taken out of the tab order.
+const WEB_SWITCH: object =
+  Platform.OS === 'web'
+    ? {
+        activeThumbColor: COLORS.onWhite,
+        ref: (input: { tabIndex: number } | null) => {
+          if (input) input.tabIndex = -1;
+        },
+      }
+    : {};
 
 // Settings only: nothing is scheduled yet.
 export default function RemindersScreen() {
@@ -58,7 +68,7 @@ export default function RemindersScreen() {
       style={styles.screen}
       contentContainerStyle={[
         styles.content,
-        { paddingTop: insets.top, paddingBottom: insets.bottom + REMINDERS.bottomGap },
+        { paddingTop: insets.top, paddingBottom: insets.bottom + STACK_SCREEN.bottomGap },
       ]}
     >
       <BackButton fallback="/" />
@@ -67,19 +77,37 @@ export default function RemindersScreen() {
       </Text>
 
       <View style={styles.card}>
-        <View style={styles.row}>
+        {/* The whole row is the switch: one tap target, read as one element
+            ("Daily reminder, switch, on/off"). The Switch inside only shows
+            the state; touches and screen readers go to the row. */}
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityLabel="Daily reminder"
+          accessibilityState={{ checked: settings.enabled, disabled: !loaded }}
+          // react-native-web reads the aria-* form; native reads either.
+          aria-checked={settings.enabled}
+          aria-disabled={!loaded}
+          disabled={!loaded}
+          style={styles.row}
+          onPress={() => update({ ...settings, enabled: !settings.enabled })}
+        >
           <Text style={styles.rowText}>Daily reminder</Text>
-          <Switch
-            accessibilityLabel="Daily reminder"
-            value={settings.enabled}
-            disabled={!loaded}
-            onValueChange={(enabled) => update({ ...settings, enabled })}
-            trackColor={{ false: COLORS.border, true: COLORS.white }}
-            ios_backgroundColor={COLORS.border}
-            thumbColor={settings.enabled ? COLORS.onWhite : COLORS.muted}
-            {...WEB_SWITCH}
-          />
-        </View>
+          <View
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            aria-hidden
+          >
+            <Switch
+              value={settings.enabled}
+              disabled={!loaded}
+              trackColor={{ false: COLORS.switchTrackOff, true: COLORS.white }}
+              ios_backgroundColor={COLORS.switchTrackOff}
+              thumbColor={settings.enabled ? COLORS.onWhite : COLORS.text}
+              {...WEB_SWITCH}
+            />
+          </View>
+        </Pressable>
 
         <View style={styles.divider} />
 
@@ -129,7 +157,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TYPE.title,
-    marginTop: REMINDERS.titleMarginTop,
+    marginTop: STACK_SCREEN.titleGap,
     color: COLORS.text,
   },
   card: {

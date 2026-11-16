@@ -20,6 +20,7 @@ import {
   RADIUS,
   SEARCH,
   SPACING,
+  STACK_SCREEN,
   TYPE,
 } from '@/constants/theme';
 import { formatReference, parseReference, type VerseRef } from '@/content/bible/reference';
@@ -221,7 +222,7 @@ export default function SearchScreen() {
         automaticallyAdjustKeyboardInsets
         contentContainerStyle={[
           styles.list,
-          { paddingBottom: insets.bottom + SEARCH.bottomGap },
+          { paddingBottom: insets.bottom + STACK_SCREEN.bottomGap },
         ]}
       />
     </View>

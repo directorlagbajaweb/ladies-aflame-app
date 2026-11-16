@@ -20,7 +20,6 @@ export const ICON_NAMES = [
   'trash',
   'lock',
   'plus',
-  'camera',
   'close',
 ] as const;
 
@@ -166,17 +165,6 @@ const ICONS: Record<IconName, Draw> = {
   ),
   plus: (c, w) => (
     <Path stroke={c} strokeWidth={w} strokeLinecap="round" d="M12 5v14M5 12h14" />
-  ),
-  camera: (c, w) => (
-    <>
-      <Path
-        stroke={c}
-        strokeWidth={w}
-        strokeLinejoin="round"
-        d="M4.2 8.1h3l1.4-2.2h6.8l1.4 2.2h3v10.2H4.2V8.1Z"
-      />
-      <Circle stroke={c} strokeWidth={w} cx={12} cy={13.1} r={3.1} />
-    </>
   ),
 };
 

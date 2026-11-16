@@ -70,6 +70,22 @@ they should still go before release.
 - [ ] **App Store privacy labels and Play Data safety form.** Fill them in to
       match the policy ("no data collected", if that is still true at release).
 
+## Privacy and layout checks on a real device (Step 18)
+
+- [ ] **Error details in release builds.** The error screen never shows the
+      message in a release build, and `src/utils/releaseConsole.ts` turns every
+      `console` method into a no-op there (checked in a release web build).
+      React Native also passes a caught screen error to its native error
+      handler, which may write the message to the device log. Before release,
+      decide whether to also stop that (React Native's internal
+      `RN$registerExceptionListener` hook), and check the device log
+      (Console.app / `adb logcat`) on a release build after forcing an error.
+- [ ] **Tab bar on Android with three-button navigation.** Tab screens now pad
+      their content by the bar's own position (`src/components/tabBarLayout.ts`),
+      so the last item should clear the bar. Not yet checked on a device: scroll
+      to the end of Bible, Journal, Prayer and Profile, and check Home's buttons,
+      on an Android phone with three-button navigation.
+
 ## Store settings (`app.json`)
 
 - [ ] **Build numbers.** Add `ios.buildNumber` (for example `"1"`) and

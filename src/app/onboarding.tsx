@@ -16,10 +16,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 import { LogoMark } from '@/components/LogoMark';
 import {
+  BUTTON,
   COLORS,
   GLASS,
   ONBOARDING,
   PRAYER,
+  RADIUS,
   SPACING,
   TYPE,
   WHITE_ALPHA,
@@ -212,21 +214,21 @@ const styles = StyleSheet.create({
     width: ONBOARDING.dotSize,
     height: ONBOARDING.dotSize,
     borderRadius: ONBOARDING.dotSize / 2,
-    backgroundColor: COLORS.border,
+    backgroundColor: COLORS.dotInactive,
   },
   dotCurrent: {
     backgroundColor: COLORS.white,
   },
   button: {
-    height: ONBOARDING.buttonHeight,
+    height: BUTTON.height,
     marginTop: ONBOARDING.buttonMarginTop,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: ONBOARDING.buttonHeight / 2,
+    borderRadius: RADIUS.pill,
     backgroundColor: COLORS.white,
   },
   buttonText: {
-    ...TYPE.onboardingButton,
+    ...TYPE.button,
     color: COLORS.onWhite,
   },
 });

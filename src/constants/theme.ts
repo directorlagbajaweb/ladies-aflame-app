@@ -8,7 +8,8 @@ export const COLORS = {
   border: '#3A3A3F',
   text: '#F4F4F6',
   muted: '#8E8E98',
-  pink: '#E91E8C',
+  // The logo's hot pink (sampled from assets/brand/logo-source.png).
+  pink: '#FE349A',
   gold: '#C9A84C',
   // Solid white controls (active tab, play button) with dark content on them.
   white: '#FFFFFF',
@@ -21,6 +22,25 @@ export const COLORS = {
   verse: '#F7F7F8',
   // Base colour of the Home card gradient (same as the background).
   overlay: '#09090A',
+  // Non-text shapes that show a state need 3:1 against what is behind them.
+  // Each is the darkest neutral grey that reaches it (see theme.test.ts).
+  // Off switch track, on the glass card (GLASS.fill over the background).
+  switchTrackOff: '#707070',
+  // Onboarding dots for the slides you are not on, on the background.
+  dotInactive: '#5D5D5D',
+};
+
+// The main white pill buttons (onboarding, Save, Done, Try again, the reading
+// screen's buttons, Go to Home) share one height; their text is TYPE.button.
+export const BUTTON = {
+  height: 52,
+};
+
+// Screens outside the tabs: the back button, then the title this far below it.
+// From the top safe area to the title: BACK_BUTTON.size + titleGap = 50.
+export const STACK_SCREEN = {
+  titleGap: 6,
+  bottomGap: 24,
 };
 
 // Translucent white used over the dark Home card and header.
@@ -151,7 +171,7 @@ export const JOURNAL = {
 export const PROFILE = {
   screenPaddingTop: 14,
   // Space left between the footer and the top of the tab bar.
-  bottomGap: 18,
+  bottomGap: 24,
   headerHeight: 34,
   identityMarginTop: 9,
   avatarSize: 96,
@@ -175,20 +195,17 @@ export const PROFILE = {
 
 // About screen. Not in the design; built from the same parts.
 export const ABOUT = {
-  titleMarginTop: 6,
   appMarginTop: 24,
   lineGap: 4,
   sectionMarginTop: 28,
   sectionGap: 10,
   lockIconSize: 14,
   footerGap: 6,
-  bottomGap: 24,
 };
 
 // Reminders screen and its time picker sheet. Not in the design; built from
 // the same parts as Profile and About.
 export const REMINDERS = {
-  titleMarginTop: 6,
   cardMarginTop: 20,
   rowMinHeight: 56,
   rowPaddingX: 16,
@@ -196,20 +213,18 @@ export const REMINDERS = {
   chevronSize: 16,
   noteMarginTop: 12,
   noteGap: 6,
-  bottomGap: 24,
-  // Off switch: dark track (COLORS.border) with a muted thumb.
+  // Off switch: grey track (COLORS.switchTrackOff) with a light thumb.
   // On switch: white track with a dark thumb (COLORS.onWhite).
   // Picker sheet
   backdrop: 'rgba(0,0,0,0.6)',
   sheetPaddingTop: 20,
-  sheetBottomGap: 16,
+  sheetBottomGap: 24,
   columnsMarginTop: 16,
   columnGap: 8,
   visibleOptions: 5,
   optionHeight: 44,
   buttonsMarginTop: 20,
   buttonGap: 12,
-  buttonHeight: 50,
 };
 
 // Back arrow used on screens outside the tabs.
@@ -228,7 +243,8 @@ export const BIBLE = {
   searchIconSize: 19,
   toggleMarginTop: 22,
   toggleGap: 8,
-  toggleHeight: 38,
+  // At least 44px: the minimum tap area.
+  toggleHeight: 44,
   togglePaddingX: 16,
   listMarginTop: 20,
   rowHeight: 58,
@@ -246,7 +262,6 @@ export const CHAPTER_GRID = {
   marginTop: 20,
   // Tap area never smaller than this, even on narrow phones.
   minCell: 48,
-  bottomGap: 24,
 };
 
 // Reading screen. Not in the design; built from the same parts.
@@ -258,9 +273,7 @@ export const READER = {
   headingGap: 6,
   navMarginTop: 32,
   navGap: 12,
-  navButtonHeight: 48,
   navIconSize: 16,
-  bottomGap: 24,
   // A verse opened from search: scrolled near the top, softly highlighted.
   verseScrollOffset: 12,
   highlightPadX: 10,
@@ -272,12 +285,23 @@ export const READER = {
 // The ministry's butterfly-and-leaf mark beside the app name (Home and onboarding).
 export const BRAND = {
   logoHeight: 32,
+  // Larger mark on the not-found and error screens.
+  messageLogoHeight: 64,
+};
+
+// Not-found and error screens.
+export const MESSAGE = {
+  titleMarginTop: 24,
+  bodyMarginTop: 8,
+  buttonsMarginTop: 32,
+  buttonGap: 12,
+  buttonPaddingX: 28,
 };
 
 // Onboarding: three slides, same layout on each.
 export const ONBOARDING = {
   screenPaddingTop: 14,
-  bottomGap: 16,
+  bottomGap: 24,
   brandGap: 10,
   // Below this screen height the orb shrinks so everything fits.
   smallScreenHeight: 700,
@@ -291,7 +315,6 @@ export const ONBOARDING = {
   dotSize: 8,
   dotGap: 8,
   buttonMarginTop: 24,
-  buttonHeight: 54,
   fadeMs: 220,
 };
 
@@ -316,22 +339,17 @@ export const SEARCH = {
   rowGap: 4,
   countMarginBottom: 4,
   limitMarginTop: 16,
-  bottomGap: 24,
-  // Typing must pause this long before a word search runs.
+  // Typing must pause this long before a word search runs. The minimum query
+  // length and the result limit live in src/content/bible/search.ts.
   debounceMs: 300,
-  minQueryLength: 2,
-  maxResults: 100,
 };
 
 // Write/edit screen. Not in the design; built from the same parts.
 export const JOURNAL_ENTRY = {
-  titleMarginTop: 6,
   editorMarginTop: 20,
   editorPadding: 16,
   footerMarginTop: 14,
-  saveHeight: 52,
   saveMarginTop: 14,
-  bottomPadding: 16,
 };
 
 // Home screen measurements, from the design.
@@ -579,12 +597,6 @@ export const TYPE = {
     fontSize: 16,
     lineHeight: 24,
     fontWeight: '400',
-  },
-  onboardingButton: {
-    fontFamily: FONT_FAMILY,
-    fontSize: 16,
-    lineHeight: 20,
-    fontWeight: '600',
   },
   searchInput: {
     fontFamily: FONT_FAMILY,

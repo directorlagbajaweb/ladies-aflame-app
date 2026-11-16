@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 
-import { TAB_BAR_SPACE } from '@/components/GlassTabBar';
+import { useTabBarSpace } from '@/components/GlassTabBar';
 import { Icon } from '@/components/Icon';
 import {
   COLORS,
@@ -33,6 +33,7 @@ const countLabel = (n: number) =>
 
 export default function JournalScreen() {
   const insets = useSafeAreaInsets();
+  const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const [state, setState] = useState<State>({ status: 'loading' });
 
@@ -81,7 +82,7 @@ export default function JournalScreen() {
           styles.content,
           {
             paddingTop: insets.top + JOURNAL.screenPaddingTop,
-            paddingBottom: TAB_BAR_SPACE + JOURNAL.bottomGap,
+            paddingBottom: tabBarSpace + JOURNAL.bottomGap,
           },
         ]}
       >
@@ -147,7 +148,7 @@ export default function JournalScreen() {
         disabled={!available}
         style={[
           styles.newButton,
-          { bottom: TAB_BAR_SPACE + JOURNAL.newButtonAboveBar },
+          { bottom: tabBarSpace + JOURNAL.newButtonAboveBar },
           !available && styles.disabled,
         ]}
         onPress={() => router.push('/journal-entry')}

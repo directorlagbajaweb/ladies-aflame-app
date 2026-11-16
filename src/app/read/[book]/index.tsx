@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 
 import { BackButton } from '@/components/BackButton';
-import { CHAPTER_GRID, COLORS, SPACING, TYPE } from '@/constants/theme';
+import { CHAPTER_GRID, COLORS, SPACING, STACK_SCREEN, TYPE } from '@/constants/theme';
 import { getBook, isSingleChapter, parseBook } from '@/content/bible/navigation';
 
 // Chapter list for one book. The route carries only the book id.
@@ -30,7 +30,7 @@ export default function ChapterListScreen() {
       style={styles.screen}
       contentContainerStyle={[
         styles.content,
-        { paddingTop: insets.top, paddingBottom: insets.bottom + CHAPTER_GRID.bottomGap },
+        { paddingTop: insets.top, paddingBottom: insets.bottom + STACK_SCREEN.bottomGap },
       ]}
     >
       <BackButton fallback="/bible" />
@@ -72,6 +72,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TYPE.title,
+    marginTop: STACK_SCREEN.titleGap,
     color: COLORS.text,
   },
   grid: {

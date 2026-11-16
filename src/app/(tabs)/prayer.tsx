@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 
-import { TAB_BAR_SPACE } from '@/components/GlassTabBar';
+import { useTabBarSpace } from '@/components/GlassTabBar';
 import { Icon } from '@/components/Icon';
 import {
   COLORS,
@@ -21,6 +21,7 @@ import { markDayDone, toDateKey } from '@/services/streak';
 
 export default function PrayerScreen() {
   const insets = useSafeAreaInsets();
+  const tabBarSpace = useTabBarSpace();
   const day = DAY_1;
 
   // Opening Prayer (by tab, or from Home's buttons) counts today for the streak.
@@ -37,7 +38,7 @@ export default function PrayerScreen() {
         styles.content,
         {
           paddingTop: insets.top + PRAYER.screenPaddingTop,
-          paddingBottom: TAB_BAR_SPACE + PRAYER.bottomGap,
+          paddingBottom: tabBarSpace + PRAYER.bottomGap,
         },
       ]}
     >

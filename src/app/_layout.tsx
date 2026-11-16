@@ -1,5 +1,8 @@
+// First, so release builds log nothing from here on (see the file).
+import "@/utils/releaseConsole";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Stack } from "expo-router";
+import { Stack, useRouter, type ErrorBoundaryProps } from "expo-router";
+import { StyleSheet, Text } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Linking from "expo-linking";
@@ -14,7 +17,8 @@ import { Inter_400Regular_Italic } from "@expo-google-fonts/inter/400Regular_Ita
 
 import { ONBOARDED_KEY, OnboardingContext } from "@/context/OnboardingContext";
 import { getOrCreateKey } from "@/services/storage";
-import { COLORS, FONT_FAMILY } from "@/constants/theme";
+import { MessageScreen } from "@/components/MessageScreen";
+import { COLORS, FONT_FAMILY, MESSAGE, TYPE } from "@/constants/theme";
 
 // Keep the splash screen up until launch work and fonts have finished.
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -46,6 +50,11 @@ async function readOnboarded(): Promise<boolean> {
   }
   return (await AsyncStorage.getItem(ONBOARDED_KEY)) === "true";
 }
+
+// SDK 58: the boundary for every screen in this layout and the nested ones.
+export const unstable_settings = {
+  screenErrorBoundary: ErrorBoundary,
+};
 
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
@@ -117,3 +126,52 @@ export default function RootLayout() {
     </OnboardingContext.Provider>
   );
 }
+
+/**
+ * Shown when a screen or a layout throws while rendering.
+ *
+ * Exported as ErrorBoundary, expo-router wraps this whole layout with it, so it
+ * catches errors in the layout itself. That replaces the navigator, so after
+ * "Try again" the app starts again at Home. It is also set as the screen error
+ * boundary below, so an error in a screen is caught around that screen only:
+ * the navigator stays, and "Try again" renders the same screen again.
+ *
+ * Privacy: an error can carry journal text, so this screen never shows or logs
+ * the error in release builds. In development only, the message is shown to
+ * help debugging.
+ */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  const router = useRouter();
+
+  const goHome = () => {
+    // Around a screen, this leaves it for Home. Around the whole layout the
+    // navigator is gone, so the replace may do nothing; retry then starts the
+    // app again at Home.
+    router.replace("/");
+    retry();
+  };
+
+  return (
+    <MessageScreen
+      title="Something went wrong"
+      body="Please try again."
+      primary={{ label: "Try again", onPress: () => retry() }}
+      secondary={{ label: "Go to Home", onPress: goHome }}
+    >
+      {__DEV__ && (
+        <Text style={errorStyles.devMessage} selectable>
+          Development only: {error.message}
+        </Text>
+      )}
+    </MessageScreen>
+  );
+}
+
+const errorStyles = StyleSheet.create({
+  devMessage: {
+    ...TYPE.caption,
+    marginTop: MESSAGE.bodyMarginTop,
+    color: COLORS.gold,
+    textAlign: "center",
+  },
+});

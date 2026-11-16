@@ -12,7 +12,17 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/Icon';
-import { COLORS, GLASS, RADIUS, READER, SPACING, TYPE, WHITE_ALPHA } from '@/constants/theme';
+import {
+  BUTTON,
+  COLORS,
+  GLASS,
+  RADIUS,
+  READER,
+  SPACING,
+  STACK_SCREEN,
+  TYPE,
+  WHITE_ALPHA,
+} from '@/constants/theme';
 import { loadBook, type BibleBook } from '@/content/bible/bible';
 import {
   chapterTitle,
@@ -81,7 +91,7 @@ export default function ReadingScreen() {
       style={styles.screen}
       contentContainerStyle={[
         styles.content,
-        { paddingTop: insets.top, paddingBottom: insets.bottom + READER.bottomGap },
+        { paddingTop: insets.top, paddingBottom: insets.bottom + STACK_SCREEN.bottomGap },
       ]}
     >
       <BackButton fallback="/bible" />
@@ -221,6 +231,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TYPE.title,
+    marginTop: STACK_SCREEN.titleGap,
     color: COLORS.text,
   },
   status: {
@@ -233,7 +244,7 @@ const styles = StyleSheet.create({
   },
   retry: {
     marginTop: READER.navGap,
-    height: READER.navButtonHeight,
+    height: BUTTON.height,
     paddingHorizontal: SPACING.screenX,
     justifyContent: 'center',
     borderRadius: RADIUS.pill,
@@ -287,7 +298,7 @@ const styles = StyleSheet.create({
   },
   navButton: {
     flex: 1,
-    height: READER.navButtonHeight,
+    height: BUTTON.height,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

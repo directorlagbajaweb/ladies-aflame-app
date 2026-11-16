@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
-import { TAB_BAR_SPACE } from '@/components/GlassTabBar';
+import { useTabBarSpace } from '@/components/GlassTabBar';
 import { Icon } from '@/components/Icon';
 import { BIBLE, COLORS, GLASS, RADIUS, SPACING, TYPE, WHITE_ALPHA } from '@/constants/theme';
 import { BIBLE_INDEX } from '@/content/bible/bible';
@@ -27,6 +27,7 @@ const SEARCH_HIT_SLOP = (44 - BIBLE.searchButton) / 2;
 
 export default function BibleScreen() {
   const insets = useSafeAreaInsets();
+  const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const [testament, setTestament] = useState<Testament>('old');
   const books = TESTAMENTS.find((t) => t.key === testament)!.books;
@@ -43,7 +44,7 @@ export default function BibleScreen() {
         styles.content,
         {
           paddingTop: insets.top + BIBLE.screenPaddingTop,
-          paddingBottom: TAB_BAR_SPACE + BIBLE.bottomGap,
+          paddingBottom: tabBarSpace + BIBLE.bottomGap,
         },
       ]}
     >

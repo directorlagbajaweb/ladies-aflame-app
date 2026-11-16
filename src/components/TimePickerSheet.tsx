@@ -11,6 +11,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
+  BUTTON,
   COLORS,
   GLASS,
   RADIUS,
@@ -210,7 +211,7 @@ const styles = StyleSheet.create({
   },
   button: {
     flex: 1,
-    height: REMINDERS.buttonHeight,
+    height: BUTTON.height,
     borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',

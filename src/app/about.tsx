@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/Icon';
-import { ABOUT, COLORS, PROFILE, RADIUS, SPACING, TYPE } from '@/constants/theme';
+import { ABOUT, COLORS, PROFILE, RADIUS, SPACING, STACK_SCREEN, TYPE } from '@/constants/theme';
 import { BIBLE_INDEX } from '@/content/bible/bible';
 import { useOnboarding } from '@/context/OnboardingContext';
 
@@ -19,7 +19,7 @@ export default function AboutScreen() {
       style={styles.screen}
       contentContainerStyle={[
         styles.content,
-        { paddingTop: insets.top, paddingBottom: insets.bottom + ABOUT.bottomGap },
+        { paddingTop: insets.top, paddingBottom: insets.bottom + STACK_SCREEN.bottomGap },
       ]}
     >
       <BackButton fallback="/profile" />
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TYPE.title,
-    marginTop: ABOUT.titleMarginTop,
+    marginTop: STACK_SCREEN.titleGap,
     color: COLORS.text,
   },
   app: {

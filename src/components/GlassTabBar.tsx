@@ -5,17 +5,19 @@ import { TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
 import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
 
 import { Icon, type IconName } from '@/components/Icon';
+import { BAR_HEIGHT, BAR_SIDE_INSET, tabBarBottom, tabBarSpace } from '@/components/tabBarLayout';
 import { COLORS, NAV_GLASS } from '@/constants/theme';
 
-// From the design: a 72px pill, 24px from the screen sides and 36px from the
-// bottom edge on every screen.
-const BAR_HEIGHT = 72;
-const BAR_SIDE_INSET = 24;
-const BAR_BOTTOM_OFFSET = 36;
 const BUTTON_SIZE = 49;
 
-/** Bottom padding a tab screen needs so its content can scroll clear of the bar. */
-export const TAB_BAR_SPACE = BAR_HEIGHT + BAR_BOTTOM_OFFSET;
+/**
+ * Distance from the screen's bottom edge to the top of the bar. Tab screens add
+ * their bottom gap to this, so their last item always clears the bar. It uses
+ * the same rule as the bar's own position, so it grows with it.
+ */
+export function useTabBarSpace(): number {
+  return tabBarSpace(useSafeAreaInsets().bottom);
+}
 
 const TABS: { name: string; label: string; icon: IconName; size: number }[] = [
   { name: 'index', label: 'Home', icon: 'flame', size: 23 },
@@ -64,10 +66,7 @@ export function GlassTabBar() {
   const reduceTransparency = useReduceTransparency();
   const useGlass = glassSupported && !reduceTransparency;
 
-  // The design's 36px offset is measured from the screen edge and already
-  // clears the iPhone home indicator. Only phones with a taller bottom inset
-  // push the bar up.
-  const bottom = Math.max(BAR_BOTTOM_OFFSET, insets.bottom);
+  const bottom = tabBarBottom(insets.bottom);
 
   const buttons: ReactNode = TABS.map((tab) => (
     <TabTrigger key={tab.name} name={tab.name} asChild>

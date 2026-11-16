@@ -2,7 +2,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
-import { TAB_BAR_SPACE } from '@/components/GlassTabBar';
+import { useTabBarSpace } from '@/components/GlassTabBar';
 import { Icon } from '@/components/Icon';
 import {
   COLORS,
@@ -21,6 +21,7 @@ const DISPLAY_NAME: string | null = null;
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const { current } = useStreak();
 
@@ -31,7 +32,7 @@ export default function ProfileScreen() {
         styles.content,
         {
           paddingTop: insets.top + PROFILE.screenPaddingTop,
-          paddingBottom: TAB_BAR_SPACE + PROFILE.bottomGap,
+          paddingBottom: tabBarSpace + PROFILE.bottomGap,
         },
       ]}
     >
