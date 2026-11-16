@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 
@@ -18,17 +18,22 @@ import {
   WHITE_ALPHA,
 } from '@/constants/theme';
 import {
+  CORRUPT_LIST,
   countLabel,
   DELETE_UNREADABLE,
   LOAD_ERROR,
   LOADING_LABEL,
+  showCountLine,
+  START_NEW,
   unreadableNotice,
 } from '@/content/journalMessages';
 import {
+  CorruptJournalError,
   deleteEntry,
   deleteUnreadableEntries,
   isJournalAvailable,
   loadJournal,
+  startNewJournal,
   type Entry,
 } from '@/services/storage';
 import { confirmAsync } from '@/utils/confirm';
@@ -40,7 +45,8 @@ const TRASH_HIT_SLOP = (44 - JOURNAL.trashButton) / 2;
 type State =
   | { status: 'loading' }
   | { status: 'unavailable' }
-  | { status: 'error' }
+  // `corrupt`: the saved list itself is damaged (offers "Start a new journal").
+  | { status: 'error'; corrupt: boolean }
   | { status: 'ready'; entries: Entry[]; unreadable: number };
 
 export default function JournalScreen() {
@@ -48,6 +54,13 @@ export default function JournalScreen() {
   const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const [state, setState] = useState<State>({ status: 'loading' });
+  // Shown when "Delete unreadable entries" or "Start a new journal" failed.
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
+
+  const showActionNotice = (message: string) => {
+    setActionNotice(message);
+    AccessibilityInfo.announceForAccessibility(message);
+  };
 
   // Only the first load shows "Loading..."; later reloads (on coming back to
   // the tab) keep the current list until the new one is ready.
@@ -59,9 +72,9 @@ export default function JournalScreen() {
     try {
       const { entries, unreadable } = await loadJournal();
       setState({ status: 'ready', entries: [...entries].reverse(), unreadable }); // newest first
-    } catch {
+    } catch (error) {
       // Storage itself failed: say so, rather than showing an empty journal.
-      setState({ status: 'error' });
+      setState({ status: 'error', corrupt: error instanceof CorruptJournalError });
     }
   }, []);
 
@@ -101,8 +114,32 @@ export default function JournalScreen() {
       destructive: true,
     });
     if (!ok) return;
+    setActionNotice(null);
     try {
       await deleteUnreadableEntries();
+    } catch {
+      // Nothing was deleted (e.g. the key couldn't be read).
+      showActionNotice(DELETE_UNREADABLE.failed);
+    } finally {
+      load();
+    }
+  };
+
+  const confirmStartNew = async () => {
+    const ok = await confirmAsync({
+      title: START_NEW.confirmTitle,
+      message: START_NEW.confirmBody,
+      cancelText: START_NEW.cancel,
+      confirmText: START_NEW.confirm,
+      destructive: true,
+    });
+    if (!ok) return;
+    setActionNotice(null);
+    try {
+      // Backs up the damaged list first; if that fails, nothing changes.
+      await startNewJournal();
+    } catch {
+      showActionNotice(START_NEW.failed);
     } finally {
       load();
     }
@@ -114,7 +151,7 @@ export default function JournalScreen() {
   const subtitle =
     state.status === 'loading'
       ? LOADING_LABEL
-      : state.status === 'ready'
+      : state.status === 'ready' && showCountLine(entries.length, state.unreadable)
         ? countLabel(entries.length)
         : ' ';
 
@@ -138,7 +175,36 @@ export default function JournalScreen() {
           <Text style={styles.notice}>Saving works on iPhone and Android only.</Text>
         )}
 
-        {state.status === 'error' && (
+        {actionNotice && <Text style={styles.actionNotice}>{actionNotice}</Text>}
+
+        {state.status === 'error' && state.corrupt && (
+          <View style={styles.stateCard}>
+            <Text style={styles.stateTitle} accessibilityRole="header">
+              {CORRUPT_LIST.title}
+            </Text>
+            <Text style={styles.stateBody}>{CORRUPT_LIST.body}</Text>
+            <View style={styles.stateButtons}>
+              <Pressable
+                accessibilityRole="button"
+                style={[styles.retryButton, styles.inGroup]}
+                onPress={retry}
+              >
+                <Text style={styles.retryText}>{CORRUPT_LIST.retry}</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                style={[styles.retryButton, styles.inGroup, styles.secondaryButton]}
+                onPress={confirmStartNew}
+              >
+                <Text style={[styles.retryText, styles.secondaryText]}>
+                  {CORRUPT_LIST.startNew}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        )}
+
+        {state.status === 'error' && !state.corrupt && (
           <View style={styles.stateCard}>
             <Text style={styles.stateTitle} accessibilityRole="header">
               {LOAD_ERROR.title}
@@ -268,6 +334,27 @@ const styles = StyleSheet.create({
     ...TYPE.aboutBody,
     marginTop: JOURNAL.previewMarginTop,
     color: COLORS.muted,
+  },
+  actionNotice: {
+    ...TYPE.subtitle,
+    marginTop: JOURNAL.noticeMarginTop,
+    color: COLORS.muted,
+  },
+  stateButtons: {
+    marginTop: JOURNAL.cardPadding,
+    alignItems: 'flex-start',
+    gap: JOURNAL.cardGap,
+  },
+  inGroup: {
+    marginTop: 0,
+  },
+  secondaryButton: {
+    borderWidth: 1,
+    borderColor: GLASS.border,
+    backgroundColor: GLASS.fill,
+  },
+  secondaryText: {
+    color: COLORS.text,
   },
   retryButton: {
     minHeight: BUTTON.height,

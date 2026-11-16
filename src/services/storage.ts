@@ -95,15 +95,39 @@ export function getOrCreateKey(): Promise<string> {
   return keyCreation;
 }
 
-async function readStored(): Promise<StoredEntry[]> {
-  const raw = await AsyncStorage.getItem(ENTRIES_KEY);
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
+/**
+ * The saved list is damaged: not valid JSON, or not a list. Nothing reads past
+ * it and nothing writes over it, so the raw value stays exactly as it was
+ * (see startNewJournal). The message never contains entry text.
+ */
+export class CorruptJournalError extends Error {
+  constructor() {
+    super('The saved journal list is damaged');
+    this.name = 'CorruptJournalError';
   }
+}
+
+/** Raw saved list: null means nothing was ever saved. */
+const readRaw = () => AsyncStorage.getItem(ENTRIES_KEY);
+
+function parseStored(raw: string | null | undefined): StoredEntry[] {
+  // Nothing saved yet (AsyncStorage returns null; some test doubles undefined).
+  if (raw == null) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new CorruptJournalError();
+  }
+  if (!Array.isArray(parsed)) throw new CorruptJournalError();
+  // A single damaged item in a valid list is just an unreadable entry.
+  return parsed as StoredEntry[];
+}
+
+// Every save, edit and delete reads through this first, so a damaged list
+// stops them before anything is written.
+async function readStored(): Promise<StoredEntry[]> {
+  return parseStored(await readRaw());
 }
 
 const writeStored = (entries: StoredEntry[]) =>
@@ -142,7 +166,7 @@ export function updateEntry(id: string, text: string): Promise<boolean> {
     const key = await readKey();
     if (!key) throw new Error('No encryption key');
     const entries = await readStored();
-    const index = entries.findIndex((e) => e.id === id);
+    const index = entries.findIndex((e) => e?.id === id);
     if (index === -1) return false;
     entries[index] = { ...entries[index], text: await encrypt(text, key), updatedAt: Date.now() };
     await writeStored(entries);
@@ -154,7 +178,7 @@ export function updateEntry(id: string, text: string): Promise<boolean> {
 export function deleteEntry(id: string): Promise<boolean> {
   return serial(async () => {
     const entries = await readStored();
-    const remaining = entries.filter((e) => e.id !== id);
+    const remaining = entries.filter((e) => e?.id !== id);
     if (remaining.length === entries.length) return false;
     await writeStored(remaining);
     return true;
@@ -162,7 +186,7 @@ export function deleteEntry(id: string): Promise<boolean> {
 }
 
 async function decryptEntry(entry: StoredEntry, key: string | null): Promise<Entry | null> {
-  if (!key) return null;
+  if (!key || typeof entry?.text !== 'string') return null;
   try {
     return { ...entry, text: await decrypt(entry.text, key) };
   } catch {
@@ -219,10 +243,41 @@ export function deleteUnreadableEntries(): Promise<number> {
 /** One entry, decrypted, or null if it doesn't exist or can't be read. */
 export async function getEntry(id: string): Promise<Entry | null> {
   const key = await readKey();
-  const entry = (await readStored()).find((e) => e.id === id);
+  const entry = (await readStored()).find((e) => e?.id === id);
   return entry ? decryptEntry(entry, key) : null;
 }
 
+export const DAMAGED_BACKUP_PREFIX = 'ladiesaflame.entries.damaged.';
+
+/**
+ * "Start a new journal" for a damaged list: copies the raw saved value to a
+ * new backup key (DAMAGED_BACKUP_PREFIX + timestamp), never touching an
+ * existing backup, checks the copy, and only then starts an empty list. If
+ * the copy fails, it throws and nothing is changed. If the list isn't damaged
+ * (any more), it changes nothing. Returns the backup key, or null.
+ */
+export function startNewJournal(): Promise<string | null> {
+  return serial(async () => {
+    const raw = await readRaw();
+    try {
+      parseStored(raw);
+      return null; // nothing damaged to set aside
+    } catch (error) {
+      if (!(error instanceof CorruptJournalError)) throw error;
+    }
+    let stamp = Date.now();
+    while ((await AsyncStorage.getItem(DAMAGED_BACKUP_PREFIX + stamp)) != null) stamp += 1;
+    const backupKey = DAMAGED_BACKUP_PREFIX + stamp;
+    await AsyncStorage.setItem(backupKey, raw as string);
+    if ((await AsyncStorage.getItem(backupKey)) !== raw) {
+      throw new Error('The backup copy could not be confirmed');
+    }
+    await writeStored([]);
+    return backupKey;
+  });
+}
+
+// Removes the whole list, damaged or not. Not used by the app (tests only).
 export async function clearAllEntries(): Promise<void> {
   await serial(() => AsyncStorage.removeItem(ENTRIES_KEY));
 }

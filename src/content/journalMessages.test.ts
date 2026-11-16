@@ -1,4 +1,4 @@
-import { countLabel, unreadableNotice } from '@/content/journalMessages';
+import { countLabel, showCountLine, unreadableNotice } from '@/content/journalMessages';
 
 describe('countLabel (readable entries only)', () => {
   it.each([
@@ -34,5 +34,18 @@ describe('unreadableNotice', () => {
       body: 'This can happen after a phone is restored from a backup. They are still stored on this phone.',
     });
     expect(unreadableNotice(6, 0)?.title).toBe("Your entries couldn't be opened");
+  });
+});
+
+describe('showCountLine', () => {
+  it('hides the count when entries exist but none can be read', () => {
+    expect(showCountLine(0, 1)).toBe(false);
+    expect(showCountLine(0, 5)).toBe(false);
+  });
+
+  it('shows it otherwise, counting readable entries', () => {
+    expect(showCountLine(0, 0)).toBe(true); // a new, empty journal
+    expect(showCountLine(2, 3)).toBe(true);
+    expect(showCountLine(4, 0)).toBe(true);
   });
 });

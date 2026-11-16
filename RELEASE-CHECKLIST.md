@@ -91,9 +91,10 @@ they should still go before release.
       Accessibility → Display & Text Size → Larger Text, largest) and an Android
       phone (font size and display size at maximum): open every screen, scroll
       Home to the end, and check that nothing is cut off or overlapping.
-- [ ] **Encryption key on first launch.** Decide on the change proposed in
-      Step 19 (create the key only once even if two parts of the app ask at the
-      same moment).
+- [ ] **Journal restore on a real phone.** Back up a phone that has journal
+      entries, restore it (or restore to another phone), open the Journal, and
+      check that the card for entries that couldn't be opened appears and the
+      app does not crash. Then save a new entry and check it is listed.
 
 ## Store settings (`app.json`)
 

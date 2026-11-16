@@ -5,10 +5,37 @@ export const countLabel = (readable: number) =>
 
 export const LOADING_LABEL = 'Loading...';
 
+/**
+ * Whether to show the count line. Hidden when entries exist but none can be
+ * read, so "No reflections yet" never sits beside "Your entries couldn't be
+ * opened". Otherwise it shows, counting readable entries.
+ */
+export const showCountLine = (readable: number, unreadable: number) =>
+  !(readable === 0 && unreadable > 0);
+
 export const LOAD_ERROR = {
   title: "Couldn't load your journal",
   body: 'Please try again.',
   button: 'Try again',
+};
+
+// The saved list itself is damaged (not the same as an unreadable entry).
+export const CORRUPT_LIST = {
+  title: "Your journal couldn't be read",
+  body:
+    'Your entries are still stored on this phone, but the list is damaged. ' +
+    "You can try again, or start a new journal. Your earlier entries won't be shown.",
+  retry: 'Try again',
+  startNew: 'Start a new journal',
+};
+
+export const START_NEW = {
+  confirmTitle: 'Start a new journal?',
+  confirmBody:
+    "Your earlier entries won't be shown. They stay stored on this phone but can't be opened in the app.",
+  cancel: 'Cancel',
+  confirm: 'Start new',
+  failed: "Couldn't start a new journal. Please try again.",
 };
 
 export const DELETE_UNREADABLE = {
@@ -17,6 +44,7 @@ export const DELETE_UNREADABLE = {
   confirmBody: "They can't be opened or recovered.",
   cancel: 'Cancel',
   confirm: 'Delete',
+  failed: "Couldn't delete right now. Please try again.",
 };
 
 /** The card shown when some stored entries can't be opened; null when all can. */
