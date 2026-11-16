@@ -362,6 +362,9 @@ export const HOME = {
   checkSize: 17,
   // Devotional card
   cardInset: 12,
+  // Even dark wash (COLORS.overlay) over the whole photo, under the gradient,
+  // so a verse that grows up over the face and hands stays readable.
+  photoWashOpacity: 0.4,
   gradientHeight: 430,
   badgeInset: 15,
   badgePaddingX: 11,

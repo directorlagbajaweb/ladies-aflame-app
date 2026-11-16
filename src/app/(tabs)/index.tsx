@@ -127,7 +127,8 @@ function Week() {
   );
 }
 
-// Fills the card, cropped from the top so the head and hands stay in view.
+// Fills the card, cropped from the top so the head and hands stay in view,
+// with an even dark wash over it.
 // The card's own #151313 shows while it loads. Decorative, so it is hidden
 // from screen readers (aria-hidden on web).
 function CardPhoto() {
@@ -146,6 +147,7 @@ function CardPhoto() {
         contentPosition="top center"
         accessible={false}
       />
+      <View style={styles.photoWash} />
     </View>
   );
 }
@@ -357,6 +359,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: WHITE_ALPHA.cardBorder,
     backgroundColor: COLORS.homeCard,
+  },
+  photoWash: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: COLORS.overlay,
+    opacity: HOME.photoWashOpacity,
   },
   gradient: {
     position: 'absolute',
