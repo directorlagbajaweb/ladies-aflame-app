@@ -16,7 +16,7 @@ import { Inter_800ExtraBold } from "@expo-google-fonts/inter/800ExtraBold";
 import { Inter_400Regular_Italic } from "@expo-google-fonts/inter/400Regular_Italic";
 
 import { ONBOARDED_KEY, OnboardingContext } from "@/context/OnboardingContext";
-import { getOrCreateKey } from "@/services/storage";
+import { readKey } from "@/services/storage";
 import { MessageScreen } from "@/components/MessageScreen";
 import { COLORS, FONT_FAMILY, MESSAGE, TYPE } from "@/constants/theme";
 
@@ -64,7 +64,8 @@ export default function RootLayout() {
   const fontsDone = fontsLoaded || fontError !== null;
 
   useEffect(() => {
-    Promise.all([getOrCreateKey(), readOnboarded().then(setOnboarded)])
+    // Reads the key early so it is ready; never creates one (only saving does).
+    Promise.all([readKey(), readOnboarded().then(setOnboarded)])
       .catch(() => {})
       .finally(() => setReady(true));
   }, []);

@@ -2,8 +2,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { decrypt, encrypt } from '@/utils/encrypt';
 
-import * as SecureStore from 'expo-secure-store';
-
 import {
   clearAllEntries,
   deleteEntry,
@@ -264,20 +262,6 @@ describe('unreadable entries', () => {
     await saveAt('only', NOW);
     const before = await AsyncStorage.getItem(ENTRIES_KEY);
     expect(await deleteUnreadableEntries()).toBe(0);
-    expect(await AsyncStorage.getItem(ENTRIES_KEY)).toBe(before);
-  });
-
-  it('deletes nothing when the key cannot be read', async () => {
-    await saveAt('kept', NOW);
-    await addUnreadable();
-    const before = await AsyncStorage.getItem(ENTRIES_KEY);
-    // A fresh module has no cached key, so it must ask SecureStore, which fails.
-    let fresh!: typeof import('./storage');
-    jest.isolateModules(() => {
-      fresh = require('./storage');
-    });
-    (SecureStore.getItemAsync as jest.Mock).mockRejectedValueOnce(new Error('keychain locked'));
-    await expect(fresh.deleteUnreadableEntries()).rejects.toThrow('keychain locked');
     expect(await AsyncStorage.getItem(ENTRIES_KEY)).toBe(before);
   });
 

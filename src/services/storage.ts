@@ -27,7 +27,13 @@ export const ENTRIES_KEY = 'ladiesaflame.entries';
 const ENCRYPTION_KEY_NAME = 'ladiesaflame.encryptionKey';
 const KEY_BYTES = 32;
 
-let cachedKey: string | null = null;
+// The key lookup, shared so requests that arrive together make one
+// SecureStore read. Only a found key is remembered; "no key" and read errors
+// are forgotten, so the next request asks SecureStore again.
+let keyLookup: Promise<string | null> | null = null;
+// A key being created, shared so two saves on a fresh install make one key.
+// A failure is forgotten, so the next save tries again.
+let keyCreation: Promise<string> | null = null;
 
 const toHex = (bytes: Uint8Array) =>
   Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
@@ -45,16 +51,48 @@ export async function isJournalAvailable(): Promise<boolean> {
   }
 }
 
-// Creates the key on first launch; reuses it after that.
-export async function getOrCreateKey(): Promise<string> {
-  if (cachedKey) return cachedKey;
-  let key = await SecureStore.getItemAsync(ENCRYPTION_KEY_NAME);
-  if (!key) {
-    key = toHex(Crypto.getRandomBytes(KEY_BYTES));
-    await SecureStore.setItemAsync(ENCRYPTION_KEY_NAME, key);
+/**
+ * The stored key, or null when SecureStore says there is none. Never creates
+ * a key. Throws if SecureStore can't be read.
+ */
+export function readKey(): Promise<string | null> {
+  if (!keyLookup) {
+    const lookup: Promise<string | null> = SecureStore.getItemAsync(ENCRYPTION_KEY_NAME).then(
+      (key) => {
+        if (!key && keyLookup === lookup) keyLookup = null;
+        return key || null;
+      },
+      (error: unknown) => {
+        if (keyLookup === lookup) keyLookup = null;
+        throw error;
+      }
+    );
+    keyLookup = lookup;
   }
-  cachedKey = key;
-  return key;
+  return keyLookup;
+}
+
+/**
+ * The key for saving a new entry. Creates and stores one only when SecureStore
+ * answers that there is no key; an existing key is never overwritten, and a
+ * read error throws without creating anything. Only saveEntry calls this.
+ */
+export function getOrCreateKey(): Promise<string> {
+  if (!keyCreation) {
+    const creation = (async () => {
+      const existing = await readKey();
+      if (existing) return existing;
+      const key = toHex(Crypto.getRandomBytes(KEY_BYTES));
+      await SecureStore.setItemAsync(ENCRYPTION_KEY_NAME, key);
+      keyLookup = Promise.resolve(key);
+      return key;
+    })();
+    keyCreation = creation;
+    creation.catch(() => {
+      if (keyCreation === creation) keyCreation = null;
+    });
+  }
+  return keyCreation;
 }
 
 async function readStored(): Promise<StoredEntry[]> {
@@ -100,7 +138,9 @@ export function saveEntry(text: string, options: { day?: number } = {}): Promise
 /** Re-encrypts an entry with new text. Returns false if the entry no longer exists. */
 export function updateEntry(id: string, text: string): Promise<boolean> {
   return serial(async () => {
-    const key = await getOrCreateKey();
+    // Editing needs the key the entry was written with; never create one here.
+    const key = await readKey();
+    if (!key) throw new Error('No encryption key');
     const entries = await readStored();
     const index = entries.findIndex((e) => e.id === id);
     if (index === -1) return false;
@@ -121,7 +161,8 @@ export function deleteEntry(id: string): Promise<boolean> {
   });
 }
 
-async function decryptEntry(entry: StoredEntry, key: string): Promise<Entry | null> {
+async function decryptEntry(entry: StoredEntry, key: string | null): Promise<Entry | null> {
+  if (!key) return null;
   try {
     return { ...entry, text: await decrypt(entry.text, key) };
   } catch {
@@ -143,7 +184,8 @@ export type JournalContents = {
  * nothing is changed or deleted here. Throws if storage itself can't be read.
  */
 export async function loadJournal(): Promise<JournalContents> {
-  const key = await getOrCreateKey();
+  // Read only: with no key, every stored entry counts as unreadable.
+  const key = await readKey();
   const stored = await readStored();
   const decrypted = await Promise.all(stored.map((entry) => decryptEntry(entry, key)));
   const entries = decrypted.filter((entry): entry is Entry => entry !== null);
@@ -162,7 +204,7 @@ export async function getAllEntries(): Promise<Entry[]> {
  */
 export function deleteUnreadableEntries(): Promise<number> {
   return serial(async () => {
-    const key = await getOrCreateKey();
+    const key = await readKey();
     const stored = await readStored();
     const readable = await Promise.all(
       stored.map(async (entry) => (await decryptEntry(entry, key)) !== null)
@@ -176,7 +218,7 @@ export function deleteUnreadableEntries(): Promise<number> {
 
 /** One entry, decrypted, or null if it doesn't exist or can't be read. */
 export async function getEntry(id: string): Promise<Entry | null> {
-  const key = await getOrCreateKey();
+  const key = await readKey();
   const entry = (await readStored()).find((e) => e.id === id);
   return entry ? decryptEntry(entry, key) : null;
 }
