@@ -423,6 +423,9 @@ export const HOME = {
   verseMinScale: 0.8,
   // Gap between the Day badge and the top of the verse area.
   verseTopGap: 16,
+  // Today's date and the devotional title, above the verse. Not in the design.
+  dateTitleGap: 4,
+  titleVerseGap: 10,
   rowGap: 10,
   referenceIconGap: 7,
   referenceIconSize: 16,
@@ -674,5 +677,19 @@ export const TYPE = {
     fontSize: 10,
     lineHeight: 12,
     fontWeight: '600',
+  },
+  // Home card: today's date and the devotional title above the verse.
+  cardDate: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '600',
+  },
+  cardTitle: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 16,
+    lineHeight: 21,
+    fontWeight: '700',
+    letterSpacing: -0.3,
   },
 } satisfies Record<string, TextStyle>;

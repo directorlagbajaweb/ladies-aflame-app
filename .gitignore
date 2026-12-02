@@ -44,3 +44,7 @@ example
 
 # Figma Make prototype: reference only, never committed
 design-reference/
+
+# Python
+__pycache__/
+*.pyc

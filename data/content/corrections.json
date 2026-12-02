@@ -64,5 +64,37 @@
     "old": "Times-Daniel",
     "new": "Times – Daniel",
     "note": "The name is joined to the title by a bare hyphen."
+  },
+  {
+    "day": 188,
+    "stage": "final",
+    "field": "title",
+    "old": "Finds Us? Josiah",
+    "new": "Finds Us? – Josiah",
+    "note": "No separator before the name in the document."
+  },
+  {
+    "day": 216,
+    "stage": "final",
+    "field": "title",
+    "old": "Truth: Huldah",
+    "new": "Truth – Huldah",
+    "note": "Same separator as the other titles with a name."
+  },
+  {
+    "day": 231,
+    "stage": "final",
+    "field": "title",
+    "old": "Ephaphras",
+    "new": "Epaphras",
+    "note": "Misspelling of Epaphras (Colossians 4:12). The title is the only place it occurs."
+  },
+  {
+    "day": 361,
+    "stage": "final",
+    "field": "title",
+    "old": "Put on the Attitude of Christ",
+    "new": "Put On the Attitude of Christ",
+    "note": "'On' belongs to the verb here."
   }
 ]

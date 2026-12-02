@@ -40,6 +40,8 @@ export type Devotional = {
   prayer: string[];
   /** On a few days only. */
   weeklyTheme?: string;
+  /** The day's audio. None exists yet, so the generated data never sets it. */
+  audio?: { seconds: number };
 };
 
 export type DevotionalYear = {

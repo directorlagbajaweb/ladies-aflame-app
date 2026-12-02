@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -21,8 +21,11 @@ import {
   TYPE,
   WHITE_ALPHA,
 } from '@/constants/theme';
-import { DAY_1 } from '@/content/day1';
+import { DAYS_IN_YEAR } from '@/content/devotionals';
+import { fromDateKey } from '@/content/devotionals/today';
 import { useStreak } from '@/hooks/useStreak';
+import { useToday } from '@/hooks/useToday';
+import { formatLongDate } from '@/utils/date';
 import { homeGradientHeight } from '@/utils/homeLayout';
 
 // The design's pink dot on the bell means something new is waiting. Nothing
@@ -176,7 +179,7 @@ function CardGradient({ height }: { height: number }) {
 }
 
 function DevotionalCard() {
-  const day = DAY_1;
+  const { dateKey, day, devotional, isPreview } = useToday();
   // Switching tabs this way updates the tab state, so the floating bar
   // highlights the tab that opens.
   const router = useRouter();
@@ -195,6 +198,7 @@ function DevotionalCard() {
   // verse needs at 80%. When that is more than the screen has room for, the
   // page scrolls instead of the verse.
   const [minScaleHeight, setMinScaleHeight] = useState(0);
+  const onMinScaleHeight = useCallback((h: number) => setMinScaleHeight(h), []);
   const verseMinHeight = Math.max(
     TYPE.verse.lineHeight * fontScale * HOME.verseMinLines,
     minScaleHeight
@@ -202,6 +206,7 @@ function DevotionalCard() {
 
   // The gradient always covers the verse, reference, tags and buttons.
   const [verseHeight, setVerseHeight] = useState(0);
+  const onVerseHeight = useCallback((h: number) => setVerseHeight(h), []);
   const [belowVerseHeight, setBelowVerseHeight] = useState(0);
   const gradientHeight = homeGradientHeight(verseHeight + belowVerseHeight);
 
@@ -211,7 +216,11 @@ function DevotionalCard() {
       <CardGradient height={gradientHeight} />
 
       <View style={styles.badge} onLayout={(e) => setBadgeHeight(e.nativeEvent.layout.height)}>
-        <Text style={styles.badgeText}>{day.badge}</Text>
+        <Text style={styles.badgeText}>
+          Day {day} of {DAYS_IN_YEAR}
+          {/* TEMP DEV: a day chosen with About > Preview a day. */}
+          {__DEV__ && isPreview && ' · Preview'}
+        </Text>
       </View>
 
       <View style={[styles.content, { paddingTop: contentTop }]}>
@@ -221,11 +230,19 @@ function DevotionalCard() {
               stretches the area; only the free space and the minimum set it. */}
           <View style={StyleSheet.absoluteFill}>
             <ScriptureText
-              text={day.verse}
+              text={devotional.verse.text}
               style={styles.verse}
               minScale={HOME.verseMinScale}
-              onTextHeight={setVerseHeight}
-              onMinScaleHeight={setMinScaleHeight}
+              header={
+                <View style={styles.cardHeader}>
+                  <Text style={styles.cardDate}>{formatLongDate(fromDateKey(dateKey).getTime())}</Text>
+                  <Text style={styles.cardTitle} accessibilityRole="header">
+                    {devotional.title}
+                  </Text>
+                </View>
+              }
+              onTextHeight={onVerseHeight}
+              onMinScaleHeight={onMinScaleHeight}
             />
           </View>
         </View>
@@ -238,18 +255,23 @@ function DevotionalCard() {
         >
           <View style={styles.reference}>
             <Icon name="book" size={HOME.referenceIconSize} color={WHITE_ALPHA.reference} />
-            <Text style={styles.referenceText}>{day.reference}</Text>
+            <Text style={styles.referenceText}>{devotional.verse.reference}</Text>
           </View>
-          <View style={styles.tags}>
-            {day.tags.map((tag) => (
-              <View key={tag.label} style={[styles.tag, tag.icon && styles.tagWithIcon]}>
-                {tag.icon && (
-                  <Icon name={tag.icon} size={HOME.tagIconSize} color={WHITE_ALPHA.tagText} />
-                )}
-                <Text style={styles.tagText}>{tag.label}</Text>
-              </View>
-            ))}
-          </View>
+          {(devotional.reading || devotional.audio) && (
+            <View style={styles.tags}>
+              {devotional.reading && (
+                <View style={styles.tag} accessible accessibilityLabel={`Bible reading, ${devotional.reading.reference}`}>
+                  <Text style={styles.tagText}>{devotional.reading.reference}</Text>
+                </View>
+              )}
+              {devotional.audio && (
+                <View style={[styles.tag, styles.tagWithIcon]}>
+                  <Icon name="headphones" size={HOME.tagIconSize} color={WHITE_ALPHA.tagText} />
+                  <Text style={styles.tagText}>{formatDuration(devotional.audio.seconds)}</Text>
+                </View>
+              )}
+            </View>
+          )}
 
           <View style={styles.actions}>
             <Pressable
@@ -266,7 +288,8 @@ function DevotionalCard() {
             </Pressable>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Listen"
+              // There is no audio yet, so this opens the day's prayer.
+              accessibilityLabel={devotional.audio ? 'Listen' : 'Prayer'}
               onPress={() => router.navigate('/prayer')}
               style={[styles.glassButton, styles.listenButton]}
             >
@@ -290,6 +313,12 @@ function DevotionalCard() {
       </View>
     </View>
   );
+}
+
+/** "1:24" from seconds. */
+function formatDuration(seconds: number): string {
+  const s = Math.round(seconds);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
 const circle = (size: number) => ({
@@ -447,6 +476,19 @@ const styles = StyleSheet.create({
   },
   verseArea: {
     flexGrow: 1,
+  },
+  cardHeader: {
+    maxWidth: HOME.verseMaxWidth,
+    paddingBottom: HOME.titleVerseGap,
+    gap: HOME.dateTitleGap,
+  },
+  cardDate: {
+    ...TYPE.cardDate,
+    color: WHITE_ALPHA.reference,
+  },
+  cardTitle: {
+    ...TYPE.cardTitle,
+    color: COLORS.white,
   },
   verse: {
     ...TYPE.verse,

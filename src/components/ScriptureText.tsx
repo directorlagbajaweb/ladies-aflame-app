@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, type TextStyle } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ScrollView, StyleSheet, Text, View, type TextStyle } from 'react-native';
 
 type Props = {
   text: string;
@@ -7,11 +7,14 @@ type Props = {
   style: TextStyle & { fontSize: number; lineHeight: number };
   // Smallest size the text may shrink to, as a fraction of its full size.
   minScale: number;
-  // Called with the text's laid-out height.
+  // Shown directly above the text, at its own size: it never shrinks, but it
+  // takes up room, so the text shrinks to fit below it.
+  header?: ReactNode;
+  // Called with the laid-out height of the header and text together.
   onTextHeight?: (height: number) => void;
-  // Called with the height the text needs at `minScale`. A parent that can
-  // grow (a page that scrolls) can make the area at least that tall, so the
-  // text never has to scroll inside it.
+  // Called with the height the header and text need at `minScale`. A parent
+  // that can grow (a page that scrolls) can make the area at least that tall,
+  // so the text never has to scroll inside it.
   onMinScaleHeight?: (height: number) => void;
 };
 
@@ -24,11 +27,20 @@ const STEP = 0.05;
  * onMinScaleHeight, an invisible copy at `minScale` reports the height needed,
  * so a parent can give that much room up front.
  */
-export function ScriptureText({ text, style, minScale, onTextHeight, onMinScaleHeight }: Props) {
+export function ScriptureText({
+  text,
+  style,
+  minScale,
+  header,
+  onTextHeight,
+  onMinScaleHeight,
+}: Props) {
   const [viewport, setViewport] = useState(0);
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const room = viewport - headerHeight;
 
   // Start again at full size whenever the text or the available room changes.
-  const fitKey = `${viewport}|${text}`;
+  const fitKey = `${room}|${text}`;
   const [fit, setFit] = useState({ key: fitKey, scale: 1 });
   const scale = fit.key === fitKey ? fit.scale : 1;
 
@@ -37,7 +49,16 @@ export function ScriptureText({ text, style, minScale, onTextHeight, onMinScaleH
   const step = `${fitKey}|${scale}`;
   const [measured, setMeasured] = useState({ step: '', height: 0 });
   const textHeight = measured.height;
-  const overflowing = viewport > 0 && textHeight > viewport + 0.5;
+  const overflowing = viewport > 0 && textHeight > room + 0.5;
+
+  // The heights reported to the parent include the header.
+  const [minScaleTextHeight, setMinScaleTextHeight] = useState(0);
+  useEffect(() => {
+    if (textHeight > 0) onTextHeight?.(textHeight + headerHeight);
+  }, [textHeight, headerHeight, onTextHeight]);
+  useEffect(() => {
+    if (minScaleTextHeight > 0) onMinScaleHeight?.(Math.ceil(minScaleTextHeight + headerHeight));
+  }, [minScaleTextHeight, headerHeight, onMinScaleHeight]);
 
   // One shrink step at a time while the text, measured at its current size,
   // is too tall. Runs after the room changes too, not only the text.
@@ -66,14 +87,13 @@ export function ScriptureText({ text, style, minScale, onTextHeight, onMinScaleH
       showsVerticalScrollIndicator={overflowing}
       onLayout={(e) => setViewport(e.nativeEvent.layout.height)}
     >
+      {header !== undefined && (
+        <View onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}>{header}</View>
+      )}
       <Text
         key={step}
         style={[style, scaled]}
-        onLayout={(e) => {
-          const height = e.nativeEvent.layout.height;
-          setMeasured({ step, height });
-          onTextHeight?.(height);
-        }}
+        onLayout={(e) => setMeasured({ step, height: e.nativeEvent.layout.height })}
       >
         {text}
       </Text>
@@ -83,7 +103,7 @@ export function ScriptureText({ text, style, minScale, onTextHeight, onMinScaleH
         // fitting above, so its height is a steady measure.
         <Text
           style={[style, smallest, styles.measure]}
-          onLayout={(e) => onMinScaleHeight(Math.ceil(e.nativeEvent.layout.height))}
+          onLayout={(e) => setMinScaleTextHeight(e.nativeEvent.layout.height)}
           pointerEvents="none"
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"

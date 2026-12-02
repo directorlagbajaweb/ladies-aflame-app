@@ -37,6 +37,16 @@ they should still go before release.
       `src/context/OnboardingContext.tsx` (the `resetOnboarding` field).
 - [ ] **`?reset=onboarding` launch option**: `src/app/_layout.tsx`,
       `readOnboarded()` (the `if (__DEV__)` block that reads the launch URL).
+- [ ] **About screen dev row** "Preview a day (development only)" and its
+      sheet: `src/app/about.tsx` (`{__DEV__ && <DevPreviewDay />}`, the
+      `DevPreviewDay` and `DevPreviewSheet` components and their styles under
+      "TEMP DEV preview sheet"). Also `src/dev/dayPreview.ts`, its use in
+      `src/hooks/useToday.ts` (`previewDay`, `isPreview`), and the " · Preview"
+      note in the Home badge (`src/app/(tabs)/index.tsx`).
+- [ ] **Streak and preview (step 20e)**: the shared streak helper planned for
+      step 20e must not write while a preview day is active
+      (`getPreviewDay() !== null`). The preview only changes which devotional
+      is shown; streak days must always come from the real date.
 
 ## Remove or replace temporary content (TEMP)
 
