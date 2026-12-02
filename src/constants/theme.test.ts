@@ -1,4 +1,4 @@
-import { COLORS, GLASS, WHITE_ALPHA } from '@/constants/theme';
+import { CHIP_GLASS, COLORS, GLASS, WHITE_ALPHA } from '@/constants/theme';
 import { contrastRatio } from '@/utils/contrast';
 
 // WCAG 2.2: text 4.5:1 (1.4.3); icons and shapes that show a state 3:1 (1.4.11).
@@ -10,6 +10,8 @@ const ON = {
   background: [COLORS.background],
   surface: [COLORS.surface],
   glass: [COLORS.background, GLASS.fill],
+  // Home card tags: chips on the card surface.
+  chipOnSurface: [COLORS.surface, CHIP_GLASS.fill],
   // Prayer and onboarding orb: two faint white fills over the background.
   orb: [COLORS.background, WHITE_ALPHA.orbFill, WHITE_ALPHA.orbInnerFill],
   white: [COLORS.white],
@@ -27,6 +29,7 @@ const textPairs: [string, string, string[]][] = [
   ['weekday letters on background', COLORS.weekday, ON.background],
   ['dark text on white buttons', COLORS.onWhite, ON.white],
   ['pill and nav text on glass', WHITE_ALPHA.tagText, ON.glass],
+  ['Home card tag text on its chip', WHITE_ALPHA.tagText, ON.chipOnSurface],
   ['Prayer declaration on background', WHITE_ALPHA.declaration, ON.background],
 ];
 

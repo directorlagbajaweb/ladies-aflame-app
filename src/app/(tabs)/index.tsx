@@ -1,14 +1,12 @@
-import { useCallback, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 
 import { useTabBarSpace } from '@/components/GlassTabBar';
 import { Icon } from '@/components/Icon';
 import { LogoMark } from '@/components/LogoMark';
-import { ScriptureText } from '@/components/ScriptureText';
 import {
   CHIP_GLASS,
   COLORS,
@@ -26,7 +24,7 @@ import { fromDateKey } from '@/content/devotionals/today';
 import { useStreak } from '@/hooks/useStreak';
 import { useToday } from '@/hooks/useToday';
 import { formatLongDate } from '@/utils/date';
-import { homeGradientHeight } from '@/utils/homeLayout';
+import { homePhotoBandHeight, homeVerseStyle } from '@/utils/homeLayout';
 
 // The design's pink dot on the bell means something new is waiting. Nothing
 // is yet, so it is hidden; set this to true to bring it back.
@@ -39,15 +37,11 @@ const CARD_PHOTO = require('../../../assets/images/home-card.jpg');
 // Header buttons are 42px; this brings their tap area to 44px.
 const HEADER_HIT_SLOP = (44 - HOME.headerButtonSize) / 2;
 
-// Day badge height at normal text size (1px borders included). With large
-// text it is measured instead.
-const BADGE_HEIGHT = HOME.badgePaddingY * 2 + TYPE.badge.lineHeight + 2;
-
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
 
-  // The card fills the rest of the screen. When large text makes the content
-  // taller than that, the whole page scrolls instead of anything overlapping.
+  // The card fills the rest of the screen. When its content is taller than
+  // that, the whole page scrolls instead of anything overlapping.
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <ScrollView
@@ -133,48 +127,30 @@ function Week() {
   );
 }
 
-// Fills the card, cropped from the top so the head and hands stay in view,
-// with an even dark wash over it.
-// The card's own #151313 shows while it loads. Decorative, so it is hidden
-// from screen readers (aria-hidden on web).
-function CardPhoto() {
+// The photo band at the top of the card. Nothing is drawn over the photo
+// apart from the Day badge. Cropped to keep the closed eyes, nose and praying
+// hands in view (HOME.photoPosition). The band's own #151313 shows while it
+// loads. Decorative, so it is hidden from screen readers (aria-hidden on web).
+function CardPhoto({ height, children }: { height: number; children: ReactNode }) {
   return (
-    <View
-      style={StyleSheet.absoluteFill}
-      pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      aria-hidden
-    >
-      <Image
-        source={CARD_PHOTO}
+    <View style={[styles.photoBand, { height }]}>
+      <View
         style={StyleSheet.absoluteFill}
-        contentFit="cover"
-        contentPosition="top center"
-        accessible={false}
-      />
-      <View style={styles.photoWash} />
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        aria-hidden
+      >
+        <Image
+          source={CARD_PHOTO}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          contentPosition={HOME.photoPosition}
+          accessible={false}
+        />
+      </View>
+      {children}
     </View>
-  );
-}
-
-// Darkens the bottom of the card so the verse and buttons read clearly. The
-// stops follow the design's gradient curve over the given height (430px, or
-// more when large text makes the content taller).
-function CardGradient({ height }: { height: number }) {
-  return (
-    <Svg style={styles.gradient} width="100%" height={height} pointerEvents="none">
-      <Defs>
-        <LinearGradient id="homeCardFade" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={COLORS.overlay} stopOpacity={0} />
-          <Stop offset="0.1" stopColor={COLORS.overlay} stopOpacity={0.16} />
-          <Stop offset="0.37" stopColor={COLORS.overlay} stopOpacity={0.79} />
-          <Stop offset="0.67" stopColor={COLORS.overlay} stopOpacity={0.97} />
-          <Stop offset="1" stopColor={COLORS.overlay} stopOpacity={0.97} />
-        </LinearGradient>
-      </Defs>
-      <Rect width="100%" height="100%" fill="url(#homeCardFade)" />
-    </Svg>
   );
 }
 
@@ -183,132 +159,100 @@ function DevotionalCard() {
   // Switching tabs this way updates the tab state, so the floating bar
   // highlights the tab that opens.
   const router = useRouter();
-  const { fontScale } = useWindowDimensions();
+  const { height: windowHeight, fontScale } = useWindowDimensions();
 
   // The card ends 12px above the screen bottom and runs behind the tab bar, so
   // the buttons sit a fixed gap above the bar (which moves up on phones with a
-  // tall bottom inset).
+  // tall bottom inset) once the page is scrolled to the end.
   const actionsBottom = useTabBarSpace() - HOME.cardInset + HOME.actionsAboveBar;
-
-  // The verse may grow upward until just below the Day badge.
-  const [badgeHeight, setBadgeHeight] = useState(BADGE_HEIGHT);
-  const contentTop = HOME.badgeInset + badgeHeight + HOME.verseTopGap;
-
-  // The verse area is never squeezed below two lines, nor below the height the
-  // verse needs at 80%. When that is more than the screen has room for, the
-  // page scrolls instead of the verse.
-  const [minScaleHeight, setMinScaleHeight] = useState(0);
-  const onMinScaleHeight = useCallback((h: number) => setMinScaleHeight(h), []);
-  const verseMinHeight = Math.max(
-    TYPE.verse.lineHeight * fontScale * HOME.verseMinLines,
-    minScaleHeight
-  );
-
-  // The gradient always covers the verse, reference, tags and buttons.
-  const [verseHeight, setVerseHeight] = useState(0);
-  const onVerseHeight = useCallback((h: number) => setVerseHeight(h), []);
-  const [belowVerseHeight, setBelowVerseHeight] = useState(0);
-  const gradientHeight = homeGradientHeight(verseHeight + belowVerseHeight);
+  // With large text the round buttons stack, as side-by-side buttons do elsewhere.
+  const stacked = fontScale >= LARGE_TEXT.stackButtonsAt;
 
   return (
     <View style={styles.card}>
-      <CardPhoto />
-      <CardGradient height={gradientHeight} />
-
-      <View style={styles.badge} onLayout={(e) => setBadgeHeight(e.nativeEvent.layout.height)}>
-        <Text style={styles.badgeText}>
-          Day {day} of {DAYS_IN_YEAR}
-          {/* TEMP DEV: a day chosen with About > Preview a day. */}
-          {__DEV__ && isPreview && ' · Preview'}
-        </Text>
-      </View>
-
-      <View style={[styles.content, { paddingTop: contentTop }]}>
-        <View style={[styles.verseArea, { minHeight: verseMinHeight }]}>
-          {/* Never cut off: grows upward, shrinks to 80%, then the page scrolls.
-              The verse sits in an absolute layer, so its full-size height never
-              stretches the area; only the free space and the minimum set it. */}
-          <View style={StyleSheet.absoluteFill}>
-            <ScriptureText
-              text={devotional.verse.text}
-              style={styles.verse}
-              minScale={HOME.verseMinScale}
-              header={
-                <View style={styles.cardHeader}>
-                  <Text style={styles.cardDate}>{formatLongDate(fromDateKey(dateKey).getTime())}</Text>
-                  <Text style={styles.cardTitle} accessibilityRole="header">
-                    {devotional.title}
-                  </Text>
-                </View>
-              }
-              onTextHeight={onVerseHeight}
-              onMinScaleHeight={onMinScaleHeight}
-            />
-          </View>
+      <CardPhoto height={homePhotoBandHeight(windowHeight)}>
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>
+            Day {day} of {DAYS_IN_YEAR}
+            {/* TEMP DEV: a day chosen with About > Preview a day. */}
+            {__DEV__ && isPreview && ' · Preview'}
+          </Text>
         </View>
+      </CardPhoto>
 
-        {/* Reference, tags and buttons stack in normal flow, so they can
-            never overlap; the bottom padding keeps the buttons above the bar. */}
-        <View
-          style={{ paddingBottom: actionsBottom }}
-          onLayout={(e) => setBelowVerseHeight(e.nativeEvent.layout.height)}
-        >
-          <View style={styles.reference}>
-            <Icon name="book" size={HOME.referenceIconSize} color={WHITE_ALPHA.reference} />
-            <Text style={styles.referenceText}>{devotional.verse.reference}</Text>
-          </View>
-          {(devotional.reading || devotional.audio) && (
-            <View style={styles.tags}>
-              {devotional.reading && (
-                <View style={styles.tag} accessible accessibilityLabel={`Bible reading, ${devotional.reading.reference}`}>
-                  <Text style={styles.tagText}>{devotional.reading.reference}</Text>
-                </View>
-              )}
-              {devotional.audio && (
-                <View style={[styles.tag, styles.tagWithIcon]}>
-                  <Icon name="headphones" size={HOME.tagIconSize} color={WHITE_ALPHA.tagText} />
-                  <Text style={styles.tagText}>{formatDuration(devotional.audio.seconds)}</Text>
-                </View>
-              )}
-            </View>
-          )}
+      {/* Everything below sits on the card surface, in normal flow: it never
+          overlaps, the verse is never cut off, and the page scrolls. */}
+      <View style={[styles.body, { paddingBottom: actionsBottom }]}>
+        <Text style={styles.cardDate}>{formatLongDate(fromDateKey(dateKey).getTime())}</Text>
+        <Text style={styles.cardTitle} accessibilityRole="header">
+          {devotional.title}
+        </Text>
+        <Text style={[styles.verse, homeVerseStyle(devotional.verse.text)]}>
+          {devotional.verse.text}
+        </Text>
 
-          <View style={styles.actions}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Journal"
-              onPress={() => {
-                // Open the write screen over the Journal tab, so saving returns to the list.
-                router.navigate('/journal');
-                router.push('/journal-entry');
-              }}
-              style={[styles.glassButton, styles.journalButton]}
-            >
-              <Icon name="journal" size={HOME.journalIconSize} color={COLORS.white} />
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              // There is no audio yet, so this opens the day's prayer.
-              accessibilityLabel={devotional.audio ? 'Listen' : 'Prayer'}
-              onPress={() => router.navigate('/prayer')}
-              style={[styles.glassButton, styles.listenButton]}
-            >
-              <Icon name="headphones" size={HOME.listenIconSize} color={COLORS.gold} />
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Declaration"
-              onPress={() => router.navigate('/prayer')}
-              style={styles.declarationButton}
-            >
-              <Icon
-                name="pray"
-                size={HOME.declarationIconSize}
-                strokeWidth={HOME.declarationStroke}
-                color={COLORS.pink}
-              />
-            </Pressable>
+        <View style={styles.reference}>
+          <Icon name="book" size={HOME.referenceIconSize} color={COLORS.muted} />
+          <Text style={styles.referenceText}>{devotional.verse.reference}</Text>
+        </View>
+        {(devotional.reading || devotional.audio) && (
+          <View style={styles.tags}>
+            {devotional.reading && (
+              <View
+                style={styles.tag}
+                accessible
+                accessibilityLabel={`Bible reading, ${devotional.reading.reference}`}
+              >
+                <Text style={styles.tagText}>{devotional.reading.reference}</Text>
+              </View>
+            )}
+            {devotional.audio && (
+              <View style={[styles.tag, styles.tagWithIcon]}>
+                <Icon name="headphones" size={HOME.tagIconSize} color={WHITE_ALPHA.tagText} />
+                <Text style={styles.tagText}>{formatDuration(devotional.audio.seconds)}</Text>
+              </View>
+            )}
           </View>
+        )}
+
+        {/* Keeps the buttons at the bottom when the card is taller than its content. */}
+        <View style={styles.spacer} />
+
+        <View style={[styles.actions, stacked && styles.actionsStacked]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Journal"
+            onPress={() => {
+              // Open the write screen over the Journal tab, so saving returns to the list.
+              router.navigate('/journal');
+              router.push('/journal-entry');
+            }}
+            style={[styles.glassButton, styles.journalButton]}
+          >
+            <Icon name="journal" size={HOME.journalIconSize} color={COLORS.white} />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            // There is no audio yet, so this opens the day's prayer.
+            accessibilityLabel={devotional.audio ? 'Listen' : 'Prayer'}
+            onPress={() => router.navigate('/prayer')}
+            style={[styles.glassButton, styles.listenButton]}
+          >
+            <Icon name="headphones" size={HOME.listenIconSize} color={COLORS.gold} />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Declaration"
+            onPress={() => router.navigate('/prayer')}
+            style={styles.declarationButton}
+          >
+            <Icon
+              name="pray"
+              size={HOME.declarationIconSize}
+              strokeWidth={HOME.declarationStroke}
+              color={COLORS.pink}
+            />
+          </Pressable>
         </View>
       </View>
     </View>
@@ -428,8 +372,7 @@ const styles = StyleSheet.create({
     ...TYPE.dayLabel,
     color: COLORS.weekday,
   },
-  // Grows to fill the screen, and past it with large text (never shrinks
-  // below its content).
+  // Grows to fill the screen, and past it when the content is taller.
   card: {
     flexGrow: 1,
     marginHorizontal: HOME.cardInset,
@@ -438,22 +381,11 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.homeCard,
     borderWidth: 1,
     borderColor: WHITE_ALPHA.cardBorder,
+    backgroundColor: COLORS.surface,
+  },
+  // Rounded top corners come from the card; the bottom edge is straight.
+  photoBand: {
     backgroundColor: COLORS.homeCard,
-  },
-  photoWash: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    backgroundColor: COLORS.overlay,
-    opacity: HOME.photoWashOpacity,
-  },
-  gradient: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
   },
   badge: {
     position: 'absolute',
@@ -470,30 +402,24 @@ const styles = StyleSheet.create({
     ...TYPE.badge,
     color: COLORS.white,
   },
-  content: {
+  body: {
     flexGrow: 1,
+    paddingTop: HOME.bodyPaddingTop,
     paddingHorizontal: HOME.contentInset,
-  },
-  verseArea: {
-    flexGrow: 1,
-  },
-  cardHeader: {
-    maxWidth: HOME.verseMaxWidth,
-    paddingBottom: HOME.titleVerseGap,
-    gap: HOME.dateTitleGap,
   },
   cardDate: {
     ...TYPE.cardDate,
-    color: WHITE_ALPHA.reference,
+    color: COLORS.muted,
   },
   cardTitle: {
     ...TYPE.cardTitle,
-    color: COLORS.white,
+    marginTop: HOME.dateTitleGap,
+    color: COLORS.text,
   },
   verse: {
     ...TYPE.verse,
-    maxWidth: HOME.verseMaxWidth,
-    color: COLORS.verse,
+    marginTop: HOME.titleVerseGap,
+    color: COLORS.text,
   },
   reference: {
     marginTop: HOME.rowGap,
@@ -504,7 +430,7 @@ const styles = StyleSheet.create({
   referenceText: {
     ...TYPE.reference,
     flexShrink: 1,
-    color: WHITE_ALPHA.reference,
+    color: COLORS.muted,
   },
   tags: {
     marginTop: HOME.rowGap,
@@ -534,12 +460,18 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     color: WHITE_ALPHA.tagText,
   },
+  spacer: {
+    flexGrow: 1,
+  },
   actions: {
     marginTop: HOME.contentAboveActions,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: HOME.actionGap,
+  },
+  actionsStacked: {
+    flexDirection: 'column',
   },
   glassButton: {
     borderWidth: 1,

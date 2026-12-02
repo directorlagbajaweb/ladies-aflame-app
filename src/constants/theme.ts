@@ -18,10 +18,6 @@ export const COLORS = {
   homeCard: '#151313',
   // Day letters under the Home week row.
   weekday: '#9B9BA3',
-  // Home verse text, a touch brighter than body text.
-  verse: '#F7F7F8',
-  // Base colour of the Home card gradient (same as the background).
-  overlay: '#09090A',
   // Non-text shapes that show a state need 3:1 against what is behind them.
   // Each is the darkest neutral grey that reaches it (see theme.test.ts).
   // Off switch track, on the glass card (GLASS.fill over the background).
@@ -59,7 +55,6 @@ export const STACK_SCREEN = {
 export const WHITE_ALPHA = {
   todayHalo: 'rgba(255,255,255,0.06)',
   cardBorder: 'rgba(255,255,255,0.08)',
-  reference: 'rgba(255,255,255,0.78)',
   tagText: 'rgba(255,255,255,0.88)',
   declarationBorder: 'rgba(255,255,255,0.7)',
   // Prayer orb
@@ -404,28 +399,34 @@ export const HOME = {
   checkSize: 17,
   // Devotional card
   cardInset: 12,
-  // Even dark wash (COLORS.overlay) over the whole photo, under the gradient,
-  // so a verse that grows up over the face and hands stays readable.
-  photoWashOpacity: 0.4,
-  // The gradient is at least this tall, and always reaches this far above the
-  // top of the verse, so it covers the verse, reference, tags and buttons.
-  gradientHeight: 430,
-  gradientAboveContent: 56,
-  // The verse area is never squeezed below this many verse lines; past that,
-  // the page scrolls.
-  verseMinLines: 2,
+  // Photo band at the top of the card: this share of the window height,
+  // within these limits. It keeps its height with large text. No text on the
+  // photo apart from the Day badge.
+  photoBandShare: 0.3,
+  photoBandMin: 200,
+  photoBandMax: 320,
+  // Crop: the point of the photo kept in view (the closed eyes, nose and
+  // praying hands, about 56% down the picture). With contentFit "cover" the
+  // band is always the photo's full width, so only the vertical position
+  // matters: 62% aligns that point with the middle of the band.
+  photoPosition: { top: '62%', left: '50%' } as const,
   badgeInset: 15,
   badgePaddingX: 11,
   badgePaddingY: 7,
   contentInset: 17,
-  verseMaxWidth: 318,
-  // Long verses shrink to no less than 80% of full size, then scroll.
-  verseMinScale: 0.8,
-  // Gap between the Day badge and the top of the verse area.
-  verseTopGap: 16,
-  // Today's date and the devotional title, above the verse. Not in the design.
+  // Space between the photo band and the date line.
+  bodyPaddingTop: 16,
+  // Date line, title and verse (on the card surface, below the photo).
   dateTitleGap: 4,
   titleVerseGap: 10,
+  // Verse size by length (see homeVerseStyle): up to verseShortMax characters
+  // at TYPE.verse; up to verseMediumMax at verseMediumScale; longer at
+  // verseLongScale. Never below verseMinFontSize.
+  verseShortMax: 140,
+  verseMediumMax: 260,
+  verseMediumScale: 0.8,
+  verseLongScale: 0.65,
+  verseMinFontSize: 20,
   rowGap: 10,
   referenceIconGap: 7,
   referenceIconSize: 16,
