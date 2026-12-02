@@ -116,6 +116,14 @@ they should still go before release.
       change these before the first upload; they cannot change after).
 - [x] **Icons and splash colours**: see Branding above.
 
+## Design to do
+
+- [ ] **Onboarding and sign-up as one flow.** Redesign the onboarding screens
+      as a single flow with sign-up: the slides, then sign up or log in, then
+      Home. Specs to be agreed.
+- [ ] **Sign-up pages.** Design sign up, log in, forgot password, check your
+      email, and delete account. Specs to be agreed.
+
 ## Before every store build
 
 - [ ] All tests pass, `npx tsc --noEmit` is clean, `npx expo-doctor` passes.

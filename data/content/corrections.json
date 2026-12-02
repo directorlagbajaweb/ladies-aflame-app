@@ -1,0 +1,68 @@
+[
+  {
+    "day": 330,
+    "stage": "source",
+    "field": "source",
+    "old": "Psalm 36:8\nBible Reading\n“They shall be abundantly satisfied",
+    "new": "Psalm 36:8\n“They shall be abundantly satisfied",
+    "note": "An extra 'Bible Reading' label sits above the verse text. The verse is Psalm 36:8, the reading Psalm 36:5-10."
+  },
+  {
+    "day": 121,
+    "field": "verse_reference",
+    "old": "Corinthians 10:31",
+    "new": "1 Corinthians 10:31",
+    "note": "The book number slipped to the end of the verse line."
+  },
+  {
+    "day": 90,
+    "field": "verse_reference",
+    "old": "",
+    "new": "James 1:22",
+    "note": "The verse reference is missing; the verse is James 1:22 (the reading is James 1:22-25)."
+  },
+  {
+    "day": 63,
+    "field": "reading_reference",
+    "old": "Isaiah 30:18-2",
+    "new": "",
+    "note": "The end of the reading is unknown. Hidden in the app until the ministry supplies it: put the reading in 'new'."
+  },
+  {
+    "day": 230,
+    "field": "prayer",
+    "old": "let me words",
+    "new": "let my words",
+    "note": "Typo."
+  },
+  {
+    "day": 243,
+    "field": "title",
+    "old": "JESUS TELL YOU",
+    "new": "JESUS TELLS YOU",
+    "note": "Typo."
+  },
+  {
+    "day": 249,
+    "field": "title",
+    "old": "GOD'S STRENGT",
+    "new": "GOD'S STRENGTH",
+    "note": "Typo."
+  },
+  {
+    "day": 214,
+    "stage": "final",
+    "field": "title",
+    "old": "Work-Huram-Abi",
+    "new": "Work – Huram-Abi",
+    "note": "The name is joined to the title by a bare hyphen; the separator rule cannot tell it from 'Huram-Abi'."
+  },
+  {
+    "day": 224,
+    "stage": "final",
+    "field": "title",
+    "old": "Times-Daniel",
+    "new": "Times – Daniel",
+    "note": "The name is joined to the title by a bare hyphen."
+  }
+]
