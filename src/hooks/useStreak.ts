@@ -10,8 +10,8 @@ import {
 } from '@/services/streak';
 
 /**
- * The prayer streak for Home and Profile. Reloads every time the screen comes
- * into focus, so it picks up a visit to Prayer and a new day starting.
+ * The streak for Home and Profile. Reloads every time the screen comes
+ * into focus, so it picks up a visit to Prayer or Read and a new day starting.
  */
 export function useStreak() {
   const [state, setState] = useState<{ today: DateKey; done: DateKey[]; loaded: boolean }>(

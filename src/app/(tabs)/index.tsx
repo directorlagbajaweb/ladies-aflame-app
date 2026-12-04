@@ -97,7 +97,7 @@ function Header() {
   );
 }
 
-// The real week, Monday to Sunday. A day is done when Prayer was opened that day.
+// The real week, Monday to Sunday. A day is done when Prayer or Read was opened that day.
 function Week() {
   const { week } = useStreak();
   const done = week.filter((d) => d.done).map((d) => d.name);
@@ -242,14 +242,15 @@ function DevotionalCard() {
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Declaration"
-            onPress={() => router.navigate('/prayer')}
-            style={styles.declarationButton}
+            accessibilityLabel="Read"
+            // Over Home, so Back returns here.
+            onPress={() => router.push('/today')}
+            style={styles.readButton}
           >
             <Icon
-              name="pray"
-              size={HOME.declarationIconSize}
-              strokeWidth={HOME.declarationStroke}
+              name="book"
+              size={HOME.readIconSize}
+              strokeWidth={HOME.readIconStroke}
               color={COLORS.pink}
             />
           </Pressable>
@@ -481,10 +482,10 @@ const styles = StyleSheet.create({
   },
   journalButton: circle(HOME.journalButton),
   listenButton: circle(HOME.listenButton),
-  declarationButton: {
-    ...circle(HOME.declarationButton),
+  readButton: {
+    ...circle(HOME.readButton),
     borderWidth: 1,
-    borderColor: WHITE_ALPHA.declarationBorder,
+    borderColor: WHITE_ALPHA.readButtonBorder,
     backgroundColor: COLORS.white,
     ...SHADOW.whiteButton,
   },

@@ -69,6 +69,52 @@ export function parseChapterRef(bookParam: unknown, chapterParam: unknown): Chap
 export function parseVerse(ref: ChapterRef, verseParam: unknown): number | null {
   if (typeof verseParam !== 'string' || !/^[1-9]\d{0,2}$/.test(verseParam)) return null;
   const verse = Number(verseParam);
-  const count = BIBLE_INDEX.books.find((b) => b.id === ref.book)?.verses[ref.chapter - 1] ?? 0;
-  return verse <= count ? verse : null;
+  return verse <= verseCount(ref) ? verse : null;
+}
+
+/** Verses to highlight in a chapter: first to last, inclusive. */
+export type VerseRange = { first: number; last: number };
+
+/**
+ * The verses to highlight from the route: `verse`, and through `end` when
+ * given. Both are checked with parseVerse. No valid verse: null. An end that
+ * is missing, invalid, past the chapter or before the verse is ignored, so
+ * only the verse is highlighted.
+ */
+export function parseVerseRange(
+  ref: ChapterRef,
+  verseParam: unknown,
+  endParam: unknown
+): VerseRange | null {
+  const first = parseVerse(ref, verseParam);
+  if (first === null) return null;
+  const end = parseVerse(ref, endParam);
+  return { first, last: end !== null && end > first ? end : first };
+}
+
+/** A run of verse numbers, highlighted or not, in reading order. */
+export type VerseBlock = { verses: number[]; highlighted: boolean };
+
+/**
+ * Splits a chapter of `count` verses into the verses before the range, the
+ * range itself (one block, so it is highlighted as a whole) and the verses
+ * after it. Empty blocks are left out. A range past the chapter is cut to it.
+ */
+export function verseBlocks(count: number, range: VerseRange | null): VerseBlock[] {
+  const numbers = (from: number, to: number) =>
+    Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
+  if (!range || range.first > count) {
+    return count > 0 ? [{ verses: numbers(1, count), highlighted: false }] : [];
+  }
+  const last = Math.min(range.last, count);
+  return [
+    { verses: numbers(1, range.first - 1), highlighted: false },
+    { verses: numbers(range.first, last), highlighted: true },
+    { verses: numbers(last + 1, count), highlighted: false },
+  ].filter((block) => block.verses.length > 0);
+}
+
+/** Number of verses in a chapter, from the index. */
+export function verseCount({ book, chapter }: ChapterRef): number {
+  return BIBLE_INDEX.books.find((b) => b.id === book)?.verses[chapter - 1] ?? 0;
 }

@@ -56,7 +56,8 @@ export const WHITE_ALPHA = {
   todayHalo: 'rgba(255,255,255,0.06)',
   cardBorder: 'rgba(255,255,255,0.08)',
   tagText: 'rgba(255,255,255,0.88)',
-  declarationBorder: 'rgba(255,255,255,0.7)',
+  // Edge of Home's white Read button.
+  readButtonBorder: 'rgba(255,255,255,0.7)',
   // Prayer orb
   orbFill: 'rgba(255,255,255,0.08)',
   orbRing: 'rgba(255,255,255,0.08)',
@@ -301,6 +302,33 @@ export const READER = {
   highlightFill: 'rgba(255,255,255,0.08)',
 };
 
+// Read screen (/today): the day's devotional in full. Not in the design;
+// built from the same parts as Home and the reader.
+export const READ = {
+  // Verse card, the Home card's surface.
+  cardMarginTop: 16,
+  cardPadding: 17,
+  labelGap: 6,
+  referenceGap: 10,
+  referenceIconGap: 7,
+  referenceIconSize: 16,
+  themeMarginTop: 14,
+  // Between sections, and from a section heading to its content.
+  sectionMarginTop: 28,
+  headingGap: 10,
+  // Between paragraphs, and between questions.
+  paragraphGap: 14,
+  // Reading rows (minimum height: they grow with large text).
+  rowHeight: 52,
+  rowPaddingX: 16,
+  rowPaddingY: 12,
+  rowGap: 12,
+  rowIconSize: 18,
+  chevronSize: 16,
+  divider: 1,
+  journalMarginTop: 32,
+};
+
 // The ministry's butterfly-and-leaf mark beside the app name (Home and onboarding).
 export const BRAND = {
   logoHeight: 32,
@@ -447,9 +475,10 @@ export const HOME = {
   journalIconSize: 23,
   listenButton: 46,
   listenIconSize: 21,
-  declarationButton: 62,
-  declarationIconSize: 29,
-  declarationStroke: 1.65,
+  // Read: the white button on the right.
+  readButton: 62,
+  readIconSize: 29,
+  readIconStroke: 1.65,
 };
 
 // Every Inter weight is registered under this one family in the root layout,
@@ -678,6 +707,13 @@ export const TYPE = {
     fontSize: 10,
     lineHeight: 12,
     fontWeight: '600',
+  },
+  // Read screen: reflection paragraphs and self-reflection questions.
+  readBody: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 16,
+    lineHeight: 25.6,
+    fontWeight: '400',
   },
   // Home card: today's date and the devotional title above the verse.
   cardDate: {

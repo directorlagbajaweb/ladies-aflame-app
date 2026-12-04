@@ -64,7 +64,7 @@ export default function ProfileScreen() {
           !loaded
             ? 'Streak: loading'
             : current === 0
-              ? 'Streak: 0 days. Open today’s prayer to start your streak.'
+              ? 'Streak: 0 days. Read or pray today to start your streak.'
               : `Streak: ${current} ${current === 1 ? 'day' : 'days'}`
         }
       >
@@ -75,7 +75,7 @@ export default function ProfileScreen() {
           <Text style={styles.streakLabel}>day streak</Text>
         </View>
         {loaded && current === 0 && (
-          <Text style={styles.streakHint}>Open today&apos;s prayer to start your streak.</Text>
+          <Text style={styles.streakHint}>Read or pray today to start your streak.</Text>
         )}
       </View>
 

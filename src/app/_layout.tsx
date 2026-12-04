@@ -116,6 +116,7 @@ export default function RootLayout() {
           <Stack.Screen name="journal-entry" />
           <Stack.Screen name="read/[book]/index" />
           <Stack.Screen name="read/[book]/[chapter]" />
+          <Stack.Screen name="today" />
           <Stack.Screen name="about" />
           <Stack.Screen name="reminders" />
           <Stack.Screen name="search" />

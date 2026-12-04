@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /*
- * Prayer streak. A day counts when the person opens the Prayer screen that day,
- * by the phone's local calendar date.
+ * Streak. A day counts when the person opens the Prayer screen or the Read
+ * screen that day, by the phone's local calendar date (useCountToday).
  *
  * Dates are calendar days written as "YYYY-MM-DD" and compared as strings,
  * never as milliseconds, so time zones and daylight saving can't shift them.
@@ -107,7 +107,7 @@ export async function loadDoneDays(): Promise<DateKey[]> {
   }
 }
 
-/** Records that the Prayer screen was opened today. Safe to call repeatedly. */
+/** Records that Prayer or Read was opened today. Safe to call repeatedly. */
 export async function markDayDone(today: DateKey): Promise<void> {
   try {
     const done = await loadDoneDays();
@@ -116,4 +116,20 @@ export async function markDayDone(today: DateKey): Promise<void> {
   } catch {
     // Storage failed: the streak simply isn't recorded.
   }
+}
+
+/**
+ * Counts the real date of `now` for the streak, unless a development preview
+ * day is active (`previewDay` not null): the preview only changes which
+ * devotional is shown, so nothing is written then. Resolves true when it
+ * wrote (or the day was already counted), false when it skipped.
+ */
+export async function countToday(
+  previewDay: number | null,
+  now: Date = new Date(),
+  mark: (today: DateKey) => Promise<void> = markDayDone
+): Promise<boolean> {
+  if (previewDay !== null) return false;
+  await mark(toDateKey(now));
+  return true;
 }

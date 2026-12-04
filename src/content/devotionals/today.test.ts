@@ -3,6 +3,7 @@ import {
   CHECK_AFTER_MIDNIGHT_MS,
   createDayClock,
   dayNumberFor,
+  dayToShow,
   fromDateKey,
   msUntilNextLocalMidnight,
 } from './today';
@@ -216,3 +217,16 @@ it('day selection and the midnight rollover hold in other time zones', async () 
     expect([r.zone, /Tests:\s+\d+ passed, \d+ total/.test(r.output)]).toEqual([r.zone, true]);
   }
 }, 180_000);
+
+describe('dayToShow (Home, Read and new journal entries)', () => {
+  it('follows the real date when no preview day is chosen', () => {
+    expect(dayToShow(null, '2027-01-13')).toBe(13);
+    expect(dayToShow(null, '2026-12-04')).toBe(1);
+    expect(dayToShow(null, toDateKey(new Date(2027, 11, 31, 23, 59)))).toBe(365);
+  });
+
+  it('uses the preview day when one is chosen', () => {
+    expect(dayToShow(63, '2027-01-13')).toBe(63);
+    expect(dayToShow(1, '2027-12-31')).toBe(1);
+  });
+});

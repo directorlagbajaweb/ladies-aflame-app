@@ -30,24 +30,33 @@ import {
   chapterTitle,
   nextChapter,
   parseChapterRef,
-  parseVerse,
+  parseVerseRange,
   previousChapter,
+  verseBlocks,
   type ChapterRef,
+  type VerseRange,
 } from '@/content/bible/navigation';
 
 type Load = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; book: BibleBook };
 
-// One chapter. The route carries only the book id, chapter number and, from
-// search, an optional verse; the text comes from the book file, loaded the
-// first time the book is opened.
+// One chapter. The route carries only the book id, chapter number, an optional
+// verse (from search and the Read screen) and an optional end verse (from the
+// Read screen's passages); the text comes from the book file, loaded the first
+// time the book is opened.
 export default function ReadingScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const params = useLocalSearchParams<{ book: string; chapter: string; verse?: string }>();
+  const params = useLocalSearchParams<{
+    book: string;
+    chapter: string;
+    verse?: string;
+    end?: string;
+  }>();
   const ref = parseChapterRef(params.book, params.chapter);
-  const verse = ref ? parseVerse(ref, params.verse) : null;
+  const range = ref ? parseVerseRange(ref, params.verse, params.end) : null;
 
-  // Opening at a verse: scroll once both the chapter and the verse are laid out.
+  // Opening at a verse: scroll once both the chapter and the highlighted
+  // block (which starts at the first verse) are laid out.
   const scroll = useRef<ScrollViewInstance>(null);
   const chapterY = useRef<number | null>(null);
   const verseY = useRef<number | null>(null);
@@ -122,7 +131,7 @@ export default function ReadingScreen() {
         <Chapter
           book={load.book}
           chapter={ref.chapter}
-          verse={verse}
+          range={range}
           onChapterLayout={(y) => {
             chapterY.current = y;
             scrollToVerse();
@@ -160,44 +169,51 @@ export default function ReadingScreen() {
 type ChapterProps = {
   book: BibleBook;
   chapter: number;
-  /** Verse to highlight and scroll to, opened from search. */
-  verse: number | null;
+  /** Verses to highlight as one block, scrolled to its first verse. */
+  range: VerseRange | null;
   onChapterLayout: (y: number) => void;
   onVerseLayout: (y: number) => void;
 };
 
-function Chapter({ book, chapter, verse, onChapterLayout, onVerseLayout }: ChapterProps) {
+function Chapter({ book, chapter, range, onChapterLayout, onVerseLayout }: ChapterProps) {
   const verses = book.chapters[chapter - 1] ?? [];
   const title = book.titles?.[String(chapter)];
   const headings = book.headings?.[String(chapter)] ?? {};
   // Closing notes after Romans–Hebrews (book.subscription) are hidden for now.
 
+  // A heading stays outside the highlight when it comes before its first verse.
+  const renderVerses = (numbers: number[], skipFirstHeading: boolean) =>
+    numbers.map((n, i) => {
+      const heading = skipFirstHeading && i === 0 ? undefined : headings[String(n)];
+      return (
+        <Fragment key={n}>
+          {heading && <Text style={styles.heading}>{heading}</Text>}
+          {/* Selectable so it can be copied; no line limit, so never cut off. */}
+          <Text selectable style={styles.verse}>
+            <Text style={styles.verseNumber}>{n} </Text>
+            {verses[n - 1]}
+          </Text>
+        </Fragment>
+      );
+    });
+
   return (
     <View style={styles.chapter} onLayout={(e) => onChapterLayout(e.nativeEvent.layout.y)}>
       {title && <Text style={styles.psalmTitle}>{title}</Text>}
-      {verses.map((text, i) => {
-        const n = i + 1;
-        const heading = headings[String(n)];
+      {verseBlocks(verses.length, range).map((block) => {
+        if (!block.highlighted) {
+          return <Fragment key={block.verses[0]}>{renderVerses(block.verses, false)}</Fragment>;
+        }
+        const firstHeading = headings[String(block.verses[0])];
         return (
-          <Fragment key={n}>
-            {heading && <Text style={styles.heading}>{heading}</Text>}
-            {/* Selectable so it can be copied; no line limit, so never cut off. */}
-            {n === verse ? (
-              <View
-                style={styles.highlight}
-                onLayout={(e) => onVerseLayout(e.nativeEvent.layout.y)}
-              >
-                <Text selectable style={styles.verse}>
-                  <Text style={styles.verseNumber}>{n} </Text>
-                  {text}
-                </Text>
-              </View>
-            ) : (
-              <Text selectable style={styles.verse}>
-                <Text style={styles.verseNumber}>{n} </Text>
-                {text}
-              </Text>
-            )}
+          <Fragment key={block.verses[0]}>
+            {firstHeading && <Text style={styles.heading}>{firstHeading}</Text>}
+            <View
+              style={styles.highlight}
+              onLayout={(e) => onVerseLayout(e.nativeEvent.layout.y)}
+            >
+              {renderVerses(block.verses, true)}
+            </View>
           </Fragment>
         );
       })}
@@ -282,7 +298,9 @@ const styles = StyleSheet.create({
     color: COLORS.gold,
   },
   // Padding pushed outwards with negative margins, so the text stays in line.
+  // The verses inside keep the chapter's spacing between them.
   highlight: {
+    gap: READER.verseGap,
     marginHorizontal: -READER.highlightPadX,
     marginVertical: -READER.highlightPadY,
     paddingHorizontal: READER.highlightPadX,

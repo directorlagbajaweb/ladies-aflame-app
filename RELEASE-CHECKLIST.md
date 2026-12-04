@@ -105,6 +105,8 @@ they should still go before release.
       entries, restore it (or restore to another phone), open the Journal, and
       check that the card for entries that couldn't be opened appears and the
       app does not crash. Then save a new entry and check it is listed.
+- [ ] **Read screen with VoiceOver and TalkBack.**
+- [ ] **Bible passage highlight on a real phone.**
 
 ## Store settings (`app.json`)
 

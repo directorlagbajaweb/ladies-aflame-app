@@ -23,13 +23,15 @@ import {
   STACK_SCREEN,
   TYPE,
 } from '@/constants/theme';
-import { DAY_1 } from '@/content/day1';
+import { dayToShow } from '@/content/devotionals/today';
+import { getPreviewDay } from '@/dev/dayPreview';
 import {
   getEntry,
   isJournalAvailable,
   saveEntry,
   updateEntry,
 } from '@/services/storage';
+import { toDateKey } from '@/services/streak';
 import { confirmAsync } from '@/utils/confirm';
 import { formatEntryDate } from '@/utils/date';
 
@@ -47,9 +49,13 @@ export default function JournalEntryScreen() {
   const [missing, setMissing] = useState(false);
   const [original, setOriginal] = useState('');
   const [text, setText] = useState('');
+  // A new entry is tagged with the day shown when this screen opened (the
+  // preview day while one is chosen). Worked out once, so an entry started
+  // before midnight keeps that day even if it is saved after.
+  const [newEntryDay] = useState(() => dayToShow(getPreviewDay(), toDateKey(new Date())));
   const [meta, setMeta] = useState<{ createdAt: number; day?: number }>(() => ({
     createdAt: Date.now(),
-    day: DAY_1.day,
+    day: newEntryDay,
   }));
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -109,7 +115,7 @@ export default function JournalEntryScreen() {
       if (id) {
         await updateEntry(id, text);
       } else {
-        await saveEntry(text, { day: DAY_1.day });
+        await saveEntry(text, { day: newEntryDay });
       }
       setSaved(true);
       allowLeaving();

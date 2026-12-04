@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 
 import { DEVOTIONALS, getDevotional, type Devotional } from '@/content/devotionals';
-import { createDayClock, dayNumberFor, type DayClock } from '@/content/devotionals/today';
+import { createDayClock, dayToShow, type DayClock } from '@/content/devotionals/today';
 import { getPreviewDay, subscribePreviewDay } from '@/dev/dayPreview';
 import { toDateKey, type DateKey } from '@/services/streak';
 
@@ -48,7 +48,7 @@ export function useToday(): {
   );
 
   const previewDay = useSyncExternalStore(subscribePreviewDay, getPreviewDay, getPreviewDay);
-  const day = previewDay ?? dayNumberFor(dateKey);
+  const day = dayToShow(previewDay, dateKey);
   // dayNumberFor always gives 1 to 365; Day 1 is only a safety net.
   const devotional = getDevotional(day) ?? DEVOTIONALS[0];
 

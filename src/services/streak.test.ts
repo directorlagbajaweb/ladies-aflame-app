@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {
   addDays,
+  countToday,
   currentStreak,
   isDateKey,
   loadDoneDays,
@@ -131,6 +132,36 @@ describe('weekOf', () => {
   it('never shows a future day as done', () => {
     const week = weekOf('2027-01-01', ['2027-01-02']);
     expect(week.some((d) => d.done)).toBe(false);
+  });
+});
+
+// Before 'storage': its last test leaves the AsyncStorage mock's getItem
+// without an implementation, so later tests could not read what was saved.
+describe('countToday (Prayer and Read)', () => {
+  it('counts the real local date when no preview day is active', async () => {
+    const counted = await countToday(null, new Date(2027, 2, 1, 23, 30));
+    expect(counted).toBe(true);
+    expect(await loadDoneDays()).toEqual(['2027-03-01']);
+  });
+
+  it('writes nothing while a development preview day is active', async () => {
+    const mark = jest.fn(async () => {});
+    expect(await countToday(13, new Date(2027, 2, 1), mark)).toBe(false);
+    expect(mark).not.toHaveBeenCalled();
+    expect(await countToday(1, new Date(2027, 2, 1))).toBe(false);
+    expect(await AsyncStorage.getItem(STREAK_KEY)).toBeNull();
+  });
+
+  it('passes the real date, never the preview day, to the store', async () => {
+    const mark = jest.fn(async () => {});
+    await countToday(null, new Date(2027, 0, 13, 8), mark);
+    expect(mark).toHaveBeenCalledWith('2027-01-13');
+  });
+
+  it('is safe to call again on the same day', async () => {
+    await countToday(null, new Date(2027, 2, 1, 8));
+    await countToday(null, new Date(2027, 2, 1, 20));
+    expect(await loadDoneDays()).toEqual(['2027-03-01']);
   });
 });
 
