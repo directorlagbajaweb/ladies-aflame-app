@@ -44,7 +44,7 @@ export default function ProfileScreen() {
 
       <View style={styles.identity}>
         <View style={styles.avatar}>
-          <Icon name="person" size={PROFILE.avatarIconSize} color={WHITE_ALPHA.declaration} />
+          <Icon name="person" size={PROFILE.avatarIconSize} color={WHITE_ALPHA.prayerText} />
         </View>
         {DISPLAY_NAME && <Text style={styles.name}>{DISPLAY_NAME}</Text>}
         <Text

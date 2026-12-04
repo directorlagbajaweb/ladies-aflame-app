@@ -23,7 +23,7 @@ import { DAYS_IN_YEAR } from '@/content/devotionals';
 import { fromDateKey } from '@/content/devotionals/today';
 import { useStreak } from '@/hooks/useStreak';
 import { useToday } from '@/hooks/useToday';
-import { formatLongDate } from '@/utils/date';
+import { formatDuration, formatLongDate } from '@/utils/date';
 import { homePhotoBandHeight, homeVerseStyle } from '@/utils/homeLayout';
 
 // The design's pink dot on the bell means something new is waiting. Nothing
@@ -258,12 +258,6 @@ function DevotionalCard() {
       </View>
     </View>
   );
-}
-
-/** "1:24" from seconds. */
-function formatDuration(seconds: number): string {
-  const s = Math.round(seconds);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
 const circle = (size: number) => ({

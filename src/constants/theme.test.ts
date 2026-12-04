@@ -30,7 +30,7 @@ const textPairs: [string, string, string[]][] = [
   ['dark text on white buttons', COLORS.onWhite, ON.white],
   ['pill and nav text on glass', WHITE_ALPHA.tagText, ON.glass],
   ['Home card tag text on its chip', WHITE_ALPHA.tagText, ON.chipOnSurface],
-  ['Prayer declaration on background', WHITE_ALPHA.declaration, ON.background],
+  ['prayer and Read text on background', WHITE_ALPHA.prayerText, ON.background],
 ];
 
 const shapePairs: [string, string, string[]][] = [
@@ -38,7 +38,7 @@ const shapePairs: [string, string, string[]][] = [
   ['on switch track on the glass card', COLORS.white, ON.glass],
   ['inactive onboarding dot on background', COLORS.dotInactive, ON.background],
   ['current onboarding dot on background', COLORS.white, ON.background],
-  ['pink icon on the white Declaration button', COLORS.pink, ON.white],
+  ['pink icon on the white Read button', COLORS.pink, ON.white],
   ['pink flame on the orb', COLORS.pink, ON.orb],
   ['pink on background', COLORS.pink, ON.background],
 ];

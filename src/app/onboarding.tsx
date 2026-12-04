@@ -104,7 +104,7 @@ export default function OnboardingScreen() {
             <Icon
               name={slide.icon}
               size={Math.round(orbSize * ONBOARDING.orbIconRatio)}
-              color={slide.icon === 'flame' ? COLORS.pink : WHITE_ALPHA.declaration}
+              color={slide.icon === 'flame' ? COLORS.pink : WHITE_ALPHA.prayerText}
             />
           </View>
         </View>

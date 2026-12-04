@@ -13,7 +13,7 @@ export const SLIDES: readonly Slide[] = [
   {
     icon: 'flame',
     headline: 'Where every day begins with His Word.',
-    body: '365 days of scripture, declaration and prayer, from the Ladies Aflame ministry.',
+    body: '365 days of scripture, reflection and prayer, from the Ladies Aflame ministry.',
     button: 'Next',
   },
   {

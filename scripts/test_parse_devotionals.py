@@ -336,12 +336,6 @@ class AuditHelpers(unittest.TestCase):
     def test_words(self):
         self.assertEqual(len(p.words("In Jesus’ name, Amen.")), 4)
 
-    def test_read_day1(self):
-        src = (Path(__file__).resolve().parent.parent / "src" / "content" / "day1.ts")
-        d1 = p.read_day1(str(src))
-        self.assertEqual(d1["reference"], "Job 8:7 KJV")
-        self.assertTrue(d1["declaration"].endswith("In Jesus' name, Amen."))
-
 
 if __name__ == "__main__":
     unittest.main()

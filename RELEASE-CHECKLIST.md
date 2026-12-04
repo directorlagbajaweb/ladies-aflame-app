@@ -43,7 +43,7 @@ they should still go before release.
       "TEMP DEV preview sheet"). Also `src/dev/dayPreview.ts`, its use in
       `src/hooks/useToday.ts` (`previewDay`, `isPreview`), and the " · Preview"
       note in the Home badge (`src/app/(tabs)/index.tsx`).
-- [ ] **Streak and preview (step 20e)**: the shared streak helper planned for
+- [x] **Streak and preview (step 20e)**: the shared streak helper planned for
       step 20e must not write while a preview day is active
       (`getPreviewDay() !== null`). The preview only changes which devotional
       is shown; streak days must always come from the real date.
@@ -106,6 +106,7 @@ they should still go before release.
       check that the card for entries that couldn't be opened appears and the
       app does not crash. Then save a new entry and check it is listed.
 - [ ] **Read screen with VoiceOver and TalkBack.**
+- [ ] **Prayer screen with VoiceOver and TalkBack.**
 - [ ] **Bible passage highlight on a real phone.**
 
 ## Store settings (`app.json`)

@@ -62,8 +62,8 @@ export const WHITE_ALPHA = {
   orbFill: 'rgba(255,255,255,0.08)',
   orbRing: 'rgba(255,255,255,0.08)',
   orbInnerFill: 'rgba(255,255,255,0.04)',
-  // Prayer declaration text
-  declaration: 'rgba(255,255,255,0.85)',
+  // Soft white for long text (the prayer, Read's paragraphs) and some icons.
+  prayerText: 'rgba(255,255,255,0.85)',
   // Barely-there edge on dark cards (Journal cards, Home header buttons).
   faintBorder: 'rgba(255,255,255,0.025)',
   // Profile streak card fill.
@@ -146,7 +146,9 @@ export const PRAYER = {
   playIconSize: 25,
   trackHeight: 3,
   timesMarginTop: 8,
-  declarationMarginTop: 22,
+  prayerMarginTop: 22,
+  // Between the prayer's paragraphs.
+  paragraphGap: 16,
 };
 
 // Journal list measurements, from the design.
@@ -556,7 +558,7 @@ export const TYPE = {
     lineHeight: 14,
     fontWeight: '500',
   },
-  declaration: {
+  prayerText: {
     fontFamily: FONT_FAMILY,
     fontSize: 16,
     lineHeight: 25.6,

@@ -2,8 +2,8 @@
 
 A daily devotional app for iOS and Android, launching on 1 January 2027.
 
-Each day of the year has a scripture, a short devotional, a prayer and a
-declaration. Readers can keep a private journal alongside it.
+Each day of the year has a scripture, a Bible reading, a short devotional and
+a prayer. Readers can keep a private journal alongside it.
 
 ---
 
@@ -13,7 +13,7 @@ declaration. Readers can keep a private journal alongside it.
   this week's progress
 - **Bible**: the whole King James Version, offline, with search by word or
   reference (e.g. John 3:16)
-- **Prayer**: today's prayer and declaration (audio is not available yet)
+- **Prayer**: today's prayer (audio is not available yet)
 - **Journal**: private reflections, saved encrypted on the phone only
 - **Profile**: your streak (days Prayer was opened in a row) and About
 - **Reminders** (from Home's bell): a daily reminder setting; reminders are not

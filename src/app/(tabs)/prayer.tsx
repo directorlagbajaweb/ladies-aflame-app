@@ -14,13 +14,20 @@ import {
   TYPE,
   WHITE_ALPHA,
 } from '@/constants/theme';
-import { DAY_1 } from '@/content/day1';
+import { fromDateKey } from '@/content/devotionals/today';
 import { useCountToday } from '@/hooks/useCountToday';
+import { useToday } from '@/hooks/useToday';
+import { formatDuration, formatLongDate } from '@/utils/date';
+
+// Shown instead of a length while the day has no audio.
+const NO_LENGTH = '–:––';
 
 export default function PrayerScreen() {
   const insets = useSafeAreaInsets();
   const tabBarSpace = useTabBarSpace();
-  const day = DAY_1;
+  // The day follows the development preview; the date is always the real one.
+  const { dateKey, day, devotional } = useToday();
+  const audio = devotional.audio;
 
   // Opening Prayer (by tab, or from Home's buttons) counts today for the streak.
   useCountToday();
@@ -41,7 +48,7 @@ export default function PrayerScreen() {
           Today&apos;s Prayer
         </Text>
         <Text style={styles.subtitle}>
-          Day {day.day} · {day.date}
+          Day {day} · {formatLongDate(fromDateKey(dateKey).getTime())}
         </Text>
       </View>
 
@@ -52,9 +59,10 @@ export default function PrayerScreen() {
         </View>
       </View>
 
-      <Text style={styles.prayerTitle}>{day.theme}</Text>
+      <Text style={styles.prayerTitle}>{devotional.title}</Text>
 
-      {/* No audio yet: the player is shown disabled, with no progress. */}
+      {/* No audio exists yet: the player is shown disabled, with no progress
+          and no length. Playing audio is for a later step. */}
       <View style={styles.player}>
         <Pressable
           disabled
@@ -67,15 +75,28 @@ export default function PrayerScreen() {
         </Pressable>
         <View style={styles.trackWrap}>
           <View style={styles.track} />
-          <View style={styles.times}>
+          <View
+            style={styles.times}
+            accessible
+            accessibilityLabel={
+              audio ? `Length ${formatDuration(audio.seconds)}` : 'Audio length not available'
+            }
+          >
             <Text style={styles.time}>0:00</Text>
-            <Text style={styles.time}>{day.audioDuration}</Text>
+            <Text style={styles.time}>{audio ? formatDuration(audio.seconds) : NO_LENGTH}</Text>
           </View>
         </View>
       </View>
 
-      {/* Never cut off: no line limit, and the whole screen scrolls. */}
-      <Text style={styles.declaration}>{day.declaration}</Text>
+      {/* Never cut off: no line limit, and the whole screen scrolls. Paragraph
+          spacing comes from the gap, never from blank lines. */}
+      <View style={styles.prayer}>
+        {devotional.prayer.map((paragraph, i) => (
+          <Text key={i} selectable style={styles.prayerText}>
+            {paragraph}
+          </Text>
+        ))}
+      </View>
     </ScrollView>
   );
 }
@@ -167,10 +188,13 @@ const styles = StyleSheet.create({
     ...TYPE.time,
     color: COLORS.muted,
   },
-  declaration: {
-    ...TYPE.declaration,
-    marginTop: PRAYER.declarationMarginTop,
-    color: WHITE_ALPHA.declaration,
+  prayer: {
+    marginTop: PRAYER.prayerMarginTop,
+    gap: PRAYER.paragraphGap,
+  },
+  prayerText: {
+    ...TYPE.prayerText,
+    color: WHITE_ALPHA.prayerText,
     textAlign: 'center',
   },
 });

@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   },
   paragraph: {
     ...TYPE.readBody,
-    color: WHITE_ALPHA.declaration,
+    color: WHITE_ALPHA.prayerText,
   },
   journalButton: {
     minHeight: BUTTON.height,
