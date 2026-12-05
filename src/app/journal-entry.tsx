@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
-  Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -10,18 +10,17 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
 
-import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/Icon';
+import { PillButton } from '@/components/PillButton';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import {
-  BUTTON,
   COLORS,
-  DISABLED_OPACITY,
   JOURNAL,
   JOURNAL_ENTRY,
   RADIUS,
-  SPACING,
+  SPACE,
   STACK_SCREEN,
-  TYPE,
+  TYPE_ROLES,
 } from '@/constants/theme';
 import { dayToShow } from '@/content/devotionals/today';
 import { getPreviewDay } from '@/dev/dayPreview';
@@ -128,25 +127,21 @@ export default function JournalEntryScreen() {
 
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
-      <View
-        style={[
-          styles.content,
-          {
-            paddingTop: insets.top,
-            paddingBottom: insets.bottom + STACK_SCREEN.bottomGap,
-          },
-        ]}
-      >
-        <BackButton fallback="/journal" />
-
-        <Text style={styles.title} accessibilityRole="header">
-          {isEdit ? 'Edit entry' : 'New entry'}
-        </Text>
+      <ScreenHeader title={isEdit ? 'Edit entry' : 'New entry'} fallback="/journal">
         {/* An existing entry's date is only known once it has loaded. */}
         <Text style={styles.date}>
           {isEdit && loading ? ' ' : formatEntryDate(meta.createdAt, meta.day)}
         </Text>
-
+      </ScreenHeader>
+      {/* Scrolls only when the text is very large and the editor would be squeezed. */}
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: insets.bottom + STACK_SCREEN.bottomGap },
+        ]}
+        keyboardShouldPersistTaps="handled"
+      >
         {available === false && (
           <Text style={styles.notice}>Saving works on iPhone and Android only.</Text>
         )}
@@ -178,16 +173,14 @@ export default function JournalEntryScreen() {
           <Text style={styles.footerText}>Saved only on this phone</Text>
         </View>
 
-        <Pressable
-          accessibilityRole="button"
+        <PillButton
+          label="Save"
           accessibilityState={{ disabled: !canSave, busy: saving }}
           disabled={!canSave}
-          style={[styles.save, !canSave && styles.disabled]}
           onPress={save}
-        >
-          <Text style={styles.saveText}>Save</Text>
-        </Pressable>
-      </View>
+          style={styles.save}
+        />
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -197,37 +190,41 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  content: {
+  scroll: {
     flex: 1,
-    paddingHorizontal: SPACING.screenX,
   },
-  title: {
-    ...TYPE.title,
-    marginTop: STACK_SCREEN.titleGap,
+  // flexGrow lets the editor fill the space left; it never shrinks below editorMinHeight.
+  content: {
+    flexGrow: 1,
+    paddingHorizontal: SPACE.screen,
+  },
+  // On the glow band, under the title.
+  date: {
+    ...TYPE_ROLES.bodySmall,
+    marginTop: JOURNAL.subtitleGap,
     color: COLORS.text,
   },
-  date: {
-    ...TYPE.subtitle,
-    marginTop: JOURNAL.subtitleGap,
-    color: COLORS.blush,
-  },
   notice: {
-    ...TYPE.subtitle,
+    ...TYPE_ROLES.bodySmall,
     marginTop: JOURNAL.noticeMarginTop,
     color: COLORS.blush,
   },
+  // The raised editor: a step lighter than the cards, with a thin edge.
   editor: {
-    ...TYPE.entryText,
+    ...TYPE_ROLES.body,
     flex: 1,
+    minHeight: JOURNAL_ENTRY.editorMinHeight,
     marginTop: JOURNAL_ENTRY.editorMarginTop,
     padding: JOURNAL_ENTRY.editorPadding,
     paddingTop: JOURNAL_ENTRY.editorPadding,
     borderRadius: RADIUS.card,
-    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.raised,
     color: COLORS.text,
   },
   opening: {
-    ...TYPE.entryText,
+    ...TYPE_ROLES.body,
     color: COLORS.muted,
   },
   footer: {
@@ -238,23 +235,10 @@ const styles = StyleSheet.create({
     gap: JOURNAL.footerGap,
   },
   footerText: {
-    ...TYPE.caption,
+    ...TYPE_ROLES.caption,
     color: COLORS.muted,
   },
   save: {
-    minHeight: BUTTON.height,
-    paddingVertical: BUTTON.paddingY,
     marginTop: JOURNAL_ENTRY.saveMarginTop,
-    borderRadius: RADIUS.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.accent,
-  },
-  saveText: {
-    ...TYPE.button,
-    color: COLORS.onAccent,
-  },
-  disabled: {
-    opacity: DISABLED_OPACITY,
   },
 });

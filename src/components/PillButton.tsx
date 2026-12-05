@@ -13,14 +13,13 @@ import {
   BUTTON,
   COLORS,
   DISABLED_OPACITY,
-  GLASS,
   RADIUS,
   TYPE_ROLES,
 } from '@/constants/theme';
 
 type Props = Omit<PressableProps, 'style' | 'children'> & {
   label: string;
-  /** primary: the accent button people should want to tap. secondary: quiet glass. */
+  /** primary: the accent button people should want to tap. secondary: quiet, in the card colours. */
   variant?: 'primary' | 'secondary';
   /** Development gallery only: shows the pressed look. */
   showPressed?: boolean;
@@ -29,8 +28,8 @@ type Props = Omit<PressableProps, 'style' | 'children'> & {
 
 /**
  * The main pill button. Primary is accent with a dark berry label (white on
- * the accent is only 3.4:1) and a soft pink glow; secondary is glass with a
- * white label. At least 52pt tall, and it grows with large text.
+ * the accent is only 3.4:1) and a soft pink glow; secondary is the card
+ * surface with a thin edge and a white label. At least 52pt tall, and it grows with large text.
  */
 export function PillButton({
   label,
@@ -80,11 +79,11 @@ const styles = StyleSheet.create({
   },
   secondary: {
     borderWidth: 1,
-    borderColor: GLASS.border,
-    backgroundColor: GLASS.fill,
+    borderColor: COLORS.borderStrong,
+    backgroundColor: COLORS.surface,
   },
   secondaryPressed: {
-    backgroundColor: GLASS.fillPressed,
+    backgroundColor: COLORS.raised,
   },
   // Dimmed, and no glow: nothing to want to tap.
   disabled: {

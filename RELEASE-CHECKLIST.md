@@ -92,8 +92,9 @@ they should still go before release.
 - [ ] **Tab bar on Android with three-button navigation.** Tab screens now pad
       their content by the bar's own position (`src/components/tabBarLayout.ts`),
       so the last item should clear the bar. Not yet checked on a device: scroll
-      to the end of Bible, Journal, Prayer and Profile, and check Home's buttons,
-      on an Android phone with three-button navigation.
+      to the end of Bible, Journal, Stories and Profile (and check that the
+      round + button on Journal never covers the last entry), and check Home's
+      cards, on an Android phone with three-button navigation.
 
 - [ ] **Largest text size on a real phone (Step 19).** Checked only in a web
       build with simulated text scaling (3.12x and 2x). On an iPhone (Settings →
@@ -107,6 +108,20 @@ they should still go before release.
 - [ ] **Read screen with VoiceOver and TalkBack.**
 - [ ] **Prayer screen with VoiceOver and TalkBack.**
 - [ ] **Bible passage highlight on a real phone.**
+- [ ] **Redesigned screens on a real phone (Step 22g).** Bible, a chapter,
+      Search, Journal (empty, with entries, and the write screen), Profile,
+      About, Reminders and its time picker were checked only in a web build
+      with simulated text scaling. Check them on an iPhone and an Android
+      phone, at the default and the largest text size, and with VoiceOver and
+      TalkBack.
+
+## Packages
+
+- [x] **`@expo-google-fonts/inter`** was removed in step 22g (the app uses
+      Poppins only).
+- [ ] **`expo-glass-effect`** stays in `package.json` although the app no longer
+      uses it: `expo-router` 58.0.34 lists it as a dependency. Check again after
+      each Expo SDK upgrade, and remove it once expo-router no longer needs it.
 
 ## Store settings (`app.json`)
 

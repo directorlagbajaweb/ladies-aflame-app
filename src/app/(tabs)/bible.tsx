@@ -1,11 +1,12 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Fragment, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
-import { useTabBarSpace } from '@/components/TabBar';
 import { Icon } from '@/components/Icon';
-import { BIBLE, COLORS, GLASS, RADIUS, SPACING, TYPE, WHITE_ALPHA } from '@/constants/theme';
+import { SearchPill } from '@/components/SearchPill';
+import { useTabBarSpace } from '@/components/TabBar';
+import { BIBLE, BOX_SHADOW, COLORS, RADIUS, SPACE, TYPE_ROLES } from '@/constants/theme';
 import { BIBLE_INDEX } from '@/content/bible/bible';
 import {
   chapterLabel,
@@ -14,6 +15,7 @@ import {
   OLD_TESTAMENT,
   type BookSummary,
 } from '@/content/bible/navigation';
+import { titleStyle } from '@/utils/titleStyle';
 
 type Testament = 'old' | 'new';
 
@@ -22,12 +24,11 @@ const TESTAMENTS: { key: Testament; label: string; books: BookSummary[] }[] = [
   { key: 'new', label: 'New Testament', books: NEW_TESTAMENT },
 ];
 
-// The search button is 42px; this brings its tap area to 44px.
-const SEARCH_HIT_SLOP = (44 - BIBLE.searchButton) / 2;
-
 export default function BibleScreen() {
   const insets = useSafeAreaInsets();
   const tabBarSpace = useTabBarSpace();
+  // The title steps down and stops growing at large text, so no word breaks.
+  const heading = titleStyle(useWindowDimensions().fontScale);
   const router = useRouter();
   const [testament, setTestament] = useState<Testament>('old');
   const books = TESTAMENTS.find((t) => t.key === testament)!.books;
@@ -48,22 +49,17 @@ export default function BibleScreen() {
         },
       ]}
     >
-      <View style={styles.titleRow}>
-        <View style={styles.titleBlock}>
-          <Text style={styles.title} accessibilityRole="header">
-            Holy Bible
-          </Text>
-          <Text style={styles.subtitle}>{BIBLE_INDEX.name}</Text>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Search the Bible"
-          hitSlop={SEARCH_HIT_SLOP}
-          style={styles.searchButton}
-          onPress={() => router.push('/search')}
-        >
-          <Icon name="search" size={BIBLE.searchIconSize} color={COLORS.text} />
-        </Pressable>
+      <Text
+        style={[heading.style, styles.title]}
+        accessibilityRole="header"
+        maxFontSizeMultiplier={heading.maxFontSizeMultiplier}
+      >
+        Holy Bible
+      </Text>
+      <Text style={styles.subtitle}>{BIBLE_INDEX.name}</Text>
+
+      <View style={styles.search}>
+        <SearchPill label="Search the Bible" onPress={() => router.push('/search')} />
       </View>
 
       <View style={styles.toggle} accessibilityRole="tablist">
@@ -76,7 +72,11 @@ export default function BibleScreen() {
               accessibilityLabel={t.label}
               accessibilityState={{ selected }}
               onPress={() => setTestament(t.key)}
-              style={[styles.pill, selected && styles.pillSelected]}
+              style={({ pressed }) => [
+                styles.pill,
+                pressed && !selected && styles.pillPressed,
+                selected && styles.pillSelected,
+              ]}
             >
               <Text style={[styles.pillText, selected && styles.pillTextSelected]}>{t.label}</Text>
             </Pressable>
@@ -88,19 +88,21 @@ export default function BibleScreen() {
         {books.map((book, i) => {
           const chapters = chapterLabel(book.chapters);
           return (
-            <Pressable
-              key={book.id}
-              accessibilityRole="button"
-              accessibilityLabel={`${book.name}, ${chapters}`}
-              onPress={() => open(book)}
-              style={[styles.row, i < books.length - 1 && styles.rowDivider]}
-            >
-              <Text style={styles.bookName}>{book.name}</Text>
-              <View style={styles.meta}>
-                <Text style={styles.metaText}>{chapters}</Text>
-                <Icon name="chevron" size={BIBLE.chevronSize} color={COLORS.muted} />
-              </View>
-            </Pressable>
+            <Fragment key={book.id}>
+              {i > 0 && <View style={styles.divider} />}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${book.name}, ${chapters}`}
+                onPress={() => open(book)}
+                style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+              >
+                <Text style={styles.bookName}>{book.name}</Text>
+                <View style={styles.meta}>
+                  <Text style={styles.metaText}>{chapters}</Text>
+                  <Icon name="chevron" size={BIBLE.chevronSize} color={COLORS.muted} />
+                </View>
+              </Pressable>
+            </Fragment>
           );
         })}
       </View>
@@ -114,35 +116,18 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   content: {
-    paddingHorizontal: SPACING.screenX,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: BIBLE.metaGap,
-  },
-  titleBlock: {
-    flexShrink: 1,
+    paddingHorizontal: SPACE.screen,
   },
   title: {
-    ...TYPE.title,
     color: COLORS.text,
   },
   subtitle: {
-    ...TYPE.subtitle,
+    ...TYPE_ROLES.bodySmall,
     marginTop: BIBLE.subtitleGap,
     color: COLORS.muted,
   },
-  searchButton: {
-    width: BIBLE.searchButton,
-    height: BIBLE.searchButton,
-    borderRadius: BIBLE.searchButton / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: WHITE_ALPHA.faintBorder,
-    backgroundColor: COLORS.surface,
+  search: {
+    marginTop: BIBLE.searchMarginTop,
   },
   toggle: {
     marginTop: BIBLE.toggleMarginTop,
@@ -158,16 +143,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: RADIUS.pill,
     borderWidth: 1,
-    borderColor: GLASS.border,
-    backgroundColor: GLASS.fill,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
+  },
+  pillPressed: {
+    backgroundColor: COLORS.raised,
   },
   pillSelected: {
     borderColor: COLORS.accent,
     backgroundColor: COLORS.accent,
+    boxShadow: BOX_SHADOW.accentGlow,
   },
   pillText: {
-    ...TYPE.toggle,
-    color: WHITE_ALPHA.tagText,
+    ...TYPE_ROLES.label,
+    color: COLORS.text,
   },
   pillTextSelected: {
     color: COLORS.onAccent,
@@ -176,6 +165,8 @@ const styles = StyleSheet.create({
     marginTop: BIBLE.listMarginTop,
     overflow: 'hidden',
     borderRadius: RADIUS.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     backgroundColor: COLORS.surface,
   },
   // With large text the chapter count wraps under the book name.
@@ -189,12 +180,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     columnGap: BIBLE.metaGap,
   },
-  rowDivider: {
-    borderBottomWidth: BIBLE.divider,
-    borderBottomColor: COLORS.border,
+  rowPressed: {
+    backgroundColor: COLORS.raised,
+  },
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: BIBLE.rowPaddingX,
+    backgroundColor: COLORS.border,
   },
   bookName: {
-    ...TYPE.bookName,
+    ...TYPE_ROLES.label,
     flexShrink: 1,
     // Lets a name longer than the row break onto two lines, as on a phone.
     minWidth: 0,
@@ -206,7 +201,7 @@ const styles = StyleSheet.create({
     gap: BIBLE.metaGap,
   },
   metaText: {
-    ...TYPE.subtitle,
+    ...TYPE_ROLES.bodySmall,
     color: COLORS.muted,
   },
 });

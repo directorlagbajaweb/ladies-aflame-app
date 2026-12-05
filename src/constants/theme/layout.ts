@@ -1,9 +1,9 @@
 // Shared sizes: buttons, large text, stack screens, radii, spacing, shadows,
 // the back button and the logo. Per-screen measurements are in screens.ts.
 
-// The main pill buttons (onboarding, Save, Done, Try again, the reading
-// screen's buttons, Go to Home) share one height; their text is TYPE.button.
-// Main buttons are COLORS.accent with COLORS.onAccent text; secondary ones are glass.
+// Pill buttons (PillButton) share one height; their text is TYPE_ROLES.label.
+// Primary ones are COLORS.accent with COLORS.onAccent text; secondary ones are
+// the card surface with a white label.
 export const BUTTON = {
   // Minimum height; the button grows with large text.
   height: 52,
@@ -16,8 +16,6 @@ export const LARGE_TEXT = {
   // From this text scale, buttons that sit side by side stack instead, and
   // the chapter grid uses fewer columns.
   stackButtonsAt: 1.5,
-  // The app name beside the logo grows no more than this (maxFontSizeMultiplier).
-  brandMaxScale: 1.3,
   // Tab labels and the avatar's initial grow no more than this. Each tab keeps
   // its full name for screen readers.
   tabLabelMaxScale: 1.3,
@@ -31,27 +29,26 @@ export const LARGE_TEXT = {
 // From the top safe area to the title: BACK_BUTTON.size + titleGap = 50.
 export const STACK_SCREEN = {
   titleGap: 6,
+  // Below the title, inside the glow band (ScreenHeader).
+  bandPaddingBottom: 16,
+  // Between the band and the screen's content.
+  contentTop: 8,
   bottomGap: 24,
 };
 
 export const RADIUS = {
-  // Current screens' cards. The redesign's cards use `tile` until those
-  // screens are restyled (Step 22g renames tile to card).
-  card: 20,
-  homeCard: 30,
-  pill: 999,
-  // Redesign: cards on the dark base, images inside cards, sheets.
-  tile: 16,
+  // Cards and rows on the dark base, the chapter cells, the editor.
+  card: 16,
+  // Home's white verse cards.
+  verseCard: 20,
+  // Images inside cards, the highlighted passage in the reader.
   image: 12,
+  // The top corners of bottom sheets.
   sheet: 24,
+  pill: 999,
 };
 
-export const SPACING = {
-  // Current screens' side margin.
-  screenX: 22,
-};
-
-// The redesign's spacing scale. `screen` is its side margin.
+// The spacing scale. `screen` is every screen's side margin.
 export const SPACE = {
   xs: 4,
   sm: 8,
@@ -59,14 +56,13 @@ export const SPACE = {
   lg: 16,
   xl: 24,
   xxl: 32,
-  xxxl: 48,
   screen: 20,
 };
 
 // The smallest tap area for any control.
 export const TAP_TARGET = 44;
 
-// Redesign shadows, as CSS box-shadow strings (React Native draws them on iOS,
+// Shadows, as CSS box-shadow strings (React Native draws them on iOS,
 // Android and web).
 export const BOX_SHADOW = {
   card: '0 4px 16px rgba(0,0,0,0.25)',
@@ -74,31 +70,6 @@ export const BOX_SHADOW = {
   floating: '0 12px 32px rgba(0,0,0,0.35)',
   // A soft pink halo around accent buttons.
   accentGlow: '0 8px 24px rgba(254,52,154,0.45)',
-};
-
-export const SHADOW = {
-  glassButton: {
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 9,
-    shadowOffset: { width: 0, height: 7 },
-    elevation: 6,
-  },
-  // Accent main buttons, such as the Prayer play button.
-  mainButton: {
-    shadowColor: '#000',
-    shadowOpacity: 0.28,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 8,
-  },
-  floatingButton: {
-    shadowColor: '#000',
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 8,
-  },
 };
 
 // Back arrow used on screens outside the tabs.

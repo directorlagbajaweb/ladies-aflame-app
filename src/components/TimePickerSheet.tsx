@@ -11,16 +11,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  BUTTON,
-  COLORS,
-  GLASS,
-  LARGE_TEXT,
-  RADIUS,
-  REMINDERS,
-  SPACING,
-  TYPE,
-} from '@/constants/theme';
+import { PillButton } from '@/components/PillButton';
+import { COLORS, FACE, LARGE_TEXT, RADIUS, REMINDERS, SPACE, TYPE_ROLES } from '@/constants/theme';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
 import {
   HOURS_12,
@@ -106,20 +98,17 @@ function Sheet({ hour, minute, onDone, onCancel }: Omit<Props, 'visible'>) {
         </View>
 
         <View style={[styles.buttons, stacked && styles.buttonsStacked]}>
-          <Pressable
-            accessibilityRole="button"
-            style={[styles.button, !stacked && styles.buttonInRow, styles.cancel]}
+          <PillButton
+            label="Cancel"
+            variant="secondary"
+            style={!stacked && styles.buttonInRow}
             onPress={onCancel}
-          >
-            <Text style={[styles.buttonText, styles.cancelText]}>Cancel</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            style={[styles.button, !stacked && styles.buttonInRow, styles.done]}
+          />
+          <PillButton
+            label="Done"
+            style={!stacked && styles.buttonInRow}
             onPress={() => onDone(to24Hour(hour12, period), min)}
-          >
-            <Text style={[styles.buttonText, styles.doneText]}>Done</Text>
-          </Pressable>
+          />
         </View>
       </View>
     </View>
@@ -188,16 +177,16 @@ const styles = StyleSheet.create({
   },
   sheet: {
     paddingTop: REMINDERS.sheetPaddingTop,
-    paddingHorizontal: SPACING.screenX,
-    borderTopLeftRadius: RADIUS.card,
-    borderTopRightRadius: RADIUS.card,
+    paddingHorizontal: SPACE.screen,
+    borderTopLeftRadius: RADIUS.sheet,
+    borderTopRightRadius: RADIUS.sheet,
     borderWidth: 1,
     borderBottomWidth: 0,
     borderColor: COLORS.border,
     backgroundColor: COLORS.surface,
   },
   title: {
-    ...TYPE.sectionHeading,
+    ...TYPE_ROLES.h3,
     color: COLORS.text,
     textAlign: 'center',
   },
@@ -217,15 +206,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // The chosen option: a raised pill and heavier text, not colour alone.
   optionSelected: {
-    backgroundColor: GLASS.fill,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.raised,
   },
   optionText: {
-    ...TYPE.pickerOption,
+    ...TYPE_ROLES.h3,
+    ...FACE.label,
     color: COLORS.muted,
   },
   optionTextSelected: {
-    ...TYPE.pickerOptionSelected,
+    ...TYPE_ROLES.h3,
     color: COLORS.text,
   },
   buttons: {
@@ -239,29 +232,5 @@ const styles = StyleSheet.create({
   // Side by side: equal widths. Stacked: full width, height from the label.
   buttonInRow: {
     flex: 1,
-  },
-  button: {
-    minHeight: BUTTON.height,
-    paddingVertical: BUTTON.paddingY,
-    borderRadius: RADIUS.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cancel: {
-    borderWidth: 1,
-    borderColor: GLASS.border,
-    backgroundColor: GLASS.fill,
-  },
-  done: {
-    backgroundColor: COLORS.accent,
-  },
-  buttonText: {
-    ...TYPE.button,
-  },
-  cancelText: {
-    color: COLORS.text,
-  },
-  doneText: {
-    color: COLORS.onAccent,
   },
 });

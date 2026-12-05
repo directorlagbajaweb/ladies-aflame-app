@@ -1,6 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import {
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,19 +10,16 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
-import { BackButton } from '@/components/BackButton';
-import { Icon } from '@/components/Icon';
+import { PillButton } from '@/components/PillButton';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import {
-  BUTTON,
   COLORS,
-  GLASS,
   LARGE_TEXT,
   RADIUS,
   READER,
-  SPACING,
+  SPACE,
   STACK_SCREEN,
-  TYPE,
-  WHITE_ALPHA,
+  TYPE_ROLES,
 } from '@/constants/theme';
 import { loadBook, type BibleBook } from '@/content/bible/bible';
 import {
@@ -112,28 +108,21 @@ export default function ReadingScreen() {
     <ScrollView
       ref={scroll}
       style={styles.screen}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top, paddingBottom: insets.bottom + STACK_SCREEN.bottomGap },
-      ]}
+      contentContainerStyle={{ paddingBottom: insets.bottom + STACK_SCREEN.bottomGap }}
     >
-      <BackButton fallback="/bible" />
-      <Text style={styles.title} accessibilityRole="header">
-        {ref ? chapterTitle(ref) : 'Chapter not found'}
-      </Text>
+      <ScreenHeader title={ref ? chapterTitle(ref) : 'Chapter not found'} fallback="/bible" />
+      <View style={styles.content}>
 
       {ref && load.status === 'loading' && <Text style={styles.status}>Opening...</Text>}
 
       {ref && load.status === 'failed' && (
         <View style={styles.failed}>
           <Text style={styles.status}>Couldn&apos;t open this book.</Text>
-          <Pressable
-            accessibilityRole="button"
+          <PillButton
+            label="Try again"
             onPress={() => setAttempt((n) => n + 1)}
             style={styles.retry}
-          >
-            <Text style={styles.retryText}>Try again</Text>
-          </Pressable>
+          />
         </View>
       )}
 
@@ -172,6 +161,7 @@ export default function ReadingScreen() {
           )}
         </View>
       )}
+      </View>
     </ScrollView>
   );
 }
@@ -231,6 +221,7 @@ function Chapter({ book, chapter, range, onChapterLayout, onVerseLayout }: Chapt
   );
 }
 
+/** Previous is the quiet button; Next, the way forward, is the accent one. */
 function NavButton({
   direction,
   target,
@@ -245,16 +236,13 @@ function NavButton({
   const isNext = direction === 'next';
   const label = isNext ? 'Next' : 'Previous';
   return (
-    <Pressable
-      accessibilityRole="button"
+    <PillButton
+      label={label}
+      variant={isNext ? 'primary' : 'secondary'}
       accessibilityLabel={`${label} chapter, ${chapterTitle(target)}`}
       onPress={onPress}
-      style={[styles.navButton, !stacked && styles.navButtonInRow]}
-    >
-      {!isNext && <Icon name="back" size={READER.navIconSize} color={COLORS.text} />}
-      <Text style={styles.navText}>{label}</Text>
-      {isNext && <Icon name="chevron" size={READER.navIconSize} color={COLORS.text} />}
-    </Pressable>
+      style={!stacked && styles.navButtonInRow}
+    />
   );
 }
 
@@ -264,16 +252,11 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   content: {
-    paddingHorizontal: SPACING.screenX,
-  },
-  title: {
-    ...TYPE.title,
-    marginTop: STACK_SCREEN.titleGap,
-    color: COLORS.text,
+    paddingTop: STACK_SCREEN.contentTop,
+    paddingHorizontal: SPACE.screen,
   },
   status: {
-    ...TYPE.body,
-    marginTop: READER.contentMarginTop,
+    ...TYPE_ROLES.body,
     color: COLORS.muted,
   },
   failed: {
@@ -281,51 +264,41 @@ const styles = StyleSheet.create({
   },
   retry: {
     marginTop: READER.navGap,
-    minHeight: BUTTON.height,
-    paddingVertical: BUTTON.paddingY,
-    paddingHorizontal: SPACING.screenX,
-    justifyContent: 'center',
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accent,
-  },
-  retryText: {
-    ...TYPE.button,
-    color: COLORS.onAccent,
   },
   chapter: {
-    marginTop: READER.contentMarginTop,
     gap: READER.verseGap,
   },
   psalmTitle: {
-    ...TYPE.psalmTitle,
+    ...TYPE_ROLES.psalmTitle,
     marginBottom: READER.titleGap - READER.verseGap,
     color: COLORS.muted,
   },
   heading: {
-    ...TYPE.scriptureHeading,
+    ...TYPE_ROLES.scriptureHeading,
     marginTop: READER.headingMarginTop,
     marginBottom: READER.headingGap - READER.verseGap,
     color: COLORS.blush,
   },
-  // Padding pushed outwards with negative margins, so the text stays in line.
-  // The verses inside keep the chapter's spacing between them.
+  // The passage opened from search or Read, on a card. Padding pushed
+  // outwards with negative margins, so the text stays in line; the verses
+  // inside keep the chapter's spacing between them.
   highlight: {
     gap: READER.verseGap,
     marginHorizontal: -READER.highlightPadX,
     marginVertical: -READER.highlightPadY,
     paddingHorizontal: READER.highlightPadX,
     paddingVertical: READER.highlightPadY,
-    borderRadius: READER.highlightRadius,
+    borderRadius: RADIUS.image,
     borderWidth: 1,
-    borderColor: GLASS.border,
-    backgroundColor: READER.highlightFill,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
   },
   verse: {
-    ...TYPE.readerVerse,
-    color: COLORS.text,
+    ...TYPE_ROLES.scripture,
+    color: COLORS.textSoft,
   },
   verseNumber: {
-    ...TYPE.readerVerseNumber,
+    ...TYPE_ROLES.scriptureNumber,
     color: COLORS.blush,
   },
   nav: {
@@ -341,22 +314,5 @@ const styles = StyleSheet.create({
   },
   navButtonInRow: {
     flex: 1,
-  },
-  navButton: {
-    minHeight: BUTTON.height,
-    paddingVertical: BUTTON.paddingY,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: READER.navGap / 2,
-    borderRadius: RADIUS.pill,
-    borderWidth: 1,
-    borderColor: GLASS.border,
-    backgroundColor: GLASS.fill,
-  },
-  navText: {
-    ...TYPE.button,
-    flexShrink: 1,
-    color: WHITE_ALPHA.tagText,
   },
 });

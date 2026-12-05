@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   verseCard: {
     padding: READ.verseCardPadding,
     gap: READ.verseGap,
-    borderRadius: RADIUS.tile,
+    borderRadius: RADIUS.card,
     borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: COLORS.surface,
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   },
   rows: {
     overflow: 'hidden',
-    borderRadius: RADIUS.tile,
+    borderRadius: RADIUS.card,
     borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: COLORS.surface,

@@ -105,7 +105,7 @@ export function YesterdayCard({ devotional, onPress, style }: YesterdayProps) {
 const styles = StyleSheet.create({
   card: {
     overflow: 'hidden',
-    borderRadius: RADIUS.card,
+    borderRadius: RADIUS.verseCard,
     backgroundColor: COLORS.white,
     boxShadow: BOX_SHADOW.floating,
   },

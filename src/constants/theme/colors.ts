@@ -10,6 +10,8 @@ export const COLORS = {
   raised: '#38192E',
   // Thin card edges and dividers. Decorative, so it has no contrast target.
   border: 'rgba(255,255,255,0.08)',
+  // The quiet (secondary) pill button's edge, a little clearer on the base.
+  borderStrong: 'rgba(255,255,255,0.16)',
   text: '#FFFFFF',
   // Long reading text: the prayer, Read's paragraphs.
   textSoft: 'rgba(255,255,255,0.86)',
@@ -44,25 +46,10 @@ export const COLORS = {
   tabBar: '#14070F',
   // Non-text shapes that show a state need 3:1 against what is behind them.
   // Each is the darkest neutral grey that reaches it (see theme.test.ts).
-  // Off switch track, on the glass card (GLASS.fill over the background).
-  switchTrackOff: '#757575',
+  // Off switch track, on the Reminders card (surface).
+  switchTrackOff: '#666666',
   // Onboarding dots for the slides you are not on, on the background.
   dotInactive: '#606060',
-};
-
-// Translucent white used over the dark Home card and header.
-export const WHITE_ALPHA = {
-  todayHalo: 'rgba(255,255,255,0.06)',
-  cardBorder: 'rgba(255,255,255,0.08)',
-  tagText: 'rgba(255,255,255,0.88)',
-  // Prayer orb
-  orbFill: 'rgba(255,255,255,0.08)',
-  orbRing: 'rgba(255,255,255,0.08)',
-  orbInnerFill: 'rgba(255,255,255,0.04)',
-  // Barely-there edge on dark cards (Journal cards, Home header buttons).
-  faintBorder: 'rgba(255,255,255,0.025)',
-  // Profile streak card fill.
-  streakFill: 'rgba(255,255,255,0.1)',
 };
 
 // The search pill and other dark translucent fields on the base.
@@ -70,26 +57,6 @@ export const FIELD = {
   fill: 'rgba(255,255,255,0.08)',
   fillPressed: 'rgba(255,255,255,0.14)',
   border: 'rgba(255,255,255,0.14)',
-};
-
-// Frosted glass used for buttons, chips and badges over content.
-export const GLASS = {
-  fill: 'rgba(255,255,255,0.12)',
-  fillPressed: 'rgba(255,255,255,0.2)',
-  border: 'rgba(255,255,255,0.18)',
-};
-
-// Lighter, smaller glass for the tag chips on the Home card.
-export const CHIP_GLASS = {
-  fill: 'rgba(255,255,255,0.14)',
-  border: 'rgba(255,255,255,0.12)',
-};
-
-// Darker glass for the floating bottom navigation bar: COLORS.tabBar, translucent.
-export const NAV_GLASS = {
-  fill: 'rgba(20,7,15,0.42)',
-  border: 'rgba(255,255,255,0.16)',
-  inactiveIcon: 'rgba(255,255,255,0.85)',
 };
 
 // Controls that can't be used yet (no audio, no secure storage) are dimmed.

@@ -2,11 +2,19 @@ import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 
-import { BackButton } from '@/components/BackButton';
-import { CHAPTER_GRID, COLORS, LARGE_TEXT, SPACING, STACK_SCREEN, TYPE } from '@/constants/theme';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import {
+  CHAPTER_GRID,
+  COLORS,
+  LARGE_TEXT,
+  RADIUS,
+  SPACE,
+  STACK_SCREEN,
+  TYPE_ROLES,
+} from '@/constants/theme';
 import { getBook, isSingleChapter, parseBook } from '@/content/bible/navigation';
 
-// Chapter list for one book. The route carries only the book id.
+// Chapter grid for one book. The route carries only the book id.
 export default function ChapterListScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -28,21 +36,15 @@ export default function ChapterListScreen() {
       : CHAPTER_GRID.largeTextColumns;
   const cell = Math.max(
     CHAPTER_GRID.minCell,
-    Math.floor((width - SPACING.screenX * 2 - CHAPTER_GRID.gap * (columns - 1)) / columns)
+    Math.floor((width - SPACE.screen * 2 - CHAPTER_GRID.gap * (columns - 1)) / columns)
   );
 
   return (
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top, paddingBottom: insets.bottom + STACK_SCREEN.bottomGap },
-      ]}
+      contentContainerStyle={{ paddingBottom: insets.bottom + STACK_SCREEN.bottomGap }}
     >
-      <BackButton fallback="/bible" />
-      <Text style={styles.title} accessibilityRole="header">
-        {book ? book.name : 'Chapter not found'}
-      </Text>
+      <ScreenHeader title={book ? book.name : 'Chapter not found'} fallback="/bible" />
 
       {book && (
         <View style={styles.grid}>
@@ -57,7 +59,11 @@ export default function ChapterListScreen() {
                   params: { book: book.id, chapter: String(n) },
                 })
               }
-              style={[styles.cell, { width: cell, minHeight: cell }]}
+              style={({ pressed }) => [
+                styles.cell,
+                { width: cell, minHeight: cell },
+                pressed && styles.cellPressed,
+              ]}
             >
               <Text style={styles.number}>{n}</Text>
             </Pressable>
@@ -73,16 +79,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  content: {
-    paddingHorizontal: SPACING.screenX,
-  },
-  title: {
-    ...TYPE.title,
-    marginTop: STACK_SCREEN.titleGap,
-    color: COLORS.text,
-  },
   grid: {
-    marginTop: CHAPTER_GRID.marginTop,
+    marginTop: STACK_SCREEN.contentTop,
+    paddingHorizontal: SPACE.screen,
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: CHAPTER_GRID.gap,
@@ -90,11 +89,16 @@ const styles = StyleSheet.create({
   cell: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: CHAPTER_GRID.radius,
+    borderRadius: RADIUS.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     backgroundColor: COLORS.surface,
   },
+  cellPressed: {
+    backgroundColor: COLORS.raised,
+  },
   number: {
-    ...TYPE.chapterNumber,
+    ...TYPE_ROLES.label,
     color: COLORS.text,
   },
 });

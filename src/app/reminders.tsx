@@ -2,19 +2,18 @@ import { useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/Icon';
+import { PillButton } from '@/components/PillButton';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { TimePickerSheet } from '@/components/TimePickerSheet';
 import {
-  BUTTON,
   COLORS,
   DISABLED_OPACITY,
-  GLASS,
   RADIUS,
   REMINDERS,
-  SPACING,
+  SPACE,
   STACK_SCREEN,
-  TYPE,
+  TYPE_ROLES,
 } from '@/constants/theme';
 import { useReminderSettings } from '@/hooks/useReminderSettings';
 import { formatTime } from '@/services/reminder';
@@ -56,15 +55,10 @@ export default function RemindersScreen() {
   return (
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top, paddingBottom: insets.bottom + STACK_SCREEN.bottomGap },
-      ]}
+      contentContainerStyle={{ paddingBottom: insets.bottom + STACK_SCREEN.bottomGap }}
     >
-      <BackButton fallback="/" />
-      <Text style={styles.title} accessibilityRole="header">
-        Reminders
-      </Text>
+      <ScreenHeader title="Reminders" fallback="/" />
+      <View style={styles.content}>
 
       <View style={styles.card}>
         {/* The whole row is the switch: one tap target, read as one element
@@ -78,7 +72,11 @@ export default function RemindersScreen() {
           aria-checked={settings.enabled}
           aria-disabled={!switchEnabled}
           disabled={!switchEnabled}
-          style={[styles.row, !supported && styles.dimmed]}
+          style={({ pressed }) => [
+            styles.row,
+            pressed && styles.rowPressed,
+            !supported && styles.dimmed,
+          ]}
           onPress={toggle}
         >
           <Text style={styles.rowText}>Daily reminder</Text>
@@ -106,7 +104,11 @@ export default function RemindersScreen() {
           accessibilityLabel={`Reminder time, ${time}`}
           accessibilityState={{ disabled: !timeEnabled }}
           disabled={!timeEnabled}
-          style={[styles.row, !timeEnabled && styles.dimmed]}
+          style={({ pressed }) => [
+            styles.row,
+            pressed && styles.rowPressed,
+            !timeEnabled && styles.dimmed,
+          ]}
           onPress={() => setPicking(true)}
         >
           <Text style={styles.rowText}>Reminder time</Text>
@@ -129,9 +131,7 @@ export default function RemindersScreen() {
             Notifications are turned off for Ladies Aflame. To get a daily reminder, allow
             notifications in Settings.
           </Text>
-          <Pressable accessibilityRole="button" onPress={openSettings} style={styles.settingsButton}>
-            <Text style={styles.settingsButtonText}>Open Settings</Text>
-          </Pressable>
+          <PillButton label="Open Settings" onPress={openSettings} style={styles.settingsButton} />
         </View>
       )}
 
@@ -145,6 +145,7 @@ export default function RemindersScreen() {
           setPicking(false);
         }}
       />
+      </View>
     </ScrollView>
   );
 }
@@ -155,20 +156,15 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   content: {
-    paddingHorizontal: SPACING.screenX,
-  },
-  title: {
-    ...TYPE.title,
-    marginTop: STACK_SCREEN.titleGap,
-    color: COLORS.text,
+    paddingTop: STACK_SCREEN.contentTop,
+    paddingHorizontal: SPACE.screen,
   },
   card: {
-    marginTop: REMINDERS.cardMarginTop,
     overflow: 'hidden',
     borderRadius: RADIUS.card,
     borderWidth: 1,
-    borderColor: GLASS.border,
-    backgroundColor: GLASS.fill,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
   },
   // With large text the time wraps under the label.
   row: {
@@ -181,16 +177,19 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     columnGap: REMINDERS.rowGap,
   },
+  rowPressed: {
+    backgroundColor: COLORS.raised,
+  },
   divider: {
     height: StyleSheet.hairlineWidth,
     marginLeft: REMINDERS.rowPaddingX,
-    backgroundColor: GLASS.border,
+    backgroundColor: COLORS.border,
   },
   dimmed: {
     opacity: DISABLED_OPACITY,
   },
   rowText: {
-    ...TYPE.profileRow,
+    ...TYPE_ROLES.label,
     flexShrink: 1,
     color: COLORS.text,
   },
@@ -200,11 +199,11 @@ const styles = StyleSheet.create({
     gap: REMINDERS.valueGap,
   },
   valueText: {
-    ...TYPE.profileRow,
+    ...TYPE_ROLES.label,
     color: COLORS.muted,
   },
   note: {
-    ...TYPE.subtitle,
+    ...TYPE_ROLES.bodySmall,
     marginTop: REMINDERS.noteGap,
     color: COLORS.muted,
   },
@@ -212,29 +211,23 @@ const styles = StyleSheet.create({
     marginTop: REMINDERS.noteMarginTop,
   },
   notice: {
-    ...TYPE.subtitle,
+    ...TYPE_ROLES.bodySmall,
     marginTop: REMINDERS.noteGap,
     color: COLORS.blush,
   },
   help: {
     marginTop: REMINDERS.helpMarginTop,
+    padding: REMINDERS.rowPaddingX,
+    borderRadius: RADIUS.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
   },
   helpText: {
-    ...TYPE.subtitle,
+    ...TYPE_ROLES.bodySmall,
     color: COLORS.text,
   },
   settingsButton: {
-    minHeight: BUTTON.height,
-    paddingVertical: BUTTON.paddingY,
-    paddingHorizontal: SPACING.screenX,
     marginTop: REMINDERS.settingsButtonMarginTop,
-    borderRadius: RADIUS.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.accent,
-  },
-  settingsButtonText: {
-    ...TYPE.button,
-    color: COLORS.onAccent,
   },
 });

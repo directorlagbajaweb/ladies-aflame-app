@@ -19,74 +19,72 @@ export const PRAYER = {
   paragraphGap: 16,
 };
 
-// Journal list measurements, from the design.
+// Journal list: entry cards, state cards and the round + button.
 export const JOURNAL = {
   screenPaddingTop: 14,
-  // Space left between the last item and the top of the tab bar.
+  // Space left between the last item and the round + button.
   bottomGap: 24,
   subtitleGap: 4,
   noticeMarginTop: 16,
-  listMarginTop: 22,
+  listMarginTop: 20,
   cardGap: 12,
-  cardMinHeight: 118,
+  cardMinHeight: 96,
   cardPadding: 16,
-  cardInnerGap: 10,
+  cardInnerGap: 8,
   previewMarginTop: 8,
   previewLines: 2,
-  trashButton: 28,
+  // The 44pt delete button reaches this far into the card's padding.
+  trashInset: 10,
   trashIconSize: 19,
   footerMarginTop: 20,
   footerGap: 6,
   lockIconSize: 14,
-  newButton: 54,
-  newButtonRight: 25,
-  // Gap between the new-entry button and the top of the tab bar.
-  newButtonAboveBar: 12,
-  plusIconSize: 25,
+  // Gap between the round + button and the top of the tab bar.
+  newButtonAboveBar: 16,
 };
 
-// Profile tab, from the design.
+// Profile tab: the avatar, the streak card and the rows.
 export const PROFILE = {
   screenPaddingTop: 14,
   // Space left between the footer and the top of the tab bar.
   bottomGap: 24,
+  identityMarginTop: 16,
+  identityGap: 8,
+  // Grows with large text, up to LARGE_TEXT.tabLabelMaxScale (Avatar).
+  avatarSize: 88,
+  streakMarginTop: 20,
   // Minimum heights: they grow with large text.
-  headerHeight: 34,
-  identityMarginTop: 9,
-  avatarSize: 96,
-  avatarIconSize: 42,
-  nameMarginTop: 13,
-  taglineAfterName: 2,
-  taglineAfterAvatar: 13,
-  streakMarginTop: 18,
-  streakHeight: 72,
+  streakHeight: 80,
+  cardPadding: 16,
   streakGap: 8,
-  streakFlameSize: 25,
-  // Top highlight inside the glass streak card.
-  streakHighlight: 'inset 0 1px 0 rgba(255,255,255,0.08)',
-  streakHintGap: 6,
+  streakFlameSize: 26,
+  streakHintGap: 4,
   listMarginTop: 16,
-  rowHeight: 49,
+  rowHeight: 56,
   rowPaddingX: 16,
   rowPaddingY: 12,
+  rowGap: 12,
+  rowIconSize: 18,
   chevronSize: 16,
-  footerMarginTop: 17,
+  footerMarginTop: 20,
 };
 
-// About screen. Not in the design; built from the same parts.
+// About screen: the app card, the Scripture credit, privacy lines and the
+// TEMP DEV rows.
 export const ABOUT = {
-  appMarginTop: 24,
+  cardPadding: 16,
+  cardGap: 12,
+  logoHeight: 40,
   lineGap: 4,
-  sectionMarginTop: 28,
+  sectionMarginTop: 24,
   sectionGap: 10,
   lockIconSize: 14,
   footerGap: 6,
+  devRowHeight: 56,
 };
 
-// Reminders screen and its time picker sheet. Not in the design; built from
-// the same parts as Profile and About.
+// Reminders screen and its time picker sheet, in the card style.
 export const REMINDERS = {
-  cardMarginTop: 20,
   rowMinHeight: 56,
   rowPaddingX: 16,
   rowPaddingY: 12,
@@ -95,7 +93,7 @@ export const REMINDERS = {
   chevronSize: 16,
   noteMarginTop: 12,
   noteGap: 6,
-  // "Notifications are turned off" note and its Open Settings button.
+  // "Notifications are turned off" card and its Open Settings button.
   helpMarginTop: 16,
   settingsButtonMarginTop: 12,
   // Off switch: grey track (COLORS.switchTrackOff) with a light thumb.
@@ -108,41 +106,37 @@ export const REMINDERS = {
   columnGap: 8,
   visibleOptions: 5,
   // Minimum height of one option; it grows with large text.
-  optionHeight: 44,
+  optionHeight: 48,
   optionPaddingY: 8,
   buttonsMarginTop: 20,
   buttonGap: 12,
 };
 
-// Bible tab, from the design.
+// Bible tab: title, the search pill, the testament toggle and the book rows.
 export const BIBLE = {
   screenPaddingTop: 14,
   // Space left between the last row and the top of the tab bar.
   bottomGap: 24,
   subtitleGap: 4,
-  searchButton: 42,
-  searchIconSize: 19,
-  toggleMarginTop: 22,
+  searchMarginTop: 20,
+  toggleMarginTop: 16,
   toggleGap: 8,
   // At least 44px: the minimum tap area. Minimum heights grow with large text.
   toggleHeight: 44,
   togglePaddingX: 16,
   togglePaddingY: 8,
   listMarginTop: 20,
-  rowHeight: 58,
+  rowHeight: 56,
   rowPaddingX: 16,
   rowPaddingY: 12,
   metaGap: 8,
   chevronSize: 16,
-  divider: 1,
 };
 
-// Chapter grid. Not in the design; built from the same parts.
+// Chapter grid: numbered cells in the card style.
 export const CHAPTER_GRID = {
   columns: 5,
   gap: 10,
-  radius: 14,
-  marginTop: 20,
   // Tap area never smaller than this, even on narrow phones.
   minCell: 48,
   // Fewer columns at large text, so the numbers fit their cells: three, or
@@ -151,22 +145,18 @@ export const CHAPTER_GRID = {
   largeTextColumnsThreeDigits: 2,
 };
 
-// Reading screen. Not in the design; built from the same parts.
+// Reading screen: the chapter, then Previous and Next.
 export const READER = {
-  contentMarginTop: 16,
   verseGap: 10,
   titleGap: 12,
   headingMarginTop: 14,
   headingGap: 6,
   navMarginTop: 32,
   navGap: 12,
-  navIconSize: 16,
-  // A verse opened from search: scrolled near the top, softly highlighted.
+  // A verse opened from search: scrolled near the top, on a card.
   verseScrollOffset: 12,
   highlightPadX: 10,
   highlightPadY: 6,
-  highlightRadius: 12,
-  highlightFill: 'rgba(255,255,255,0.08)',
 };
 
 // Read screen (/today): the day's devotional in full. Not in the design;
@@ -201,7 +191,6 @@ export const MESSAGE = {
   bodyMarginTop: 8,
   buttonsMarginTop: 32,
   buttonGap: 12,
-  buttonPaddingX: 28,
 };
 
 // Onboarding: three slides, same layout on each.
@@ -218,15 +207,11 @@ export const ONBOARDING = {
   fadeMs: 220,
 };
 
-// Bible search. Not in the design; built from the same parts.
+// Bible search: the search pill as the field, results as cards.
 export const SEARCH = {
   headerGap: 8,
-  fieldHeight: 48,
-  // The 44px clear button plus this padding is the 48px minimum.
-  fieldPaddingY: 2,
-  fieldPaddingLeft: 16,
-  fieldIconSize: 18,
-  fieldIconGap: 10,
+  // The 44px clear button plus this padding fits the pill's 52px.
+  fieldPaddingY: 4,
   clearSize: 44,
   clearIconSize: 16,
   contentMarginTop: 18,
@@ -239,6 +224,8 @@ export const SEARCH = {
   goGap: 6,
   rowMinHeight: 56,
   rowPaddingY: 12,
+  cardPadding: 16,
+  cardGap: 12,
   rowGap: 4,
   countMarginBottom: 4,
   limitMarginTop: 16,
@@ -247,9 +234,11 @@ export const SEARCH = {
   debounceMs: 300,
 };
 
-// Write/edit screen. Not in the design; built from the same parts.
+// Write/edit screen: the glow band, a raised editor and the Save button.
 export const JOURNAL_ENTRY = {
-  editorMarginTop: 20,
+  editorMarginTop: 8,
+  // At very large text the screen scrolls rather than squeeze the editor below this.
+  editorMinHeight: 160,
   editorPadding: 16,
   footerMarginTop: 14,
   saveMarginTop: 14,

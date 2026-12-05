@@ -14,14 +14,15 @@ import { useRouter } from 'expo-router';
 import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/Icon';
 import {
-  CHIP_GLASS,
+  BLOCK,
   COLORS,
-  GLASS,
+  FACE,
+  FIELD,
   RADIUS,
   SEARCH,
-  SPACING,
+  SPACE,
   STACK_SCREEN,
-  TYPE,
+  TYPE_ROLES,
 } from '@/constants/theme';
 import { formatReference, parseReference, type VerseRef } from '@/content/bible/reference';
 import {
@@ -124,7 +125,7 @@ export default function SearchScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Go to ${formatReference(reference)}`}
-          style={styles.goRow}
+          style={({ pressed }) => [styles.goRow, pressed && styles.pressed]}
           onPress={() => open(reference)}
         >
           <Text style={styles.goText}>
@@ -144,7 +145,7 @@ export default function SearchScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`Search for ${example}`}
                 hitSlop={(44 - SEARCH.chipHeight) / 2}
-                style={styles.chip}
+                style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
                 onPress={() => fill(example)}
               >
                 <Text style={styles.chipText}>{example}</Text>
@@ -181,7 +182,7 @@ export default function SearchScreen() {
       <View style={styles.header}>
         <BackButton fallback="/bible" />
         <View style={styles.field}>
-          <Icon name="search" size={SEARCH.fieldIconSize} color={COLORS.muted} />
+          <Icon name="search" size={BLOCK.searchIconSize} color={COLORS.muted} />
           <TextInput
             ref={input}
             style={styles.input}
@@ -221,7 +222,7 @@ export default function SearchScreen() {
         )}
         ListHeaderComponent={header}
         ListFooterComponent={footer}
-        ItemSeparatorComponent={Divider}
+        ItemSeparatorComponent={Gap}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         automaticallyAdjustKeyboardInsets
@@ -240,7 +241,7 @@ function ResultRow({ verse, query, onPress }: { verse: SearchVerse; query: strin
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${reference}, ${verse.text}`}
-      style={styles.row}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       onPress={onPress}
     >
       <Text style={styles.rowReference}>{reference}</Text>
@@ -260,37 +261,43 @@ function ResultRow({ verse, query, onPress }: { verse: SearchVerse; query: strin
   );
 }
 
-function Divider() {
-  return <View style={styles.divider} />;
+// Results are separate cards.
+function Gap() {
+  return <View style={styles.gap} />;
 }
 
+// The field is the search pill (SearchPill on Home and the Bible tab), as an input.
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: COLORS.background,
   },
   header: {
-    paddingHorizontal: SPACING.screenX,
+    paddingHorizontal: SPACE.screen,
     flexDirection: 'row',
     alignItems: 'center',
     gap: SEARCH.headerGap,
   },
+  // minWidth 0: without it a web text input keeps its built-in width, which
+  // grows with the text size and pushes the screen wider than the window.
   field: {
     flex: 1,
-    minHeight: SEARCH.fieldHeight,
+    minWidth: 0,
+    minHeight: BLOCK.searchPillHeight,
     paddingVertical: SEARCH.fieldPaddingY,
-    paddingLeft: SEARCH.fieldPaddingLeft,
+    paddingLeft: BLOCK.searchPaddingX,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: SEARCH.fieldIconGap,
+    gap: BLOCK.searchIconGap,
     borderRadius: RADIUS.pill,
     borderWidth: 1,
-    borderColor: GLASS.border,
-    backgroundColor: GLASS.fill,
+    borderColor: FIELD.border,
+    backgroundColor: FIELD.fill,
   },
   input: {
-    ...TYPE.searchInput,
+    ...TYPE_ROLES.input,
     flex: 1,
+    minWidth: 0,
     alignSelf: 'stretch',
     color: COLORS.text,
   },
@@ -301,14 +308,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   list: {
-    paddingHorizontal: SPACING.screenX,
+    paddingHorizontal: SPACE.screen,
     paddingTop: SEARCH.contentMarginTop,
   },
   listHeader: {
     gap: SEARCH.hintGap,
   },
   muted: {
-    ...TYPE.subtitle,
+    ...TYPE_ROLES.bodySmall,
     color: COLORS.muted,
   },
   chips: {
@@ -325,30 +332,34 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: RADIUS.pill,
     borderWidth: 1,
-    borderColor: CHIP_GLASS.border,
-    backgroundColor: CHIP_GLASS.fill,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
   },
   chipText: {
-    ...TYPE.chip,
+    ...TYPE_ROLES.label,
     color: COLORS.text,
+  },
+  pressed: {
+    backgroundColor: COLORS.raised,
   },
   goRow: {
     minHeight: SEARCH.rowMinHeight,
     marginBottom: SEARCH.goMarginBottom - SEARCH.hintGap,
-    paddingHorizontal: SEARCH.fieldPaddingLeft,
+    paddingHorizontal: SEARCH.cardPadding,
+    paddingVertical: SEARCH.rowPaddingY,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: SEARCH.goGap,
     borderRadius: RADIUS.card,
     borderWidth: 1,
-    borderColor: GLASS.border,
-    backgroundColor: GLASS.fill,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
   },
   goText: {
-    ...TYPE.profileRow,
+    ...TYPE_ROLES.label,
     flexShrink: 1,
-    color: COLORS.white,
+    color: COLORS.text,
   },
   goReference: {
     color: COLORS.blush,
@@ -358,24 +369,29 @@ const styles = StyleSheet.create({
   },
   row: {
     minHeight: SEARCH.rowMinHeight,
-    paddingVertical: SEARCH.rowPaddingY,
+    padding: SEARCH.cardPadding,
     justifyContent: 'center',
     gap: SEARCH.rowGap,
+    borderRadius: RADIUS.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
   },
   rowReference: {
-    ...TYPE.resultReference,
+    ...TYPE_ROLES.overline,
     color: COLORS.blush,
   },
   rowVerse: {
-    ...TYPE.resultVerse,
-    color: COLORS.white,
+    ...TYPE_ROLES.body,
+    color: COLORS.textSoft,
   },
+  // The searched words: blush and a little heavier, so they don't rely on colour alone.
   match: {
+    ...FACE.label,
     color: COLORS.blush,
   },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: GLASS.border,
+  gap: {
+    height: SEARCH.cardGap,
   },
   limit: {
     marginTop: SEARCH.limitMarginTop,

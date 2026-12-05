@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     gap: SPACE.xs,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: RADIUS.card,
+    borderRadius: RADIUS.verseCard,
     borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: COLORS.surface,

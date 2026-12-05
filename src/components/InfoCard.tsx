@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   card: {
     padding: BLOCK.infoCardPadding,
     gap: BLOCK.infoCardGap,
-    borderRadius: RADIUS.tile,
+    borderRadius: RADIUS.card,
     borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: COLORS.surface,

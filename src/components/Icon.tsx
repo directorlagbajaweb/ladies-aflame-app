@@ -13,7 +13,6 @@ export const ICON_NAMES = [
   'search',
   'bell',
   'check',
-  'pray',
   'play',
   'chevron',
   'back',
@@ -110,23 +109,6 @@ const ICONS: Record<IconName, Draw> = {
       strokeLinejoin="round"
       d="m6.5 12.2 3.5 3.5 7.8-8"
     />
-  ),
-  pray: (c, w) => (
-    <>
-      <Path
-        stroke={c}
-        strokeWidth={w}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M8.2 19.7c-1.2-1.7-1.4-3.4-.6-5.2l2-4.3c.4-.8 1.4-.9 1.9-.2.3.4.3.9.1 1.3l-1.2 2.5 1.7-1.8V5.3c0-.7.5-1.2 1.2-1.2s1.2.5 1.2 1.2v5.9l1.1-1.4c.5-.6 1.5-.5 1.9.2.2.4.2.9-.1 1.3l-3.3 5.3v3.1"
-      />
-      <Path
-        stroke={c}
-        strokeWidth={w}
-        strokeLinecap="round"
-        d="M8.6 20h6.1M8.7 4.2 7.5 2.5M18.4 5l1.7-1M18.2 8.2l2 .2"
-      />
-    </>
   ),
   play: (c) => <Path fill={c} d="m9 6.5 9 5.5-9 5.5v-11Z" />,
   chevron: (c, w) => (

@@ -1,19 +1,10 @@
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LogoMark } from '@/components/LogoMark';
-import {
-  BRAND,
-  BUTTON,
-  COLORS,
-  GLASS,
-  MESSAGE,
-  RADIUS,
-  SPACING,
-  STACK_SCREEN,
-  TYPE,
-} from '@/constants/theme';
+import { PillButton } from '@/components/PillButton';
+import { BRAND, COLORS, MESSAGE, SPACE, STACK_SCREEN, TYPE_ROLES } from '@/constants/theme';
 
 type Action = { label: string; onPress: () => void };
 
@@ -22,13 +13,13 @@ type Props = {
   body?: string;
   /** Extra content under the body (development-only details). */
   children?: ReactNode;
-  /** Accent pill. */
+  /** The accent pill. */
   primary: Action;
-  /** Glass pill under the primary one. */
+  /** The quiet pill under the primary one. */
   secondary?: Action;
 };
 
-/** Full-screen message in the dark style: logo mark, title, body, buttons. */
+/** Full-screen message on the dark base: logo mark, title, body, pill buttons. */
 export function MessageScreen({ title, body, children, primary, secondary }: Props) {
   const insets = useSafeAreaInsets();
 
@@ -51,17 +42,9 @@ export function MessageScreen({ title, body, children, primary, secondary }: Pro
       {children}
 
       <View style={styles.buttons}>
-        <Pressable accessibilityRole="button" style={[styles.button, styles.primary]} onPress={primary.onPress}>
-          <Text style={[styles.buttonText, styles.primaryText]}>{primary.label}</Text>
-        </Pressable>
+        <PillButton label={primary.label} onPress={primary.onPress} />
         {secondary && (
-          <Pressable
-            accessibilityRole="button"
-            style={[styles.button, styles.secondary]}
-            onPress={secondary.onPress}
-          >
-            <Text style={[styles.buttonText, styles.secondaryText]}>{secondary.label}</Text>
-          </Pressable>
+          <PillButton label={secondary.label} variant="secondary" onPress={secondary.onPress} />
         )}
       </View>
     </ScrollView>
@@ -78,16 +61,16 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: SPACING.screenX,
+    paddingHorizontal: SPACE.screen,
   },
   title: {
-    ...TYPE.title,
+    ...TYPE_ROLES.h1,
     marginTop: MESSAGE.titleMarginTop,
     color: COLORS.text,
     textAlign: 'center',
   },
   body: {
-    ...TYPE.aboutBody,
+    ...TYPE_ROLES.body,
     marginTop: MESSAGE.bodyMarginTop,
     color: COLORS.muted,
     textAlign: 'center',
@@ -96,30 +79,5 @@ const styles = StyleSheet.create({
     marginTop: MESSAGE.buttonsMarginTop,
     alignSelf: 'stretch',
     gap: MESSAGE.buttonGap,
-  },
-  button: {
-    minHeight: BUTTON.height,
-    paddingVertical: BUTTON.paddingY,
-    paddingHorizontal: MESSAGE.buttonPaddingX,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: RADIUS.pill,
-  },
-  primary: {
-    backgroundColor: COLORS.accent,
-  },
-  secondary: {
-    borderWidth: 1,
-    borderColor: GLASS.border,
-    backgroundColor: GLASS.fill,
-  },
-  buttonText: {
-    ...TYPE.button,
-  },
-  primaryText: {
-    color: COLORS.onAccent,
-  },
-  secondaryText: {
-    color: COLORS.text,
   },
 });

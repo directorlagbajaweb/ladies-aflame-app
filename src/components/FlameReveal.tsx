@@ -59,7 +59,7 @@ export function FlameReveal({ mode, originX, originY, ready, onDone }: Props) {
 }
 
 /** The tap version: the dark base with a warm glow where the button was. Static. */
-export function SoftGlow({ originX, originY }: { originX: number; originY: number }) {
+function SoftGlow({ originX, originY }: { originX: number; originY: number }) {
   const { width, height } = useWindowDimensions();
   const id = svgId(useId(), 'soft-glow');
   return (

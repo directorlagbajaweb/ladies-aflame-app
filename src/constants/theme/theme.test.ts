@@ -10,18 +10,13 @@ const { join } = require('path') as { join(...parts: string[]): string };
 import type { TextStyle } from 'react-native';
 
 import {
-  CHIP_GLASS,
   COLORS,
   FIELD,
   FONT_FAMILY,
-  GLASS,
   HOME,
   MIN_LINE_HEIGHT_RATIO,
-  NAV_GLASS,
   NO_LINE_HEIGHT,
-  TYPE,
   TYPE_ROLES,
-  WHITE_ALPHA,
 } from '@/constants/theme';
 import { composite, contrastRatio } from '@/utils/contrast';
 
@@ -32,23 +27,17 @@ const NON_TEXT = 3;
 // What things sit on. Translucent layers are painted over the ones below.
 const ON = {
   background: [COLORS.background],
+  // Cards, rows, sheets and the quiet pill button.
   surface: [COLORS.surface],
+  // Pressed cards and rows, the editor, the picker's chosen option.
   raised: [COLORS.raised],
-  glass: [COLORS.background, GLASS.fill],
-  glassPressed: [COLORS.background, GLASS.fillPressed],
-  // The search pill, and pressed.
+  // The search pill and search field, and pressed.
   field: [COLORS.background, FIELD.fill],
   fieldPressed: [COLORS.background, FIELD.fillPressed],
-  // Home card tags: chips on the card surface.
-  chipOnSurface: [COLORS.surface, CHIP_GLASS.fill],
-  // Prayer and onboarding orb: two faint white fills over the background.
-  orb: [COLORS.background, WHITE_ALPHA.orbFill, WHITE_ALPHA.orbInnerFill],
-  // The floating tab bar over the screen.
-  navGlass: [COLORS.background, NAV_GLASS.fill],
   tabBar: [COLORS.tabBar],
   // The darkest part of the glow, behind header text.
   glowTop: [COLORS.glowTop],
-  // The lightest part of a glow without its warm spot (Read's title band, Prayer's hero).
+  // The lightest part of a glow without its warm spot (the title bands).
   glowDeep: [COLORS.glowDeep],
   accent: [COLORS.accent],
   accentPressed: [COLORS.accentPressed],
@@ -58,60 +47,56 @@ const ON = {
 
 const textPairs: [string, string, string[]][] = [
   ['text on background', COLORS.text, ON.background],
-  ['text on surface', COLORS.text, ON.surface],
-  ['text on raised', COLORS.text, ON.raised],
-  ['text on glass', COLORS.text, ON.glass],
+  ['text on surface (cards, rows, quiet buttons)', COLORS.text, ON.surface],
+  ['text on raised (pressed, the editor)', COLORS.text, ON.raised],
+  ['text in the search field', COLORS.text, ON.field],
   ['text on the glow behind the header', COLORS.text, ON.glowTop],
   ['text anywhere on a glow without its warm spot', COLORS.text, ON.glowDeep],
   ['text on the tab bar', COLORS.text, ON.tabBar],
   ['soft reading text on background', COLORS.textSoft, ON.background],
+  ['soft reading text on surface (highlighted passage, search results)', COLORS.textSoft, ON.surface],
+  ['soft reading text on raised (pressed search result)', COLORS.textSoft, ON.raised],
   ['muted on background', COLORS.muted, ON.background],
   ['muted on surface', COLORS.muted, ON.surface],
-  ['muted on raised', COLORS.muted, ON.raised],
-  ['muted on glass (Reminders time value, search pill)', COLORS.muted, ON.glass],
+  ['muted on raised (editor placeholder, picker options)', COLORS.muted, ON.raised],
   ['muted on the glow behind the header', COLORS.muted, ON.glowTop],
   ['muted tab labels on the tab bar', COLORS.muted, ON.tabBar],
+  ['search pill label', COLORS.muted, ON.field],
+  ['search pill label, pressed', COLORS.muted, ON.fieldPressed],
   ['blush labels on background', COLORS.blush, ON.background],
-  ['blush labels on surface', COLORS.blush, ON.surface],
-  ['blush labels on glass (search results)', COLORS.blush, ON.glass],
+  ['blush captions on surface (dates, references, dev rows)', COLORS.blush, ON.surface],
+  ['blush captions on raised (pressed cards)', COLORS.blush, ON.raised],
   ['accent links ("See all") on background', COLORS.accent, ON.background],
   ['accent links on surface', COLORS.accent, ON.surface],
   ['accent links on raised', COLORS.accent, ON.raised],
   ['pressed accent link on background', COLORS.accentPressed, ON.background],
   ['pressed accent link on surface', COLORS.accentPressed, ON.surface],
-  ['dark label on pressed accent buttons', COLORS.onAccent, ON.accentPressed],
-  ['secondary button label, pressed', COLORS.text, ON.glassPressed],
-  ['search pill label', COLORS.muted, ON.field],
-  ['search pill label, pressed', COLORS.muted, ON.fieldPressed],
-  ['info card caption (blush) on surface, pressed (raised)', COLORS.blush, ON.raised],
   ['dark label on accent buttons', COLORS.onAccent, ON.accent],
+  ['dark label on pressed accent buttons', COLORS.onAccent, ON.accentPressed],
   ['ink on the white card', COLORS.ink, ON.white],
   ['muted ink on the white card', COLORS.inkMuted, ON.white],
   ['accent label on the white card', COLORS.accentOnLight, ON.white],
   ['ink on the white card, pressed', COLORS.ink, ON.whitePressed],
   ['muted ink on the white card, pressed', COLORS.inkMuted, ON.whitePressed],
-  ['pill text on glass', WHITE_ALPHA.tagText, ON.glass],
-  ['Home card tag text on its chip', WHITE_ALPHA.tagText, ON.chipOnSurface],
 ];
 
 const shapePairs: [string, string, string[]][] = [
-  ['off switch track on the glass card', COLORS.switchTrackOff, ON.glass],
-  ['on switch track (accent) on the glass card', COLORS.accent, ON.glass],
-  ['inactive onboarding dot on background', COLORS.dotInactive, ON.background],
-  ['current onboarding dot on background', COLORS.white, ON.background],
-  ['active tab (accent) on the tab bar glass', COLORS.accent, ON.navGlass],
-  ['active tab (accent) on the docked tab bar', COLORS.accent, ON.tabBar],
-  ['inactive tab icon on the tab bar glass', NAV_GLASS.inactiveIcon, ON.navGlass],
-  ['dark icon on accent buttons (tab, Read, play)', COLORS.onAccent, ON.accent],
-  ['white arrow on the round accent button', COLORS.white, ON.accent],
-  ['white arrow on the round button, pressed', COLORS.white, ON.accentPressed],
-  ['inactive tab icon (muted) on the docked tab bar', COLORS.muted, ON.tabBar],
-  ['accent shapes on the surface', COLORS.accent, ON.surface],
-  ['accent quote mark on the white card, pressed', COLORS.accentOnLight, ON.whitePressed],
-  ['done day (accent) in the week strip, on background', COLORS.accent, ON.background],
+  ['off switch track on the Reminders card', COLORS.switchTrackOff, ON.surface],
+  ['on switch track (accent) on the Reminders card', COLORS.accent, ON.surface],
+  ['inactive page dot on background', COLORS.dotInactive, ON.background],
+  ['current page dot (accent) on background', COLORS.accent, ON.background],
+  ['active tab (accent) on the tab bar', COLORS.accent, ON.tabBar],
+  ['inactive tab icon (muted) on the tab bar', COLORS.muted, ON.tabBar],
+  ['dark icon on accent buttons (play)', COLORS.onAccent, ON.accent],
+  ['white arrow or + on the round accent button', COLORS.white, ON.accent],
+  ['white arrow or + on the round button, pressed', COLORS.white, ON.accentPressed],
+  ['accent shapes on the surface (streak flame)', COLORS.accent, ON.surface],
   ['accent on background', COLORS.accent, ON.background],
-  ['blush flame on the orb', COLORS.blush, ON.orb],
+  ['blush icons on surface (row icons)', COLORS.blush, ON.surface],
+  ['muted icons on surface (chevrons, trash)', COLORS.muted, ON.surface],
+  ['done day (accent) in the week strip, on background', COLORS.accent, ON.background],
   ['accent quote mark on the white card', COLORS.accentOnLight, ON.white],
+  ['accent quote mark on the white card, pressed', COLORS.accentOnLight, ON.whitePressed],
 ];
 
 describe('theme contrast', () => {
@@ -145,7 +130,7 @@ describe('theme contrast', () => {
 
   // The state greys are the darkest neutral greys that still reach 3:1.
   it.each([
-    ['switchTrackOff', COLORS.switchTrackOff, ON.glass],
+    ['switchTrackOff', COLORS.switchTrackOff, ON.surface],
     ['dotInactive', COLORS.dotInactive, ON.background],
   ] as const)('%s is the darkest grey that reaches 3:1', (_name, grey, bg) => {
     const value = parseInt(grey.slice(1, 3), 16);
@@ -185,14 +170,10 @@ describe('glow colours', () => {
 });
 
 describe('type', () => {
-  const styles: [string, TextStyle][] = [
-    ...Object.entries(TYPE).map(([name, style]): [string, TextStyle] => [`TYPE.${name}`, style]),
-    ...Object.entries(TYPE_ROLES).map(([name, style]): [string, TextStyle] => [
-      `TYPE_ROLES.${name}`,
-      style,
-    ]),
-  ];
-  const unsized = new Set(NO_LINE_HEIGHT.map((name) => `TYPE.${name}`));
+  const styles: [string, TextStyle][] = Object.entries(TYPE_ROLES).map(
+    ([name, style]): [string, TextStyle] => [`TYPE_ROLES.${name}`, style]
+  );
+  const unsized = new Set(NO_LINE_HEIGHT.map((name) => `TYPE_ROLES.${name}`));
 
   // Poppins is loaded in 400, 500 and 600 only (see the root layout); any other
   // weight would fall back to a synthesised or system face.
@@ -209,7 +190,7 @@ describe('type', () => {
     }
   );
 
-  it.each(NO_LINE_HEIGHT)('TYPE.%s has no line height of its own (allowed)', (name) => {
-    expect(TYPE[name]).not.toHaveProperty('lineHeight');
+  it.each(NO_LINE_HEIGHT)('TYPE_ROLES.%s has no line height of its own (allowed)', (name) => {
+    expect(TYPE_ROLES[name]).not.toHaveProperty('lineHeight');
   });
 });

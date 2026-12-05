@@ -1,22 +1,13 @@
 import { useCallback, useState } from 'react';
-import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 
-import { useTabBarSpace } from '@/components/TabBar';
 import { Icon } from '@/components/Icon';
-import {
-  BUTTON,
-  COLORS,
-  DISABLED_OPACITY,
-  GLASS,
-  JOURNAL,
-  RADIUS,
-  SHADOW,
-  SPACING,
-  TYPE,
-  WHITE_ALPHA,
-} from '@/constants/theme';
+import { PillButton } from '@/components/PillButton';
+import { RoundArrowButton } from '@/components/RoundArrowButton';
+import { useTabBarSpace } from '@/components/TabBar';
+import { BLOCK, COLORS, JOURNAL, RADIUS, SPACE, TAP_TARGET, TYPE_ROLES } from '@/constants/theme';
 import {
   CORRUPT_LIST,
   countLabel,
@@ -38,9 +29,7 @@ import {
 } from '@/services/storage';
 import { confirmAsync } from '@/utils/confirm';
 import { formatEntryDate } from '@/utils/date';
-
-// Trash button is 28px; this brings its tap area to 44px.
-const TRASH_HIT_SLOP = (44 - JOURNAL.trashButton) / 2;
+import { titleStyle } from '@/utils/titleStyle';
 
 type State =
   | { status: 'loading' }
@@ -52,10 +41,14 @@ type State =
 export default function JournalScreen() {
   const insets = useSafeAreaInsets();
   const tabBarSpace = useTabBarSpace();
+  // The title steps down and stops growing at large text, so no word breaks.
+  const heading = titleStyle(useWindowDimensions().fontScale);
   const router = useRouter();
   const [state, setState] = useState<State>({ status: 'loading' });
   // Shown when "Delete unreadable entries" or "Start a new journal" failed.
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  // The entry card being pressed, shown in the pressed (raised) colour.
+  const [pressedId, setPressedId] = useState<string | null>(null);
 
   const showActionNotice = (message: string) => {
     setActionNotice(message);
@@ -162,11 +155,17 @@ export default function JournalScreen() {
           styles.content,
           {
             paddingTop: insets.top + JOURNAL.screenPaddingTop,
-            paddingBottom: tabBarSpace + JOURNAL.bottomGap,
+            // Room for the round + button, so it never covers the last card.
+            paddingBottom:
+              tabBarSpace + JOURNAL.newButtonAboveBar + BLOCK.roundButton + JOURNAL.bottomGap,
           },
         ]}
       >
-        <Text style={styles.title} accessibilityRole="header">
+        <Text
+        style={[heading.style, styles.title]}
+        accessibilityRole="header"
+        maxFontSizeMultiplier={heading.maxFontSizeMultiplier}
+      >
           My Journal
         </Text>
         <Text style={styles.subtitle}>{subtitle}</Text>
@@ -184,22 +183,12 @@ export default function JournalScreen() {
             </Text>
             <Text style={styles.stateBody}>{CORRUPT_LIST.body}</Text>
             <View style={styles.stateButtons}>
-              <Pressable
-                accessibilityRole="button"
-                style={[styles.retryButton, styles.inGroup]}
-                onPress={retry}
-              >
-                <Text style={styles.retryText}>{CORRUPT_LIST.retry}</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                style={[styles.retryButton, styles.inGroup, styles.secondaryButton]}
+              <PillButton label={CORRUPT_LIST.retry} onPress={retry} />
+              <PillButton
+                label={CORRUPT_LIST.startNew}
+                variant="secondary"
                 onPress={confirmStartNew}
-              >
-                <Text style={[styles.retryText, styles.secondaryText]}>
-                  {CORRUPT_LIST.startNew}
-                </Text>
-              </Pressable>
+              />
             </View>
           </View>
         )}
@@ -210,9 +199,9 @@ export default function JournalScreen() {
               {LOAD_ERROR.title}
             </Text>
             <Text style={styles.stateBody}>{LOAD_ERROR.body}</Text>
-            <Pressable accessibilityRole="button" style={styles.retryButton} onPress={retry}>
-              <Text style={styles.retryText}>{LOAD_ERROR.button}</Text>
-            </Pressable>
+            <View style={styles.stateButtons}>
+              <PillButton label={LOAD_ERROR.button} onPress={retry} />
+            </View>
           </View>
         )}
 
@@ -242,11 +231,16 @@ export default function JournalScreen() {
             {entries.map((entry) => {
               const date = formatEntryDate(entry.createdAt, entry.day);
               return (
-                <View key={entry.id} style={styles.card}>
+                <View
+                  key={entry.id}
+                  style={[styles.card, pressedId === entry.id && styles.cardPressed]}
+                >
                   <Pressable
                     style={styles.cardBody}
                     accessibilityRole="button"
                     accessibilityHint="Opens this entry for editing"
+                    onPressIn={() => setPressedId(entry.id)}
+                    onPressOut={() => setPressedId(null)}
                     onPress={() =>
                       router.push({ pathname: '/journal-entry', params: { id: entry.id } })
                     }
@@ -259,8 +253,7 @@ export default function JournalScreen() {
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`Delete entry from ${date}`}
-                    hitSlop={TRASH_HIT_SLOP}
-                    style={styles.trash}
+                    style={({ pressed }) => [styles.trash, pressed && styles.trashPressed]}
                     onPress={() => confirmDelete(entry)}
                   >
                     <Icon name="trash" size={JOURNAL.trashIconSize} color={COLORS.muted} />
@@ -277,20 +270,14 @@ export default function JournalScreen() {
         </View>
       </ScrollView>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="New journal entry"
-        accessibilityState={{ disabled: !available }}
-        disabled={!available}
-        style={[
-          styles.newButton,
-          { bottom: tabBarSpace + JOURNAL.newButtonAboveBar },
-          !available && styles.disabled,
-        ]}
-        onPress={() => router.push('/journal-entry')}
-      >
-        <Icon name="plus" size={JOURNAL.plusIconSize} color={COLORS.white} />
-      </Pressable>
+      <View style={[styles.newButton, { bottom: tabBarSpace + JOURNAL.newButtonAboveBar }]}>
+        <RoundArrowButton
+          icon="plus"
+          accessibilityLabel="New journal entry"
+          disabled={!available}
+          onPress={() => router.push('/journal-entry')}
+        />
+      </View>
     </View>
   );
 }
@@ -301,19 +288,18 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   content: {
-    paddingHorizontal: SPACING.screenX,
+    paddingHorizontal: SPACE.screen,
   },
   title: {
-    ...TYPE.title,
     color: COLORS.text,
   },
   subtitle: {
-    ...TYPE.subtitle,
+    ...TYPE_ROLES.bodySmall,
     marginTop: JOURNAL.subtitleGap,
     color: COLORS.muted,
   },
   notice: {
-    ...TYPE.subtitle,
+    ...TYPE_ROLES.bodySmall,
     marginTop: JOURNAL.noticeMarginTop,
     color: COLORS.blush,
   },
@@ -323,20 +309,20 @@ const styles = StyleSheet.create({
     padding: JOURNAL.cardPadding,
     borderRadius: RADIUS.card,
     borderWidth: 1,
-    borderColor: GLASS.border,
-    backgroundColor: GLASS.fill,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
   },
   stateTitle: {
-    ...TYPE.sectionHeading,
+    ...TYPE_ROLES.h3,
     color: COLORS.text,
   },
   stateBody: {
-    ...TYPE.aboutBody,
+    ...TYPE_ROLES.bodySmall,
     marginTop: JOURNAL.previewMarginTop,
     color: COLORS.muted,
   },
   actionNotice: {
-    ...TYPE.subtitle,
+    ...TYPE_ROLES.bodySmall,
     marginTop: JOURNAL.noticeMarginTop,
     color: COLORS.muted,
   },
@@ -345,47 +331,20 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: JOURNAL.cardGap,
   },
-  inGroup: {
-    marginTop: 0,
-  },
-  secondaryButton: {
-    borderWidth: 1,
-    borderColor: GLASS.border,
-    backgroundColor: GLASS.fill,
-  },
-  secondaryText: {
-    color: COLORS.text,
-  },
-  retryButton: {
-    minHeight: BUTTON.height,
-    marginTop: JOURNAL.cardPadding,
-    paddingVertical: BUTTON.paddingY,
-    paddingHorizontal: SPACING.screenX,
-    alignSelf: 'flex-start',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accent,
-  },
-  retryText: {
-    ...TYPE.button,
-    color: COLORS.onAccent,
-  },
   // A text-only button with a full 44px tap area.
   textButton: {
-    minHeight: 44,
+    minHeight: TAP_TARGET,
     marginTop: JOURNAL.previewMarginTop,
     justifyContent: 'center',
     alignSelf: 'flex-start',
   },
   textButtonText: {
-    ...TYPE.button,
-    textAlign: 'left',
+    ...TYPE_ROLES.label,
     color: COLORS.text,
     textDecorationLine: 'underline',
   },
   empty: {
-    ...TYPE.body,
+    ...TYPE_ROLES.body,
     marginTop: JOURNAL.listMarginTop,
     color: COLORS.muted,
   },
@@ -401,8 +360,11 @@ const styles = StyleSheet.create({
     padding: JOURNAL.cardPadding,
     borderRadius: RADIUS.card,
     borderWidth: 1,
-    borderColor: WHITE_ALPHA.faintBorder,
+    borderColor: COLORS.border,
     backgroundColor: COLORS.surface,
+  },
+  cardPressed: {
+    backgroundColor: COLORS.raised,
   },
   cardBody: {
     flex: 1,
@@ -410,19 +372,26 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
   },
   cardDate: {
-    ...TYPE.entryDate,
+    ...TYPE_ROLES.overline,
     color: COLORS.blush,
   },
   cardText: {
-    ...TYPE.entryText,
+    ...TYPE_ROLES.body,
     marginTop: JOURNAL.previewMarginTop,
     color: COLORS.text,
   },
+  // A full 44pt tap area, pulled into the card's corner so the icon lines
+  // up with the padding.
   trash: {
-    width: JOURNAL.trashButton,
-    height: JOURNAL.trashButton,
+    width: TAP_TARGET,
+    height: TAP_TARGET,
+    margin: -JOURNAL.trashInset,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: TAP_TARGET / 2,
+  },
+  trashPressed: {
+    backgroundColor: COLORS.raised,
   },
   footer: {
     marginTop: JOURNAL.footerMarginTop,
@@ -432,23 +401,11 @@ const styles = StyleSheet.create({
     gap: JOURNAL.footerGap,
   },
   footerText: {
-    ...TYPE.caption,
+    ...TYPE_ROLES.caption,
     color: COLORS.muted,
   },
   newButton: {
     position: 'absolute',
-    right: JOURNAL.newButtonRight,
-    width: JOURNAL.newButton,
-    height: JOURNAL.newButton,
-    borderRadius: JOURNAL.newButton / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: GLASS.border,
-    backgroundColor: GLASS.fill,
-    ...SHADOW.floatingButton,
-  },
-  disabled: {
-    opacity: DISABLED_OPACITY,
+    right: SPACE.screen,
   },
 });

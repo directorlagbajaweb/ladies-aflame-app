@@ -20,7 +20,7 @@ import { setUpNotificationDisplay } from "@/services/notifications";
 import { readKey } from "@/services/storage";
 import { FlameReveal, type FlameRevealRequest } from "@/components/FlameReveal";
 import { MessageScreen } from "@/components/MessageScreen";
-import { COLORS, FONT_FAMILY, MESSAGE, TYPE } from "@/constants/theme";
+import { COLORS, FONT_FAMILY, MESSAGE, TYPE_ROLES } from "@/constants/theme";
 
 // Keep the splash screen up until launch work and fonts have finished.
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -129,7 +129,7 @@ export default function RootLayout() {
       >
         <Stack.Protected guard={onboarded} redirectTo="/onboarding">
           <Stack.Screen name="(tabs)" />
-          {/* Outside the tabs, so the floating bar never shows on these. */}
+          {/* Outside the tabs, so the tab bar never shows on these. */}
           <Stack.Screen name="journal-entry" />
           <Stack.Screen name="read/[book]/index" />
           <Stack.Screen name="read/[book]/[chapter]" />
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
 
 const errorStyles = StyleSheet.create({
   devMessage: {
-    ...TYPE.caption,
+    ...TYPE_ROLES.caption,
     marginTop: MESSAGE.bodyMarginTop,
     color: COLORS.blush,
     textAlign: "center",

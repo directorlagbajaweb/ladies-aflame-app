@@ -12,22 +12,22 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
-import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/Icon';
+import { LogoMark } from '@/components/LogoMark';
+import { PillButton } from '@/components/PillButton';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { SectionHeader } from '@/components/SectionHeader';
 import {
   ABOUT,
-  BUTTON,
+  BLOCK,
   COLORS,
-  GLASS,
+  FIELD,
   LARGE_TEXT,
-  PROFILE,
   RADIUS,
   REMINDERS,
-  SEARCH,
   SPACE,
-  SPACING,
   STACK_SCREEN,
-  TYPE,
+  TYPE_ROLES,
 } from '@/constants/theme';
 import { BIBLE_INDEX } from '@/content/bible/bible';
 import { DAYS_IN_YEAR } from '@/content/devotionals';
@@ -45,26 +45,23 @@ export default function AboutScreen() {
   return (
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top, paddingBottom: insets.bottom + STACK_SCREEN.bottomGap },
-      ]}
+      contentContainerStyle={{ paddingBottom: insets.bottom + STACK_SCREEN.bottomGap }}
     >
-      <BackButton fallback="/profile" />
-      <Text style={styles.title} accessibilityRole="header">
-        About
-      </Text>
-
-      <View style={styles.app}>
-        <Text style={styles.appName}>Ladies Aflame</Text>
-        <Text style={styles.muted}>Burning for Christ</Text>
-        <Text style={styles.muted}>Ladies Aflame Ministry © 2027</Text>
+      <ScreenHeader title="About" fallback="/profile" />
+      <View style={styles.content}>
+      <View style={styles.card}>
+        <LogoMark height={ABOUT.logoHeight} />
+        <View style={styles.app}>
+          <Text style={styles.appName}>Ladies Aflame</Text>
+          <Text style={styles.muted}>Burning for Christ</Text>
+          <Text style={styles.muted}>Ladies Aflame Ministry © 2027</Text>
+        </View>
       </View>
 
-      <Text style={styles.section} accessibilityRole="header">
-        Scripture
-      </Text>
-      <View style={styles.sectionBody}>
+      <View style={styles.section}>
+        <SectionHeader title="Scripture" />
+      </View>
+      <View style={[styles.card, styles.sectionBody]}>
         <Text style={styles.body}>{notice.title}</Text>
         <Text style={styles.body}>{notice.credit}</Text>
         <Text style={styles.muted}>Source: {source.page}</Text>
@@ -83,6 +80,7 @@ export default function AboutScreen() {
       {__DEV__ && <DevResetOnboarding />}
       {__DEV__ && <DevPreviewDay />}
       {__DEV__ && <DevGallery />}
+      </View>
     </ScrollView>
   );
 }
@@ -91,7 +89,11 @@ export default function AboutScreen() {
 function DevResetOnboarding() {
   const { resetOnboarding } = useOnboarding();
   return (
-    <Pressable accessibilityRole="button" style={styles.devRow} onPress={resetOnboarding}>
+    <Pressable
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.devRow, pressed && styles.pressed]}
+      onPress={resetOnboarding}
+    >
       <Text style={styles.devText}>Show onboarding again (development only)</Text>
     </Pressable>
   );
@@ -103,7 +105,7 @@ function DevGallery() {
   return (
     <Pressable
       accessibilityRole="button"
-      style={[styles.devRow, styles.devRowNext]}
+      style={({ pressed }) => [styles.devRow, styles.devRowNext, pressed && styles.pressed]}
       onPress={() => router.push('/dev-gallery')}
     >
       <Text style={styles.devText}>Component gallery (development only)</Text>
@@ -121,7 +123,7 @@ function DevPreviewDay() {
     <>
       <Pressable
         accessibilityRole="button"
-        style={[styles.devRow, styles.devRowNext]}
+        style={({ pressed }) => [styles.devRow, styles.devRowNext, pressed && styles.pressed]}
         onPress={() => setOpen(true)}
       >
         <Text style={styles.devText}>Preview a day (development only)</Text>
@@ -203,23 +205,20 @@ function DevPreviewSheet({ current, onClose }: { current: number | null; onClose
         </Text>
 
         <View style={[styles.sheetButtons, stacked && styles.sheetButtonsStacked]}>
-          <Pressable
-            accessibilityRole="button"
-            style={[styles.sheetButton, !stacked && styles.sheetButtonInRow, styles.todayButton]}
+          <PillButton
+            label="Use today"
+            variant="secondary"
+            style={!stacked && styles.sheetButtonInRow}
             onPress={() => {
               setPreviewDay(null);
               onClose();
             }}
-          >
-            <Text style={[styles.sheetButtonText, styles.todayText]}>Use today</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            style={[styles.sheetButton, !stacked && styles.sheetButtonInRow, styles.showButton]}
+          />
+          <PillButton
+            label="Show day"
+            style={!stacked && styles.sheetButtonInRow}
             onPress={show}
-          >
-            <Text style={[styles.sheetButtonText, styles.showText]}>Show day</Text>
-          </Pressable>
+          />
         </View>
       </View>
     </View>
@@ -232,54 +231,59 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   content: {
-    paddingHorizontal: SPACING.screenX,
+    paddingTop: STACK_SCREEN.contentTop,
+    paddingHorizontal: SPACE.screen,
   },
-  title: {
-    ...TYPE.title,
-    marginTop: STACK_SCREEN.titleGap,
-    color: COLORS.text,
+  card: {
+    padding: ABOUT.cardPadding,
+    gap: ABOUT.cardGap,
+    borderRadius: RADIUS.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
   },
   app: {
-    marginTop: ABOUT.appMarginTop,
     gap: ABOUT.lineGap,
   },
   appName: {
-    ...TYPE.prayerTitle,
+    ...TYPE_ROLES.h2,
     color: COLORS.text,
   },
   section: {
-    ...TYPE.sectionHeading,
     marginTop: ABOUT.sectionMarginTop,
-    color: COLORS.text,
   },
   sectionBody: {
     marginTop: ABOUT.sectionGap,
-    gap: ABOUT.sectionGap,
   },
   body: {
-    ...TYPE.aboutBody,
+    ...TYPE_ROLES.body,
     color: COLORS.text,
   },
   muted: {
-    ...TYPE.subtitle,
+    ...TYPE_ROLES.bodySmall,
     color: COLORS.muted,
   },
+  pressed: {
+    backgroundColor: COLORS.raised,
+  },
   devRow: {
-    minHeight: PROFILE.rowHeight,
+    minHeight: ABOUT.devRowHeight,
     marginTop: ABOUT.sectionMarginTop,
-    paddingHorizontal: PROFILE.rowPaddingX,
+    paddingHorizontal: ABOUT.cardPadding,
+    paddingVertical: ABOUT.sectionGap,
     justifyContent: 'center',
+    gap: ABOUT.lineGap,
     borderRadius: RADIUS.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     backgroundColor: COLORS.surface,
   },
   devText: {
-    ...TYPE.profileRow,
+    ...TYPE_ROLES.label,
     color: COLORS.blush,
   },
   devRowNext: {
     marginTop: ABOUT.sectionGap,
-    paddingVertical: ABOUT.sectionGap,
-    gap: ABOUT.lineGap,
   },
   // TEMP DEV preview sheet: the same parts as the reminder time sheet.
   backdrop: {
@@ -289,33 +293,34 @@ const styles = StyleSheet.create({
   },
   sheet: {
     paddingTop: REMINDERS.sheetPaddingTop,
-    paddingHorizontal: SPACING.screenX,
-    borderTopLeftRadius: RADIUS.card,
-    borderTopRightRadius: RADIUS.card,
+    paddingHorizontal: SPACE.screen,
+    borderTopLeftRadius: RADIUS.sheet,
+    borderTopRightRadius: RADIUS.sheet,
     borderWidth: 1,
     borderBottomWidth: 0,
     borderColor: COLORS.border,
     backgroundColor: COLORS.surface,
   },
   sheetTitle: {
-    ...TYPE.sectionHeading,
+    ...TYPE_ROLES.h3,
     color: COLORS.text,
     textAlign: 'center',
   },
   fieldLabel: {
-    ...TYPE.subtitle,
+    ...TYPE_ROLES.bodySmall,
     marginTop: REMINDERS.columnsMarginTop,
     marginBottom: ABOUT.lineGap * 2,
     color: COLORS.text,
   },
+  // The search pill's look, as a number field.
   field: {
-    ...TYPE.searchInput,
-    minHeight: SEARCH.fieldHeight,
-    paddingHorizontal: SEARCH.fieldPaddingLeft,
+    ...TYPE_ROLES.input,
+    minHeight: BLOCK.searchPillHeight,
+    paddingHorizontal: BLOCK.searchPaddingX,
     borderRadius: RADIUS.pill,
     borderWidth: 1,
-    borderColor: GLASS.border,
-    backgroundColor: GLASS.fill,
+    borderColor: FIELD.border,
+    backgroundColor: FIELD.fill,
     color: COLORS.text,
   },
   fieldNote: {
@@ -334,30 +339,6 @@ const styles = StyleSheet.create({
   },
   sheetButtonInRow: {
     flex: 1,
-  },
-  sheetButton: {
-    minHeight: BUTTON.height,
-    paddingVertical: BUTTON.paddingY,
-    borderRadius: RADIUS.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  todayButton: {
-    borderWidth: 1,
-    borderColor: GLASS.border,
-    backgroundColor: GLASS.fill,
-  },
-  showButton: {
-    backgroundColor: COLORS.accent,
-  },
-  sheetButtonText: {
-    ...TYPE.button,
-  },
-  todayText: {
-    color: COLORS.text,
-  },
-  showText: {
-    color: COLORS.onAccent,
   },
   privacy: {
     marginTop: ABOUT.sectionMarginTop,
