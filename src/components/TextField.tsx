@@ -20,7 +20,7 @@ type Props = Omit<TextInputProps, 'style' | 'secureTextEntry' | 'onFocus' | 'onB
   state: FieldState;
   /** Shown under the field while it is invalid. */
   error?: string | null;
-  /** A quiet line under the field ("Your name can't be changed later"). */
+  /** A quiet line under the field ("At least 8 characters."). */
   hint?: string;
   /** A password: hidden, with a Show/Hide button. */
   password?: boolean;

@@ -11,6 +11,7 @@ import {
   type AuthProblem,
   type ResetRequestResult,
 } from '@/content/account/errors';
+import { decideAfterDelete } from '@/content/account/deleteAccount';
 import { profileAction } from '@/content/account/gate';
 import { checkName } from '@/content/account/validation';
 import { clearCachedName, loadCachedName, saveCachedName } from '@/services/profileCache';
@@ -61,6 +62,8 @@ type AuthContextValue = {
   /** True once the session and the "Maybe later" choice have been read. */
   loaded: boolean;
   userId: string | null;
+  /** The signed-in account's email, for Profile. */
+  email: string | null;
   firstName: string | null;
   /** "Maybe later" was chosen. */
   guest: boolean;
@@ -94,6 +97,17 @@ type AuthContextValue = {
   /** A new password was just saved: Home says so once. */
   passwordChanged: boolean;
   clearPasswordChanged: () => void;
+  /**
+   * Deletes the account on the server (delete_my_account), then signs out
+   * here and clears the account's data on this phone: the cached name and
+   * any sign-up or reset in progress. The journal, the streak on this phone
+   * and reminders stay. On any failure nothing here changes.
+   */
+  deleteAccount: () => Promise<ActionResult>;
+  /** The account was just deleted: Sign up says so. */
+  accountDeleted: boolean;
+  /** From "Maybe later" to Sign up or Log in (Profile's Create your account card). */
+  startAccount: (screen: 'signUp' | 'logIn') => Promise<void>;
   /**
    * TEMP DEV: forgets "Maybe later", so Sign up shows again after onboarding.
    * Doesn't sign out. Used only by the development-only onboarding reset.
@@ -135,10 +149,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // TEMP DEV: set by resetMaybeLater, so a launch read finishing later can't bring it back.
   const guestReset = useRef(false);
   const [signedOutElsewhere, setSignedOutElsewhere] = useState(false);
-  const [recoveryCancelled, setRecoveryCancelled] = useState(false);
+  const [logInFirst, setLogInFirst] = useState(false);
   const [pendingRecovery, setPendingRecovery] = useState<PendingRecovery | null>(null);
   const [recoveryPending, setRecoveryPending] = useState(false);
   const [passwordChanged, setPasswordChanged] = useState(false);
+  const [accountDeleted, setAccountDeleted] = useState(false);
   // Set just before this app signs out, so that sign-out isn't taken for one
   // that happened elsewhere.
   const localSignOut = useRef(false);
@@ -178,7 +193,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         hadSession.current = true;
         localSignOut.current = false;
         setSignedOutElsewhere(false);
-        setRecoveryCancelled(false);
+        setLogInFirst(false);
+        setAccountDeleted(false);
       } else if (event === 'SIGNED_OUT') {
         if (localSignOut.current) localSignOut.current = false;
         else if (hadSession.current) setSignedOutElsewhere(true);
@@ -315,6 +331,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [pendingSignUp]);
 
   const chooseMaybeLater = useCallback(async () => {
+    setAccountDeleted(false);
+    setLogInFirst(false);
     try {
       await AsyncStorage.setItem(GUEST_KEY, 'true');
     } catch {
@@ -371,7 +389,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logOut = useCallback(async () => {
     await signOutHere();
     setSignedOutElsewhere(false);
-    setRecoveryCancelled(false);
+    setLogInFirst(false);
     setFirstName(null);
     await clearCachedName();
   }, [signOutHere]);
@@ -443,10 +461,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signOutHere();
     setRecoveryPending(false);
     setPendingRecovery(null);
-    setRecoveryCancelled(true);
+    setLogInFirst(true);
   }, [signOutHere]);
 
   const clearPasswordChanged = useCallback(() => setPasswordChanged(false), []);
+
+  const deleteAccount = useCallback<AuthContextValue['deleteAccount']>(async () => {
+    if (!supabase) return { ok: false, problem: notConfigured };
+    let error: unknown = null;
+    try {
+      ({ error } = await supabase.rpc('delete_my_account'));
+    } catch (thrown) {
+      error = thrown;
+    }
+    const decision = decideAfterDelete(error);
+    if (decision.kind === 'kept') return { ok: false, problem: decision.problem };
+    // Deleted. First, so Sign up opens with the banner.
+    setAccountDeleted(true);
+    // The server has already ended the session; this removes it here.
+    await signOutHere();
+    signUpName.current = null;
+    setFirstName(null);
+    setPendingSignUp(null);
+    setPendingRecovery(null);
+    setRecoveryPending(false);
+    setWelcomePending(false);
+    setSignedOutElsewhere(false);
+    setLogInFirst(false);
+    setPasswordChanged(false);
+    await clearCachedName();
+    return { ok: true };
+  }, [signOutHere]);
+
+  const startAccount = useCallback<AuthContextValue['startAccount']>(async (screen) => {
+    setLogInFirst(screen === 'logIn');
+    setAccountDeleted(false);
+    // No longer a guest: the guard opens Sign up or Log in. "Maybe later"
+    // there brings the guest choice back.
+    setGuest(false);
+    try {
+      await AsyncStorage.removeItem(GUEST_KEY);
+    } catch {
+      // The guest choice may return on the next launch.
+    }
+  }, []);
 
   // TEMP DEV: see startOverForDev in AuthContextValue.
   const startOverForDev = useCallback(async () => {
@@ -456,7 +514,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setPendingRecovery(null);
     setRecoveryPending(false);
     setSignedOutElsewhere(false);
-    setRecoveryCancelled(false);
+    setLogInFirst(false);
     setWelcomePending(false);
     setFirstName(null);
     await clearCachedName();
@@ -475,6 +533,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status,
       loaded: guestRead && status !== 'loading',
       userId,
+      email: user?.email ?? null,
       firstName,
       guest,
       welcomePending,
@@ -487,7 +546,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logIn,
       logOut,
       signedOutElsewhere,
-      preferLogIn: signedOutElsewhere || recoveryCancelled,
+      preferLogIn: signedOutElsewhere || logInFirst,
       pendingRecovery,
       recoveryPending,
       requestPasswordReset,
@@ -497,6 +556,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cancelRecovery,
       passwordChanged,
       clearPasswordChanged,
+      deleteAccount,
+      accountDeleted,
+      startAccount,
       resetMaybeLater,
       startOverForDev,
     }),
@@ -504,6 +566,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status,
       guestRead,
       userId,
+      user?.email,
       firstName,
       guest,
       welcomePending,
@@ -516,7 +579,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logIn,
       logOut,
       signedOutElsewhere,
-      recoveryCancelled,
+      logInFirst,
       pendingRecovery,
       recoveryPending,
       requestPasswordReset,
@@ -526,6 +589,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cancelRecovery,
       passwordChanged,
       clearPasswordChanged,
+      deleteAccount,
+      accountDeleted,
+      startAccount,
       resetMaybeLater,
       startOverForDev,
     ]

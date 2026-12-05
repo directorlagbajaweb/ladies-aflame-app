@@ -51,6 +51,8 @@ export const COLORS = {
   success: '#7EDDA6',
   // The same on the account screens' white card.
   errorOnLight: '#B3261E',
+  // The red Delete account button (errorOnLight) while pressed: darker, on white.
+  dangerPressed: '#8F1E18',
   successOnLight: '#1E7A46',
   // The account card's field and code box edges: the lightest neutral grey
   // that still reaches 3:1 on white, so the boxes can be seen.

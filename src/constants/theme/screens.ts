@@ -67,6 +67,16 @@ export const PROFILE = {
   rowIconSize: 18,
   chevronSize: 16,
   footerMarginTop: 20,
+  // Signed in: the Account card (initial, name, email) with Log out, and the
+  // quiet Delete account row under the list.
+  accountMarginTop: 16,
+  accountAvatar: 56,
+  accountGap: 14,
+  deleteMarginTop: 12,
+  // Maybe later: the Create your account card (white).
+  guestCardMarginTop: 20,
+  guestCardPadding: 20,
+  guestCardGap: 8,
 };
 
 // About screen: the app card, the Scripture credit, privacy lines and the

@@ -90,6 +90,11 @@ const textPairs: [string, string, string[]][] = [
   ['links on the account card', COLORS.accentOnLight, ON.white],
   ['pressed links on the account card', COLORS.accentOnLight, ON.whitePressed],
   ['link prefix on the account card, pressed', COLORS.ink, ON.whitePressed],
+  ['white label on the red Delete account button', COLORS.white, [COLORS.errorOnLight]],
+  ['white label on the red button, pressed', COLORS.white, [COLORS.dangerPressed]],
+  ['Delete account row (error) on the Profile card', COLORS.error, ON.surface],
+  ['Delete account row (error) on the Profile card, pressed', COLORS.error, ON.raised],
+  ['email (muted) on the Profile card', COLORS.muted, ON.surface],
 ];
 
 const shapePairs: [string, string, string[]][] = [
@@ -123,6 +128,8 @@ const shapePairs: [string, string, string[]][] = [
   ['valid check and success banner edge on the account card', COLORS.successOnLight, ON.white],
   ['info banner edge and icon on the account card', COLORS.accentOnLight, ON.white],
   ['offline icon and eye icon on the account card', COLORS.inkMuted, ON.white],
+  ['red Delete account button on the white sheet', COLORS.errorOnLight, ON.white],
+  ['red button, pressed, on the white sheet', COLORS.dangerPressed, ON.white],
 ];
 
 describe('theme contrast', () => {

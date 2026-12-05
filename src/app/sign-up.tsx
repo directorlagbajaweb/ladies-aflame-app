@@ -9,6 +9,7 @@ import { PillButton } from '@/components/PillButton';
 import { TextField } from '@/components/TextField';
 import { TextLink } from '@/components/TextLink';
 import { ACCOUNT, COLORS, TYPE_ROLES } from '@/constants/theme';
+import { DELETE_MESSAGES } from '@/content/account/deleteAccount';
 import { PROBLEMS, type AuthProblem } from '@/content/account/errors';
 import {
   checkEmail,
@@ -34,7 +35,7 @@ type Field = 'name' | 'email' | 'password';
  */
 export default function SignUpScreen() {
   const router = useRouter();
-  const { configured, signUp, chooseMaybeLater } = useAuth();
+  const { configured, signUp, chooseMaybeLater, accountDeleted } = useAuth();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -108,8 +109,9 @@ export default function SignUpScreen() {
 
   return (
     <AccountScreen title="Create your account" subtitle="Keep your streak safe on any phone.">
-      {(!configured || problem) && (
+      {(!configured || problem || accountDeleted) && (
         <View style={styles.banners}>
+          {accountDeleted && !problem && <Banner kind="success" message={DELETE_MESSAGES.deleted} />}
           {!configured && <Banner kind="error" message={PROBLEMS.notConfigured} />}
           {problem && (
             <Banner
@@ -125,7 +127,6 @@ export default function SignUpScreen() {
         <TextField
           ref={nameRef}
           label="First name"
-          hint="Your name can't be changed later."
           value={name}
           onChangeText={change('name', setName)}
           state={stateOf('name')}

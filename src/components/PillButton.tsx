@@ -21,8 +21,12 @@ import {
 
 type Props = Omit<PressableProps, 'style' | 'children'> & {
   label: string;
-  /** primary: the accent button people should want to tap. secondary: quiet, in the card colours. */
-  variant?: 'primary' | 'secondary';
+  /**
+   * primary: the accent button people should want to tap. secondary: quiet,
+   * in the card colours. danger: red with a white label, for a step that
+   * can't be undone (Delete account), on white.
+   */
+  variant?: 'primary' | 'secondary' | 'danger';
   /** Development gallery only: shows the pressed look. */
   showPressed?: boolean;
   /**
@@ -49,6 +53,10 @@ export function PillButton({
   ...pressable
 }: Props) {
   const primary = variant === 'primary';
+  const danger = variant === 'danger';
+  const look = danger ? styles.danger : primary ? styles.primary : styles.secondary;
+  const pressedLook = danger ? styles.dangerPressed : primary ? styles.primaryPressed : styles.secondaryPressed;
+  const labelLook = danger ? styles.dangerLabel : primary ? styles.primaryLabel : styles.secondaryLabel;
   return (
     <Pressable
       accessibilityRole="button"
@@ -62,21 +70,21 @@ export function PillButton({
       disabled={disabled || loading}
       style={({ pressed }) => [
         styles.button,
-        primary ? styles.primary : styles.secondary,
-        (pressed || showPressed) && !disabled && (primary ? styles.primaryPressed : styles.secondaryPressed),
+        look,
+        (pressed || showPressed) && !disabled && pressedLook,
         disabled && styles.disabled,
         style,
       ]}
     >
       {/* The label stays (hidden) while loading, so the button keeps its size. */}
       <Text
-        style={[styles.label, primary ? styles.primaryLabel : styles.secondaryLabel, loading && styles.hidden]}
+        style={[styles.label, labelLook, loading && styles.hidden]}
       >
         {label}
       </Text>
       {loading && (
         <View style={styles.spinner} pointerEvents="none">
-          <ActivityIndicator color={primary ? COLORS.onAccent : COLORS.text} />
+          <ActivityIndicator color={danger ? COLORS.white : primary ? COLORS.onAccent : COLORS.text} />
         </View>
       )}
     </Pressable>
@@ -107,6 +115,12 @@ const styles = StyleSheet.create({
   secondaryPressed: {
     backgroundColor: COLORS.raised,
   },
+  danger: {
+    backgroundColor: COLORS.errorOnLight,
+  },
+  dangerPressed: {
+    backgroundColor: COLORS.dangerPressed,
+  },
   // Dimmed, and no glow: nothing to want to tap.
   disabled: {
     opacity: DISABLED_OPACITY,
@@ -130,5 +144,8 @@ const styles = StyleSheet.create({
   },
   secondaryLabel: {
     color: COLORS.text,
+  },
+  dangerLabel: {
+    color: COLORS.white,
   },
 });

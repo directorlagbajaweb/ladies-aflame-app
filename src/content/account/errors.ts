@@ -21,6 +21,9 @@ export type AuthProblemKind =
   | 'emailNotConfirmed'
   | 'samePassword'
   | 'resetExpired'
+  | 'deleteFailed'
+  | 'deleteUnavailable'
+  | 'logInAgain'
   | 'unknown';
 
 export type AuthProblem = {
