@@ -2,7 +2,7 @@
 import "@/utils/releaseConsole";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Stack, useRouter, type ErrorBoundaryProps } from "expo-router";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Linking from "expo-linking";
@@ -18,6 +18,7 @@ import { useNotificationTaps } from "@/hooks/useNotificationTaps";
 import { useReminderSync } from "@/hooks/useReminderSync";
 import { setUpNotificationDisplay } from "@/services/notifications";
 import { readKey } from "@/services/storage";
+import { FlameReveal, type FlameRevealRequest } from "@/components/FlameReveal";
 import { MessageScreen } from "@/components/MessageScreen";
 import { COLORS, FONT_FAMILY, MESSAGE, TYPE } from "@/constants/theme";
 
@@ -61,6 +62,8 @@ export const unstable_settings = {
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
   const [onboarded, setOnboarded] = useState(false);
+  // Light your flame's ending: the fire or glow, faded away over Home.
+  const [reveal, setReveal] = useState<FlameRevealRequest | null>(null);
   // On a font error we carry on: text falls back to the system font.
   const [fontsLoaded, fontError] = useFonts(FONTS);
   const fontsDone = fontsLoaded || fontError !== null;
@@ -82,7 +85,9 @@ export default function RootLayout() {
   useReminderSync(appShown);
   useNotificationTaps(appShown);
 
-  const completeOnboarding = useCallback(async () => {
+  const completeOnboarding = useCallback(async (request?: FlameRevealRequest) => {
+    // First, so the fire is drawn here before the onboarding screen goes.
+    if (request) setReveal(request);
     try {
       await AsyncStorage.setItem(ONBOARDED_KEY, "true");
     } catch {
@@ -98,8 +103,11 @@ export default function RootLayout() {
     } catch {
       // The guard still flips below; the flag returns on the next launch.
     }
+    setReveal(null);
     setOnboarded(false);
   }, []);
+
+  const endReveal = useCallback(() => setReveal(null), []);
 
   const onboardingContext = useMemo(
     () => ({ completeOnboarding, resetOnboarding }),
@@ -110,6 +118,7 @@ export default function RootLayout() {
 
   return (
     <OnboardingContext.Provider value={onboardingContext}>
+      <View style={styles.root}>
       {/*
         SDK 58: a failing guard redirects instead of removing the screen, and
         when a guard flips off, that screen's history is dropped. So finishing
@@ -136,6 +145,8 @@ export default function RootLayout() {
           <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
         </Stack.Protected>
       </Stack>
+      {reveal && <FlameReveal {...reveal} ready={onboarded} onDone={endReveal} />}
+      </View>
     </OnboardingContext.Provider>
   );
 }
@@ -179,6 +190,13 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
     </MessageScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+});
 
 const errorStyles = StyleSheet.create({
   devMessage: {

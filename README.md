@@ -52,7 +52,7 @@ src/
 ├── app/                        # expo-router screens
 │   ├── _layout.tsx             # root stack, fonts, onboarding guard, error screen
 │   ├── +not-found.tsx          # "This page isn't here" for unknown addresses
-│   ├── onboarding.tsx          # first-launch onboarding (three slides)
+│   ├── onboarding.tsx          # first-launch onboarding: three slides, then Light your flame
 │   ├── (tabs)/                 # the five tabs, with the floating glass tab bar
 │   │   ├── _layout.tsx
 │   │   ├── index.tsx           # Home
@@ -67,7 +67,9 @@ src/
 │   ├── reminders.tsx           # reminder setting and time picker
 │   └── about.tsx
 ├── components/                 # shared parts: tab bar, icons, logo, back button,
-│                               # message screen (not-found and error), time picker
+│                               # message screen (not-found and error), time picker,
+│                               # the Light your flame fire (FlameTakeover, a Skia
+│                               # shader; none on web) and FlameReveal
 ├── constants/
 │   ├── theme.ts                # all colours, sizes and type styles
 │   ├── theme.test.ts           # contrast checks for the theme colours
@@ -96,6 +98,12 @@ src/
   with a screen reader on, Home's verse carousel becomes a vertical stack, and
   its two info cards stack (also under 360pt wide). Long verses step down in
   size (`src/utils/homeLayout.ts`).
+- Light your flame (end of onboarding): holding the button for 3 seconds
+  raises a Skia fire over the screen (`src/content/flame.ts`,
+  `src/components/flame.sksl.ts`). Flash safety: brightness only rises while
+  holding, no part moves faster than 2 Hz (`flame.test.ts`), and the colours
+  are pink, peach and gold. With Reduce Motion, a screen reader, or on web it
+  is a tap with a soft glow instead.
 - Journal: entries that can't be decrypted (for example after a restore from a
   backup) are counted and kept, never deleted silently; the Journal tab offers
   to delete only those. A storage error shows "Couldn't load your journal".

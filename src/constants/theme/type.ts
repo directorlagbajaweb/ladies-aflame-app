@@ -82,8 +82,6 @@ export const TYPE = {
   streakNumber: { ...FACE.heading, ...size(28) },
   profileRow: { ...FACE.label, ...size(15) },
   aboutBody: { ...FACE.body, ...size(15, 22) },
-  onboardingHeadline: { ...FACE.heading, ...size(28), letterSpacing: -0.5 },
-  onboardingBody: { ...FACE.body, ...size(16, 24) },
   // A single-line field: a line height there moves the text off-centre on
   // iOS, and the field's own minimum height gives it room.
   searchInput: { ...FACE.label, fontSize: 16 },

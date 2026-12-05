@@ -17,11 +17,6 @@ export const PRAYER = {
   timesMarginTop: 6,
   // Between the prayer's paragraphs.
   paragraphGap: 16,
-  // The onboarding orb (onboarding.tsx) until onboarding is restyled.
-  orbPadding: 13,
-  orbRingInset: 25,
-  // Top highlight and drop shadow around the orb.
-  orbShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), 0 20px 52px rgba(0,0,0,0.26)',
 };
 
 // Journal list measurements, from the design.
@@ -211,21 +206,15 @@ export const MESSAGE = {
 
 // Onboarding: three slides, same layout on each.
 export const ONBOARDING = {
-  screenPaddingTop: 14,
-  bottomGap: 24,
-  brandGap: 10,
-  // Below this screen height the orb shrinks so everything fits.
-  smallScreenHeight: 700,
-  orbSize: 200,
-  orbSizeSmall: 160,
-  // Icon size as a share of the orb (70px in a 200px orb, as on Prayer).
-  orbIconRatio: 0.35,
-  contentPaddingY: 24,
-  headlineMarginTop: 32,
-  bodyMarginTop: 12,
-  dotSize: 8,
-  dotGap: 8,
-  buttonMarginTop: 24,
+  // Above the heading on slide 2, under the safe area (its image is at the bottom).
+  textTop: 32,
+  // Slide 2: at least this between the text and the image below it.
+  imageGapMin: 24,
+  // Slide 2: the bottom share of the image that fades into the base.
+  imageFadeShare: 0.3,
+  // Light your flame: the optional ember image above the heading.
+  emberSize: 140,
+  // The fade between steps; none with Reduce Motion on.
   fadeMs: 220,
 };
 
