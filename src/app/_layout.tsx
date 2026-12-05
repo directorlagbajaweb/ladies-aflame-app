@@ -16,12 +16,18 @@ import { Inter_800ExtraBold } from "@expo-google-fonts/inter/800ExtraBold";
 import { Inter_400Regular_Italic } from "@expo-google-fonts/inter/400Regular_Italic";
 
 import { ONBOARDED_KEY, OnboardingContext } from "@/context/OnboardingContext";
+import { useNotificationTaps } from "@/hooks/useNotificationTaps";
+import { useReminderSync } from "@/hooks/useReminderSync";
+import { setUpNotificationDisplay } from "@/services/notifications";
 import { readKey } from "@/services/storage";
 import { MessageScreen } from "@/components/MessageScreen";
 import { COLORS, FONT_FAMILY, MESSAGE, TYPE } from "@/constants/theme";
 
 // Keep the splash screen up until launch work and fonts have finished.
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// Daily reminders show even while the app is open. Set once, as early as possible.
+setUpNotificationDisplay();
 
 // All the Inter weights the design uses, registered as one family so text
 // picks a face with `fontWeight`.
@@ -73,6 +79,12 @@ export default function RootLayout() {
   useEffect(() => {
     if (ready && fontsDone) SplashScreen.hideAsync().catch(() => {});
   }, [ready, fontsDone]);
+
+  // Reminders: keep the next 30 days planned, and open Read from a tap. Only
+  // once onboarded (the Reminders screen is behind onboarding) and on screen.
+  const appShown = ready && fontsDone && onboarded;
+  useReminderSync(appShown);
+  useNotificationTaps(appShown);
 
   const completeOnboarding = useCallback(async () => {
     try {

@@ -3,8 +3,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 /*
  * Daily reminder settings: on or off, and a time of day.
  *
- * This only stores the choice. Nothing is scheduled yet.
- * The settings are not sensitive, so they are stored unencrypted in
+ * This only stores the choice; reminderControl.ts keeps the scheduled
+ * notifications in step with it. The settings are not sensitive, so they are stored unencrypted in
  * AsyncStorage. Nothing here is logged or sent anywhere.
  */
 

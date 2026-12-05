@@ -16,8 +16,8 @@ a prayer. Readers can keep a private journal alongside it.
 - **Prayer**: today's prayer (audio is not available yet)
 - **Journal**: private reflections, saved encrypted on the phone only
 - **Profile**: your streak (days Prayer was opened in a row) and About
-- **Reminders** (from Home's bell): a daily reminder setting; reminders are not
-  scheduled yet
+- **Reminders** (from Home's bell): a daily local notification at the time
+  you choose, "Day N: <title>", which opens that day's Read screen
 
 ## What it does not do
 

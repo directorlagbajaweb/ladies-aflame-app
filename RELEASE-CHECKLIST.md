@@ -50,10 +50,6 @@ they should still go before release.
 
 ## Remove or replace temporary content (TEMP)
 
-- [ ] **Reminders note** "Reminders will start working in a later update.":
-      `src/app/reminders.tsx`. Remove it once reminders are really scheduled. If
-      reminders still don't fire at release, keep the note or hide the Reminders
-      screen.
 - [ ] **Home card photo**: `assets/images/home-card.jpg`, used by `CARD_PHOTO`
       in `src/app/(tabs)/index.tsx`. Its source and licence are **unverified**:
       it came from the Figma Make prototype

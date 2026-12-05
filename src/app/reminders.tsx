@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -6,6 +6,7 @@ import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/Icon';
 import { TimePickerSheet } from '@/components/TimePickerSheet';
 import {
+  BUTTON,
   COLORS,
   DISABLED_OPACITY,
   GLASS,
@@ -15,13 +16,8 @@ import {
   STACK_SCREEN,
   TYPE,
 } from '@/constants/theme';
-import {
-  DEFAULT_REMINDER,
-  formatTime,
-  loadReminder,
-  saveReminder,
-  type ReminderSettings,
-} from '@/services/reminder';
+import { useReminderSettings } from '@/hooks/useReminderSettings';
+import { formatTime } from '@/services/reminder';
 
 // On web, Switch takes the "on" thumb colour from a separate prop that
 // React Native's types don't include. Its ref is the hidden checkbox inside;
@@ -36,32 +32,26 @@ const WEB_SWITCH: object =
       }
     : {};
 
-// Settings only: nothing is scheduled yet.
+// The daily reminder: on or off, and its time. All the logic (permission,
+// scheduling, saving) lives in useReminderSettings and the services.
 export default function RemindersScreen() {
   const insets = useSafeAreaInsets();
-  const [settings, setSettings] = useState<ReminderSettings>(DEFAULT_REMINDER);
-  const [loaded, setLoaded] = useState(false);
   const [picking, setPicking] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    loadReminder().then((stored) => {
-      if (!active) return;
-      setSettings(stored);
-      setLoaded(true);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const update = (next: ReminderSettings) => {
-    setSettings(next);
-    saveReminder(next);
-  };
+  const {
+    settings,
+    loaded,
+    busy,
+    supported,
+    showSettingsHelp,
+    failed,
+    toggle,
+    setTime,
+    openSettings,
+  } = useReminderSettings();
 
   const time = formatTime(settings.hour, settings.minute);
-  const timeEnabled = loaded && settings.enabled;
+  const switchEnabled = loaded && supported && !busy;
+  const timeEnabled = loaded && settings.enabled && !busy;
 
   return (
     <ScrollView
@@ -83,13 +73,13 @@ export default function RemindersScreen() {
         <Pressable
           accessibilityRole="switch"
           accessibilityLabel="Daily reminder"
-          accessibilityState={{ checked: settings.enabled, disabled: !loaded }}
+          accessibilityState={{ checked: settings.enabled, disabled: !switchEnabled, busy }}
           // react-native-web reads the aria-* form; native reads either.
           aria-checked={settings.enabled}
-          aria-disabled={!loaded}
-          disabled={!loaded}
-          style={styles.row}
-          onPress={() => update({ ...settings, enabled: !settings.enabled })}
+          aria-disabled={!switchEnabled}
+          disabled={!switchEnabled}
+          style={[styles.row, !supported && styles.dimmed]}
+          onPress={toggle}
         >
           <Text style={styles.rowText}>Daily reminder</Text>
           <View
@@ -100,7 +90,7 @@ export default function RemindersScreen() {
           >
             <Switch
               value={settings.enabled}
-              disabled={!loaded}
+              disabled={!switchEnabled}
               trackColor={{ false: COLORS.switchTrackOff, true: COLORS.white }}
               ios_backgroundColor={COLORS.switchTrackOff}
               thumbColor={settings.enabled ? COLORS.onWhite : COLORS.text}
@@ -130,8 +120,20 @@ export default function RemindersScreen() {
       <Text style={[styles.note, styles.firstNote]}>
         A short daily reminder to open your devotional.
       </Text>
-      {/* TEMP: remove once reminders are scheduled. */}
-      <Text style={styles.note}>Reminders will start working in a later update.</Text>
+      {!supported && <Text style={styles.note}>Reminders work on iPhone and Android only.</Text>}
+      {failed && <Text style={styles.notice}>Couldn&apos;t set the reminder. Please try again.</Text>}
+
+      {showSettingsHelp && (
+        <View style={styles.help}>
+          <Text style={styles.helpText}>
+            Notifications are turned off for Ladies Aflame. To get a daily reminder, allow
+            notifications in Settings.
+          </Text>
+          <Pressable accessibilityRole="button" onPress={openSettings} style={styles.settingsButton}>
+            <Text style={styles.settingsButtonText}>Open Settings</Text>
+          </Pressable>
+        </View>
+      )}
 
       <TimePickerSheet
         visible={picking}
@@ -139,7 +141,7 @@ export default function RemindersScreen() {
         minute={settings.minute}
         onCancel={() => setPicking(false)}
         onDone={(hour, minute) => {
-          update({ ...settings, hour, minute });
+          setTime(hour, minute);
           setPicking(false);
         }}
       />
@@ -208,5 +210,31 @@ const styles = StyleSheet.create({
   },
   firstNote: {
     marginTop: REMINDERS.noteMarginTop,
+  },
+  notice: {
+    ...TYPE.subtitle,
+    marginTop: REMINDERS.noteGap,
+    color: COLORS.gold,
+  },
+  help: {
+    marginTop: REMINDERS.helpMarginTop,
+  },
+  helpText: {
+    ...TYPE.subtitle,
+    color: COLORS.text,
+  },
+  settingsButton: {
+    minHeight: BUTTON.height,
+    paddingVertical: BUTTON.paddingY,
+    paddingHorizontal: SPACING.screenX,
+    marginTop: REMINDERS.settingsButtonMarginTop,
+    borderRadius: RADIUS.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.white,
+  },
+  settingsButtonText: {
+    ...TYPE.button,
+    color: COLORS.onWhite,
   },
 });

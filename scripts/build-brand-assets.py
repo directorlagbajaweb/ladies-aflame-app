@@ -20,6 +20,8 @@ Outputs (assets/images/ unless noted):
   icon.png                      1024x1024, mark on #000000, RGB with no alpha channel
   android-icon-foreground.png   1024x1024, mark inside the adaptive-icon safe zone
   android-icon-monochrome.png   1024x1024, the same as a white silhouette
+  notification-icon.png         96x96, the mark as a white silhouette (Android
+                                notification small icon, expo-notifications plugin)
   favicon.png                   48x48, mark, transparent
   src/constants/brand-assets.ts logo-mark.png's pixel size, for the in-app logo
 """
@@ -49,6 +51,8 @@ ICON_SIZE = 1024
 ICON_MARK_HEIGHT = 0.70          # mark height as a share of the iOS icon
 ADAPTIVE_SAFE = 66 / 108         # Android adaptive icon safe circle (diameter / canvas)
 FAVICON_SIZE = 48
+NOTIFICATION_ICON_SIZE = 96      # expo-notifications: 96x96, all white with transparency
+NOTIFICATION_ICON_SHARE = 20 / 24  # Android small icons: 20dp of content in a 24dp square
 FAVICON_PADDING = 2              # px on each side
 MARK_PADDING = 0.04              # logo-mark.png padding, as a share of the mark's height
 SPLASH_ANDROID_CIRCLE_DP = 192   # Android 12+ splash icon: visible circle (no icon background)
@@ -246,6 +250,20 @@ def place(rgba: np.ndarray, canvas: int, scale: float) -> np.ndarray:
     return out
 
 
+def silhouette(rgba: np.ndarray) -> np.ndarray:
+    """Every visible pixel white, keeping its alpha (Android monochrome icons)."""
+    out = rgba.copy()
+    out[..., :3] = np.where(out[..., 3:4] > 0, 1.0, 0.0)
+    return out
+
+
+def notification_icon(tight: np.ndarray) -> np.ndarray:
+    """The mark as a white silhouette, fitted inside Android's 20dp-in-24dp area."""
+    th, tw = tight.shape[:2]
+    scale = NOTIFICATION_ICON_SIZE * NOTIFICATION_ICON_SHARE / max(tw, th)
+    return silhouette(place(tight, NOTIFICATION_ICON_SIZE, scale))
+
+
 def save_rgba(rgba: np.ndarray, path: Path) -> None:
     Image.fromarray(np.round(rgba * 255).astype(np.uint8), mode="RGBA").save(path, optimize=True)
 
@@ -304,9 +322,10 @@ def main() -> None:
     fg_scale = circle_fit_scale(r, ICON_SIZE, ADAPTIVE_SAFE, margin_px=3)
     fg = place(tight, ICON_SIZE, fg_scale)
     save_rgba(fg, OUT / "android-icon-foreground.png")
-    mono = fg.copy()
-    mono[..., :3] = np.where(mono[..., 3:4] > 0, 1.0, 0.0)
-    save_rgba(mono, OUT / "android-icon-monochrome.png")
+    save_rgba(silhouette(fg), OUT / "android-icon-monochrome.png")
+
+    # Android notification small icon.
+    save_rgba(notification_icon(tight), OUT / "notification-icon.png")
 
     # favicon.png
     fav_scale = (FAVICON_SIZE - 2 * FAVICON_PADDING) / max(tw, th)

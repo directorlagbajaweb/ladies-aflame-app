@@ -135,5 +135,30 @@ class Resize(unittest.TestCase):
         np.testing.assert_allclose(out[visible][:, :3], np.tile(PINK, (visible.sum(), 1)), atol=0.02)
 
 
+
+class NotificationIcon(unittest.TestCase):
+    def mark(self):
+        m = np.zeros((40, 30, 4))
+        m[..., :3] = [1.0, 0.2, 0.6]  # pink
+        m[5:35, 3:27, 3] = 1.0
+        m[0:5, 10:20, 3] = 0.5  # soft edge
+        return m
+
+    def test_silhouette_is_white_and_keeps_alpha(self):
+        out = b.silhouette(self.mark())
+        visible = out[..., 3] > 0
+        self.assertTrue(np.all(out[visible][:, :3] == 1.0))
+        self.assertTrue(np.all(out[~visible][:, :3] == 0.0))
+        np.testing.assert_array_equal(out[..., 3], self.mark()[..., 3])
+
+    def test_notification_icon_is_96px_white_inside_the_content_area(self):
+        icon = b.notification_icon(self.mark())
+        self.assertEqual(icon.shape, (96, 96, 4))
+        visible = icon[..., 3] > 0
+        self.assertTrue(np.all(icon[visible][:, :3] == 1.0))
+        x0, y0, x1, y1 = b.bbox(icon[..., 3])
+        self.assertLessEqual(max(x1 - x0, y1 - y0), round(96 * 20 / 24) + 1)
+        self.assertGreaterEqual(min(x0, y0), (96 - 81) // 2 - 1)
+
 if __name__ == "__main__":
     unittest.main()

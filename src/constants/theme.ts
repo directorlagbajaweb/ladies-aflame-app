@@ -227,6 +227,9 @@ export const REMINDERS = {
   chevronSize: 16,
   noteMarginTop: 12,
   noteGap: 6,
+  // "Notifications are turned off" note and its Open Settings button.
+  helpMarginTop: 16,
+  settingsButtonMarginTop: 12,
   // Off switch: grey track (COLORS.switchTrackOff) with a light thumb.
   // On switch: white track with a dark thumb (COLORS.onWhite).
   // Picker sheet
