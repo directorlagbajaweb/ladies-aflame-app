@@ -1,0 +1,291 @@
+# Supabase setup for accounts
+
+Do these steps once, in order, in the Supabase dashboard
+(https://supabase.com/dashboard) for the project "Ladies Aflame". None of them
+changes the app; the app code comes in the next steps.
+
+Supabase renames and moves dashboard menus from time to time. Each step gives
+the path as it was when this was written, and what to look for if it has moved.
+
+**Two rules for the whole setup**
+
+- Never paste the project URL, the anon or publishable key, or any other key
+  into a chat. They go only in the `.env` file on your computer (step 5).
+- Never use the **service_role** key or a **secret** key (`sb_secret_…`)
+  anywhere in the app or in `.env`. It bypasses all security. The app never
+  needs it.
+
+---
+
+## 1. Open the project and check it isn't paused
+
+1. Sign in to the dashboard and open **Ladies Aflame**.
+2. Free projects pause after about a week without use. If you see **Project
+   paused** with a **Restore project** button, press it and wait until the
+   project shows as healthy (a few minutes).
+3. You're ready when the project's home page loads and the left menu shows
+   **Table Editor**, **SQL Editor** and **Authentication**.
+
+---
+
+## 2. Run the five migrations
+
+The files are in `supabase/migrations/` in this project. Run each one by
+itself, in order:
+
+1. Left menu: **SQL Editor** → **New query** (or the **+** button).
+2. Open the migration file on your computer, copy **all** of it, and paste it
+   into the editor.
+3. Press **Run** (or Cmd+Enter / Ctrl+Enter). If Supabase warns that the query
+   contains a destructive operation or asks you to confirm, check that you
+   pasted the right file, then confirm.
+4. Check the result below, then start a new query for the next file.
+
+| File | What it does | Success looks like |
+| --- | --- | --- |
+| `0001_lock_devotionals.sql` | Turns on Row Level Security for the old, unused `devotionals` table, so the app's public key can't read or change it. | **Success. No rows returned.** (Also fine if the table doesn't exist.) |
+| `0002_profiles.sql` | Creates `profiles` (each person's first name, set once, never changeable) and the `set_first_name` function. | **Success. No rows returned.** `profiles` appears in **Table Editor**. |
+| `0003_streak_days.sql` | Creates `streak_days` (the dates a person counted, so the streak follows them to a new phone). | **Success. No rows returned.** `streak_days` appears in **Table Editor**. |
+| `0004_delete_account.sql` | Creates `delete_my_account`, which the app calls for **Delete account**. It removes the person's account, profile and streak days. | **Success. No rows returned.** |
+| `0005_cleanup_unconfirmed.sql` | Turns on the `pg_cron` extension and schedules a nightly job that removes sign-ups never confirmed within 7 days. | One row with a number in it (the job's id). |
+
+If a file fails:
+
+- **"already exists"**: that file has already been run. Don't run it again;
+  move on to the next one.
+- **"permission denied"** on `0004` or `0005`, or any other error: stop and
+  send me the error message (not any keys). There is a fallback for both.
+- On `0005`, if `pg_cron` can't be created from SQL, turn it on under
+  **Database** → **Extensions** (search for `pg_cron`), then run `0005` again.
+
+### Check afterwards
+
+Run this in a new query:
+
+```sql
+-- Row Level Security: all three should show rls_on = true.
+select c.relname as table_name, c.relrowsecurity as rls_on
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public'
+  and c.relname in ('devotionals', 'profiles', 'streak_days')
+order by 1;
+```
+
+You should see three rows, each with `rls_on` = `true`. (Only two if the old
+`devotionals` table didn't exist, which is fine.)
+
+Then this one:
+
+```sql
+-- The two functions: both should exist, run as definer, and be callable only
+-- by signed-in people (signed_in = true, public_key = false).
+select p.proname as function_name,
+       p.prosecdef as security_definer,
+       has_function_privilege('authenticated', p.oid, 'execute') as signed_in,
+       has_function_privilege('anon', p.oid, 'execute') as public_key
+from pg_proc p
+join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'public'
+  and p.proname in ('set_first_name', 'delete_my_account')
+order by 1;
+```
+
+You should see two rows, `delete_my_account` and `set_first_name`, each with
+`security_definer` = `true`, `signed_in` = `true` and `public_key` = `false`.
+
+And the nightly clean-up job:
+
+```sql
+select jobname, schedule from cron.job;
+```
+
+One row: `delete-unconfirmed-accounts`, `17 3 * * *`.
+
+---
+
+## 3. Authentication settings
+
+### Email sign-in
+
+Path: **Authentication** → **Sign In / Providers**. (Older dashboards:
+**Authentication** → **Providers** → **Email**. Some of these switches may sit
+in a **User Signups** section at the top of the same page.)
+
+- **Allow new users to sign up**: on.
+- **Confirm email**: on. (This is what sends the 6-digit code.)
+- **Allow anonymous sign-ins**: off.
+- Open the **Email** provider and set:
+  - **Enable Email provider**: on.
+  - **Email OTP Length**: `6`.
+  - **Email OTP Expiration**: `600` seconds (10 minutes).
+  - **Minimum password length**: `8`.
+  - **Password requirements**: leave at no extra requirements (the app asks
+    for at least 8 characters).
+  - **Prevent use of leaked passwords**: Pro plan only. Turn it on after
+    moving to Pro.
+  - Press **Save**.
+
+### Other providers off
+
+On the same **Sign In / Providers** page, make sure every other provider is
+off: **Phone**, and every social provider (Apple, Google and the rest). The
+app uses email and password only.
+
+### Rate limits
+
+Path: **Authentication** → **Rate Limits**. (If it's not there, look under
+**Project Settings** → **Authentication**.)
+
+- **Rate limit for token verifications** (codes checked, per 5 minutes per IP
+  address): `30`. Too many wrong codes then shows "too many attempts" in the
+  app.
+- **Rate limit for sign ups and sign ins** (per 5 minutes per IP address): `30`.
+- **Rate limit for sending emails**: leave as it is for now. With Supabase's
+  built-in email it can't be changed, and it is very low (only a few emails an
+  hour), so while testing a "Resend code" can fail with a rate-limit message.
+  That's expected until step 6.
+- Press **Save**.
+
+---
+
+## 4. Paste the two email templates
+
+Path: **Authentication** → **Emails** → **Templates**. (Older dashboards:
+**Authentication** → **Email Templates**.)
+
+The files are in `supabase/email-templates/`. Each starts with a short note in
+`<!-- … -->`; it's invisible in the email, so you can paste the whole file.
+
+1. **Confirm sign up** slot:
+   - **Subject**: `Your Ladies Aflame code: {{ .Token }}`
+   - **Message body**: all of `confirm-signup.html`.
+   - Press **Save**.
+2. **Reset password** slot (sometimes called **Reset Password** or **Recovery**):
+   - **Subject**: `Reset your Ladies Aflame password`
+   - **Message body**: all of `reset-password.html`.
+   - Press **Save**.
+
+Leave the other templates (magic link, change email, invite) as they are; the
+app doesn't use them.
+
+Both templates contain `{{ .Token }}` (the 6-digit code) and no link, so they
+work in Expo Go without deep links. Until step 6, Supabase's built-in email
+only reaches members of the project's team, which includes you as the owner,
+so test sign-ups with your own email address.
+
+---
+
+## 5. The project URL and key, and the `.env` file
+
+1. Find the two values:
+   - The quickest way: the **Connect** button at the top of the project page.
+   - Or **Project Settings** → **API** (newer dashboards split this into
+     **Data API**, which shows the **Project URL**, and **API Keys**).
+   - You need the **Project URL** (looks like `https://abcdefgh.supabase.co`)
+     and the **anon** key (labelled **anon public**, a long `eyJ…` text) or,
+     on newer projects, the **publishable** key (`sb_publishable_…`). Either
+     key works.
+   - Don't copy the **service_role** key or a **secret** key.
+2. In the project folder, copy `.env.example` to a new file named `.env`
+   (exactly that name, in the same folder as `package.json`).
+3. Fill it in, with no quotes and no spaces around `=`:
+   ```
+   EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+   EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-or-publishable-key
+   ```
+4. Save it. `.env` is ignored by git, so it is never committed. Don't paste
+   its contents into chat; just tell me it's done.
+
+The anon or publishable key is meant to be public: it ships inside the app and
+anyone can read it there. What keeps the data safe is Row Level Security, which
+the migrations turned on for every table.
+
+For store builds later, the same two values go into EAS environment variables,
+because `.env` isn't uploaded to EAS (see `RELEASE-CHECKLIST.md`).
+
+---
+
+## 6. Do this once the domain exists
+
+Supabase's built-in email only reaches the project team, so real users need
+the app's own email sender. This section uses **Resend** (free plan, about
+3,000 emails a month and 100 a day when this was written) and the placeholder
+domain **example.org**: replace it everywhere with the ministry's real domain.
+
+The codes are sent from a subdomain, **mail.example.org**, so the main domain's
+email (if any) is never affected.
+
+### 6.1 Resend account and domain
+
+1. Create an account at https://resend.com (use a ministry email address you
+   can keep long term).
+2. **Domains** → **Add Domain** → enter `mail.example.org`. Choose the region
+   closest to your Supabase project's region if asked.
+3. Resend shows a list of DNS records to add. Keep that page open.
+
+### 6.2 DNS records
+
+Sign in where the domain was bought (or wherever its DNS is managed) and open
+its DNS settings. Add **exactly** the records Resend shows, copying each name
+and value. They are usually:
+
+| Type | Name (host) | Value | Purpose |
+| --- | --- | --- | --- |
+| TXT | `resend._domainkey.mail` | a long `p=…` key from Resend | DKIM: proves the emails are really from you |
+| MX | `send.mail` | `feedback-smtp.….amazonses.com`, priority `10` (from Resend) | Bounces come back to Resend |
+| TXT | `send.mail` | `v=spf1 include:amazonses.com ~all` (from Resend) | SPF: allows Resend to send for the domain |
+
+Then add one more record yourself, on the main domain:
+
+| Type | Name (host) | Value | Purpose |
+| --- | --- | --- | --- |
+| TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:dmarc@example.org` | DMARC: helps the emails reach inboxes, not spam |
+
+Some DNS providers want the full name (`resend._domainkey.mail.example.org`),
+others only the part before the domain: follow what the provider's form shows.
+Back in Resend, press **Verify DNS Records**. It can take from a few minutes up
+to a day. Continue when the domain shows **Verified**.
+
+### 6.3 API key
+
+1. Resend → **API Keys** → **Create API Key**.
+2. Name: `Supabase auth emails`. Permission: **Sending access**. Domain:
+   `mail.example.org`.
+3. Copy the key once (it's shown only once) straight into the Supabase SMTP
+   form in the next step. Don't paste it into chat or save it in the project.
+
+### 6.4 Supabase SMTP settings
+
+Path: **Authentication** → **Emails** → **SMTP Settings**. (Older dashboards:
+**Project Settings** → **Authentication** → **SMTP Settings**.)
+
+- **Enable Custom SMTP**: on.
+- **Sender email**: `no-reply@mail.example.org`
+- **Sender name**: `Ladies Aflame`
+- **Host**: `smtp.resend.com`
+- **Port**: `465`
+- **Username**: `resend`
+- **Password**: the Resend API key from 6.3.
+- Press **Save**.
+
+### 6.5 Raise the email limit and lower the resend gap
+
+- **Authentication** → **Rate Limits** → **Rate limit for sending emails**:
+  `100` per hour (only adjustable once custom SMTP is on). Press **Save**.
+- **Minimum gap between two emails to the same address**: Supabase's default
+  is 60 seconds; set it to `30` seconds to match the app's 30-second "Resend
+  code" countdown. Look for **Minimum interval between emails** (or **per
+  user**) on the **SMTP Settings** page; if it isn't there, it may be on the
+  **Rate Limits** page. If you can't find it, tell me and the app will use a
+  60-second countdown instead.
+
+### 6.6 Test
+
+Sign up in the app with an email address that is **not** on the project team
+(a friend's, or a second address of yours). The code email should arrive
+within a minute, from "Ladies Aflame", and not in spam. In Resend → **Emails**
+you can see each email and whether it was delivered.
+
+Resend's free plan allows about 100 emails a day. Before a launch with more
+sign-ups or password resets than that in a day, move to a paid Resend plan.

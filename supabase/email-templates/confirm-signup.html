@@ -1,0 +1,41 @@
+<!--
+Supabase > Authentication > Emails > Templates > "Confirm sign up".
+Subject: Your Ladies Aflame code: {{ .Token }}
+Brand colours: berry background #1C0A16, white card, ink #2A0F20, muted ink
+#6B5664, accent on white #C3126C (4.5:1 or more on white). No images and no
+links: it reads the same with styles off or as plain text.
+-->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Your Ladies Aflame code</title>
+  </head>
+  <body style="margin:0;padding:0;background-color:#1C0A16;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#1C0A16;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
+            <tr>
+              <td style="padding:0 8px 16px;font-family:Poppins,Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#FFC4D6;">
+                Ladies Aflame
+              </td>
+            </tr>
+            <tr>
+              <td style="background-color:#FFFFFF;border-radius:20px;padding:32px 28px;">
+              <p style="margin:0 0 16px;font-family:Poppins,Helvetica,Arial,sans-serif;font-size:16px;line-height:26px;color:#2A0F20;"><strong>Welcome!</strong></p>
+              <p style="margin:0 0 16px;font-family:Poppins,Helvetica,Arial,sans-serif;font-size:16px;line-height:26px;color:#2A0F20;">Here is your code to finish creating your Ladies Aflame account:</p>
+              <p style="margin:8px 0 24px;font-family:Poppins,Helvetica,Arial,sans-serif;font-size:36px;line-height:44px;font-weight:600;letter-spacing:8px;color:#C3126C;">{{ .Token }}</p>
+              <p style="margin:0 0 16px;font-family:Poppins,Helvetica,Arial,sans-serif;font-size:16px;line-height:26px;color:#2A0F20;">Type it into the app. It's good for 10 minutes.</p>
+              <p style="margin:0 0 16px;font-family:Poppins,Helvetica,Arial,sans-serif;font-size:16px;line-height:26px;color:#2A0F20;">If you didn't sign up, you can ignore this email: nothing will happen.</p>
+              <p style="margin:8px 0 0;font-family:Poppins,Helvetica,Arial,sans-serif;font-size:16px;line-height:26px;color:#6B5664;">With love,<br />Ladies Aflame</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

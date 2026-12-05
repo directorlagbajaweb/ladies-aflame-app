@@ -73,11 +73,40 @@ they should still go before release.
 - [ ] **Privacy policy link.** Both stores need a public privacy policy URL (App
       Store Connect → App Privacy; Play Console → App content → Privacy policy).
       There is none yet. Write it (the journal is encrypted and stays on the
-      phone; nothing is collected or sent), host it, and add a link on the About
+      phone; with accounts, the first name, email and streak dates are now
+      collected: see Accounts below), host it, and add a link on the About
       screen (`src/app/about.tsx`, next to the "Your journal is saved only on
       this phone." line).
 - [ ] **App Store privacy labels and Play Data safety form.** Fill them in to
-      match the policy ("no data collected", if that is still true at release).
+      match the policy. With accounts it is no longer "no data collected": see
+      the Step 23a plan (name, email, user ID, streak dates; linked to the
+      person; app functionality; no tracking).
+
+## Accounts (Step 23)
+
+Setup steps are in `supabase/SETUP.md`.
+
+- [ ] **Custom SMTP with the ministry domain (Resend).** Until then Supabase's
+      built-in email only reaches the project team, so nobody else can sign
+      up. Follow `supabase/SETUP.md` section 6 (domain, DNS, API key, SMTP,
+      email rate limit, 30-second resend gap), then test with an address
+      outside the team. Move to a paid Resend plan if more than about 100
+      code emails a day are expected.
+- [ ] **Move Supabase to Pro.** Free projects pause after a week without use.
+      After moving, turn on "Prevent use of leaked passwords" (Authentication →
+      Sign In / Providers → Email).
+- [ ] **Privacy policy and account-deletion web page on the ministry domain.**
+      Both stores need the privacy policy URL; Google Play also needs a web
+      page where people can ask for their account to be deleted without the
+      app. Replace the placeholder Terms and Privacy Policy links in the app
+      with the real ones.
+- [ ] **App Review demo account.** Create a confirmed account for Apple's and
+      Google's reviewers and put its email and password in the review notes
+      (App Store Connect → App Review Information; Play Console → App access).
+- [ ] **Supabase values for store builds.** `.env` is git-ignored, so EAS
+      doesn't upload it: add `EXPO_PUBLIC_SUPABASE_URL` and
+      `EXPO_PUBLIC_SUPABASE_ANON_KEY` as EAS environment variables. Never the
+      service_role or secret key.
 
 ## Privacy and layout checks on a real device (Step 18)
 
