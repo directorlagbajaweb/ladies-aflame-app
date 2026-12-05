@@ -1,19 +1,22 @@
 import { FLAME } from '@/constants/theme';
-import { FLAME_NOISE, FLAME_SHAPE } from '@/content/flame';
+import { LIGHT_MOTION } from '@/content/flame';
 
 /*
- * The Light your flame fire as a Skia runtime shader (SkSL). Pure text, with
- * no Skia import, so tests can read it and web never loads Skia.
+ * The Light your flame candle light as a Skia runtime shader (SkSL). Pure
+ * text, with no Skia import, so tests can read it and web never loads Skia.
  *
- * Uniforms, all in the canvas's own units:
- *   size       the canvas size
- *   origin     the button's centre, where the fire starts
- *   progress   0 to 1 (holding raises it over 3 s)
- *   intensity  flameIntensity(progress): only rises with progress
- *   time       seconds; only moves the noise, at the speeds in FLAME_NOISE
+ * Uniforms, all lengths in shares of the canvas width:
+ *   size          the canvas size (canvas units)
+ *   origin        the flame image's centre (canvas units), where the light starts
+ *   haloRadius, haloStrength, rayStrength, rayReach, fill, extent
+ *                 lightParams(progress) from src/content/flame.ts; each only grows
+ *   core          coreRadius(): the light stays thin over the flame itself
+ *   time          seconds; only turns the rays, drifts the shimmer and swells
+ *                 the halo, at the speeds in LIGHT_MOTION
  *
- * The numbers that shape and move the fire come from FLAME_SHAPE and
- * FLAME_NOISE in src/content/flame.ts, where flame.test.ts checks them.
+ * Brightness is the halo plus the rays, faded out before `extent`, then mixed
+ * towards full by `fill`. Each part grows with its uniform, so the light only
+ * gets brighter while the hold goes on.
  */
 
 /** A float literal SkSL accepts ("2.0", never "2"). */
@@ -29,24 +32,30 @@ export const glslColor = (hex: string) => {
   return `half3(${c.join(', ')})`;
 };
 
+/** Turn rate in radians a second for a ray layer: a full turn takes 1 / revPerSec seconds. */
+const TAU = 6.2831853;
+
 export function flameShaderSource(): string {
-  const layers = FLAME_NOISE.layers;
-  const total = layers.reduce((sum, l) => sum + l.weight, 0);
-  const fbm = layers
+  const M = LIGHT_MOTION;
+  const rays = M.rays
     .map(
-      (l) =>
-        `  n += ${glsl(l.weight)} * noise(uv * ${glsl(l.scale)} + float2(${glsl(l.velocity.x)}, ${glsl(l.velocity.y)}) * time);`
+      (r, i) =>
+        `  float ray${i} = pow(0.5 + 0.5 * cos(${glsl(r.count)} * (ang - ${glsl(TAU * r.revPerSec)} * time)), ${glsl(M.raySharpness)});`
     )
     .join('\n');
-  const [c0, c1, c2, c3] = FLAME.colors.map(glslColor);
-  const S = FLAME_SHAPE;
-  const { hz, amount } = FLAME_NOISE.flicker;
+  const raySum = M.rays.map((r, i) => `${glsl(r.weight)} * ray${i}`).join(' + ');
+  const sh = M.shimmer;
 
   return `
 uniform float2 size;
 uniform float2 origin;
-uniform float progress;
-uniform float intensity;
+uniform float haloRadius;
+uniform float haloStrength;
+uniform float rayStrength;
+uniform float rayReach;
+uniform float fill;
+uniform float extent;
+uniform float core;
 uniform float time;
 
 float hash(float2 p) {
@@ -63,49 +72,33 @@ float noise(float2 p) {
              mix(hash(i + float2(0.0, 1.0)), hash(i + float2(1.0, 1.0)), u.x), u.y);
 }
 
-float fbm(float2 uv) {
-  float n = 0.0;
-${fbm}
-  return n / ${glsl(total)};
-}
-
 half4 main(float2 pos) {
-  float2 uv = pos / size.x;
-  float2 o = origin / size.x;
-  float dx = uv.x - o.x;
-  float dy = o.y - uv.y;
-  // Stretched upward, so the noise makes tall tongues rather than blobs.
-  float2 st = float2(uv.x, uv.y * ${glsl(S.stretch)});
-  float n = fbm(st);
-  float nl = noise(st * ${glsl(layers[0].scale)} + float2(${glsl(layers[0].velocity.x)}, ${glsl(layers[0].velocity.y)}) * time);
+  float2 d = (pos - origin) / size.x;
+  float r = length(d);
+  float ang = atan(d.y, d.x);
 
-  float reach = progress * (o.y + ${glsl(S.reachBeyondTop)});
-  float halfW = mix(${glsl(S.halfWidthStart)}, ${glsl(S.halfWidthFull)}, smoothstep(0.0, 0.85, progress));
-  float hb = max(dy, 0.0) / max(reach, 0.0001);
-  // Narrower higher up, with wavy sides.
-  float lat = abs(dx) / (halfW * (1.0 - 0.45 * min(hb, 1.0))) + (n - 0.5) * 0.45;
-  // Each tongue's height varies, up to ${S.tipMax} times the reach.
-  float tip = reach * (1.0 - 0.6 * min(lat * lat, 1.0)) * (${glsl(S.tipMax - S.tipVariation)} + ${glsl(S.tipVariation)} * nl);
-  float h = max(dy, 0.0) / max(tip, 0.0001);
+  // The warm halo, swelling gently.
+  float breathe = 1.0 + ${glsl(M.breathing.amount)} * sin(${glsl(TAU)} * ${glsl(M.breathing.hz)} * time);
+  float halo = haloStrength * exp(-(r * r) / (haloRadius * haloRadius)) * breathe;
 
-  // Hot at the base, broken up by the noise more and more towards the tips.
-  float ns = smoothstep(0.15, 0.85, n);
-  float heat = (1.0 - h) * 1.15 + (ns - 0.5) * (0.5 + 1.2 * h);
-  heat *= 1.0 - smoothstep(0.8, 1.0, h);
-  heat *= 1.0 - smoothstep(0.6, 1.0, lat);
-  // Below the button only a soft glow, until the fire fills the screen.
-  float under = smoothstep(-${glsl(S.below)}, 0.0, dy);
-  heat *= mix(under * under, 1.0, smoothstep(0.5, 1.0, progress));
-  heat *= 1.0 + ${glsl(amount)} * sin(6.2831853 * ${glsl(hz)} * time + uv.x * 9.0);
-  heat = clamp(heat, 0.0, 1.0) * intensity;
-  float fill = smoothstep(${glsl(S.fillFrom)}, 1.0, progress);
-  heat = max(heat, fill * (0.45 + 0.55 * ns));
+  // Soft rays turning slowly, with a shimmer drifting over them.
+${rays}
+  float shimmer = ${glsl(1 - sh.amount / 2)} + ${glsl(sh.amount)} * noise(d * ${glsl(sh.scale)} + float2(${glsl(sh.velocity.x)}, ${glsl(sh.velocity.y)}) * time);
+  float rays = (${raySum}) * shimmer * rayStrength * exp(-r / max(rayReach, 0.0001));
+  // The rays start a little way out, not in a point on the flame.
+  rays *= smoothstep(0.0, 0.03, r);
 
-  half3 c = mix(${c0}, ${c1}, half(smoothstep(0.05, 0.4, heat)));
-  c = mix(c, ${c2}, half(smoothstep(0.4, 0.75, heat)));
-  c = mix(c, ${c3}, half(smoothstep(0.75, 1.0, heat)));
-  half a = half(smoothstep(0.0, 0.3, heat));
-  return half4(c * a, a);
+  float light = halo + rays;
+  // Thin over the flame, so it stays visible until the screen fills.
+  light *= mix(0.55, 1.0, smoothstep(0.5 * core, 1.5 * core, r));
+  // Nothing beyond the extent, so the drawn box never shows an edge.
+  light *= 1.0 - smoothstep(0.75 * extent, extent, r);
+  light = clamp(mix(light, 1.0, fill), 0.0, 1.0);
+
+  // Soft gold near the flame, peach towards the edges.
+  half3 warm = mix(${glslColor(FLAME.gold)}, ${glslColor(FLAME.peach)}, half(smoothstep(0.05, 0.9, r)));
+  half a = half(light);
+  return half4(warm * a, a);
 }
 `;
 }

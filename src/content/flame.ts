@@ -2,21 +2,24 @@ import { FLAME } from '@/constants/theme';
 
 /*
  * Light your flame: the pure logic behind the hold-to-light button and the
- * fire (src/components/FlameTakeover.tsx). The screen animates with
- * Reanimated, using these numbers, so what the tests check here is what runs.
+ * candle light (src/components/FlameTakeover.tsx). Holding makes the small
+ * flame above the heading the light source: it flickers and grows a warm
+ * halo, soft rays and a gentle shimmer spread from it, and the warm light
+ * fills the screen. The screen feeds these functions into the shader, so what
+ * the tests check here is what runs.
  *
- * Flash safety (Step 22a plan):
- * - The flames move upward: motion, not flashing.
- * - While holding, brightness only rises: every input to the fire grows with
- *   progress (flameIntensity, the reach, the width and the fill).
- * - Local flicker stays at or under FLAME.flickerMaxHz (2 Hz), below the
- *   3-flashes-a-second limit. maxFlickerHz() checks every moving part.
- * - Pink, peach and gold, never saturated red (FLAME.colors).
+ * Flash safety:
+ * - While holding, brightness only rises: every strength, size and reach
+ *   below grows with progress, and the shader only adds them up.
+ * - Everything that moves (the flame's flicker, the slow turn of the rays,
+ *   the shimmer, the light's breathing) stays at or under FLAME.flickerMaxHz
+ *   (2 Hz), below the 3-flashes-a-second limit. maxFlickerHz() checks it.
+ * - Soft gold and peach, never hot pink or white glare (FLAME.gold, .peach).
  */
 
 // ---------- Which version of the step ----------
 
-/** hold: press and hold to raise the fire. tap: one tap, a soft glow, a fade. */
+/** hold: press and hold to light the screen. tap: one tap, a soft glow, a fade. */
 export type FlameMode = 'hold' | 'tap';
 
 /**
@@ -44,7 +47,7 @@ export function flameHint(mode: FlameMode, screenReader: boolean) {
 // ---------- Holding and releasing ----------
 
 export type HoldState = {
-  /** 0: no fire. 1: the fire fills the screen. */
+  /** 0: only the small flame. 1: the light fills the screen. */
   progress: number;
   holding: boolean;
   /** Progress when the finger lifted: the die-back takes FLAME.dieBackMs from there. */
@@ -67,7 +70,7 @@ export function releaseHold(s: HoldState): HoldState {
 
 /**
  * Moves time on by `ms`. Holding fills linearly over FLAME.holdMs; released,
- * the fire dies back to 0 over FLAME.dieBackMs. Only holding to 1 completes,
+ * the light recedes to 0 over FLAME.dieBackMs. Only holding to 1 completes,
  * and once complete nothing changes.
  */
 export function advanceHold(s: HoldState, ms: number): HoldState {
@@ -87,75 +90,149 @@ export function remainingHoldMs(progress: number): number {
   return Math.max(0, Math.min(1, 1 - progress)) * FLAME.holdMs;
 }
 
-// ---------- What the fire draws ----------
+// ---------- What the light draws ----------
 
-/**
- * The fire's shape, in shares of the screen width. flame.sksl.ts writes these
- * into the shader, and fireTop() uses them to draw only up to the flames.
- */
-export const FLAME_SHAPE = {
-  // At full progress the tip reaches this far above the screen's top.
-  reachBeyondTop: 0.35,
-  // Half the width of the fire at the start and once it has spread.
-  halfWidthStart: 0.2,
-  halfWidthFull: 1.3,
-  // The noise is stretched this much upward, so it makes tall tongues.
-  stretch: 0.45,
-  // Each tongue reaches between tipMax - tipVariation and tipMax times the
-  // fire's reach, so nothing draws above tipMax × the reach.
-  tipMax: 1.2,
-  tipVariation: 0.6,
-  // How far below the button the fire glows before it fills the screen.
-  below: 0.3,
-  // From this progress the whole screen fills with fire.
-  fillFrom: 0.72,
-};
-
-/**
- * Noise layers, each drifting at `velocity` (noise cells a second; the noise
- * is sampled ahead by it, so positive y carries the flames up the screen).
- * A pixel's brightness changes about as often
- * as cells pass it, so each layer flickers at most |velocity| times a second.
- * Larger layers move faster on screen, so the fire still rises as one.
- */
-export const FLAME_NOISE = {
-  layers: [
-    { scale: 3, weight: 0.5, velocity: { x: 0.25, y: 1.7 } },
-    { scale: 6, weight: 0.25, velocity: { x: -0.3, y: 1.6 } },
-    { scale: 12, weight: 0.15, velocity: { x: 0.2, y: 1.5 } },
-    { scale: 24, weight: 0.1, velocity: { x: -0.15, y: 1.4 } },
-  ],
-  // A gentle brightness wave across the flames.
-  flicker: { hz: 1.6, amount: 0.06 },
-};
-
-/** The fastest local change in the fire, in cycles a second. Must be at most FLAME.flickerMaxHz. */
-export function maxFlickerHz(noise = FLAME_NOISE): number {
-  const layerHz = noise.layers.map((l) => Math.hypot(l.velocity.x, l.velocity.y));
-  return Math.max(noise.flicker.hz, ...layerHz);
-}
-
-/**
- * Overall strength of the fire for a progress: 0 at 0, 1 by full, and it
- * never falls while progress rises, so brightness only goes up while holding.
- */
-export function flameIntensity(progress: number): number {
+const smoothstep = (a: number, b: number, x: number) => {
   'worklet';
-  const t = Math.max(0, Math.min(1, progress / 0.15));
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
+};
+
+const mix = (a: number, b: number, t: number) => {
+  'worklet';
+  return a + (b - a) * t;
+};
+
+/**
+ * How the light grows over the hold. Sizes are in shares of the screen
+ * width, measured from the flame.
+ */
+export const LIGHT = {
+  // The warm halo: a soft round glow whose radius grows.
+  haloRadiusStart: 0.16,
+  haloRadiusFull: 0.7,
+  // Its strength: most of it within the first 15% of the hold, the rest by 60%.
+  haloEarly: 0.6,
+  haloLate: 0.25,
+  // The rays start at this progress and reach out further as the hold goes on.
+  raysFrom: 0.12,
+  rayStrength: 0.38,
+  rayReachStart: 0.12,
+  rayReachFull: 0.9,
+  // From this progress the whole screen fills with the light.
+  fillFrom: 0.6,
+  // The light stays thin over the flame itself (this share of the flame
+  // image's drawn size) until the screen fills, so the flame stays visible.
+  coreShare: 0.12,
+  // The flame image grows by this much by the end of the hold.
+  emberGrow: 0.3,
+};
+
+/**
+ * Everything that moves, with how often it can change a pixel's brightness.
+ * - Rays: `count` soft rays turning at `revPerSec`. A pixel sees count ×
+ *   revPerSec rays pass a second, and the rays' soft shape (cos to the power
+ *   `sharpness`) adds overtones up to `sharpness` times that.
+ * - Shimmer: noise drifting at `velocity` cells a second over the rays; a
+ *   pixel changes about as often as cells pass it.
+ * - Breathing: the halo's gentle swell. Ember: the flame image's flicker.
+ */
+export const LIGHT_MOTION = {
+  rays: [
+    { count: 9, revPerSec: 0.05, weight: 0.6 },
+    { count: 13, revPerSec: -0.035, weight: 0.4 },
+  ],
+  raySharpness: 2,
+  shimmer: { scale: 3, velocity: { x: 0.15, y: -0.35 }, amount: 0.6 },
+  breathing: { hz: 1.2, amount: 0.05 },
+  ember: [
+    { hz: 1.3, amount: 0.035 },
+    { hz: 1.9, amount: 0.02 },
+  ],
+};
+
+/** The fastest local change in the light, in cycles a second. Must be at most FLAME.flickerMaxHz. */
+export function maxFlickerHz(motion = LIGHT_MOTION): number {
+  const rays = motion.rays.map((r) => r.count * Math.abs(r.revPerSec) * motion.raySharpness);
+  const shimmer = Math.hypot(motion.shimmer.velocity.x, motion.shimmer.velocity.y);
+  return Math.max(motion.breathing.hz, shimmer, ...rays, ...motion.ember.map((e) => e.hz));
+}
+
+/** 0 at rest, 1 within the first 15% of the hold; never falls as progress rises. */
+export function lightIntensity(progress: number): number {
+  'worklet';
+  return smoothstep(0, 0.15, progress);
+}
+
+/** What the shader is given for a progress. Every value only grows with progress. */
+export type LightParams = {
+  haloRadius: number;
+  haloStrength: number;
+  rayStrength: number;
+  rayReach: number;
+  /** 0 to 1: how far the whole screen has filled with the light. */
+  fill: number;
+  /** Nothing draws further than this from the flame (0 at rest). */
+  extent: number;
+};
+
+export function lightParams(progress: number): LightParams {
+  'worklet';
+  const p = Math.max(0, Math.min(1, progress));
+  const L = LIGHT;
+  const haloRadius = mix(L.haloRadiusStart, L.haloRadiusFull, smoothstep(0, 0.7, p));
+  const haloStrength = L.haloEarly * lightIntensity(p) + L.haloLate * smoothstep(0.15, 0.6, p);
+  const rayStrength = L.rayStrength * smoothstep(L.raysFrom, 0.6, p);
+  const rayReach = mix(L.rayReachStart, L.rayReachFull, smoothstep(L.raysFrom, 0.85, p));
+  const fill = smoothstep(L.fillFrom, 1, p);
+  // Far enough that the halo and the rays have faded to nothing first.
+  const extent = p <= 0 ? 0 : Math.max(2.6 * haloRadius, rayStrength > 0 ? 4 * rayReach : 0);
+  return { haloRadius, haloStrength, rayStrength, rayReach, fill, extent };
+}
+
+/** The flame image's size for a progress: it grows as the light does. */
+export function emberScale(progress: number): number {
+  'worklet';
+  return 1 + LIGHT.emberGrow * smoothstep(0, 1, progress);
 }
 
 /**
- * The y (in the same units as the arguments) above which the fire draws
- * nothing: the shader runs only from here down, which keeps it light on
- * low-end Android. The whole height once the fire fills the screen.
+ * The flame image's flicker (a share of its height to stretch by) at `time`
+ * seconds. Still at rest; gentle once the hold starts.
  */
-export function fireTop(progress: number, originY: number, width: number, height: number): number {
+export function emberFlicker(progress: number, time: number): number {
   'worklet';
-  if (progress <= 0) return height;
-  if (progress >= FLAME_SHAPE.fillFrom) return 0;
-  const originShare = originY / width;
-  const reach = progress * (originShare + FLAME_SHAPE.reachBeyondTop);
-  const top = originY - (reach * FLAME_SHAPE.tipMax + 0.05) * width;
-  return Math.max(0, Math.min(height, top));
+  const on = smoothstep(0, 0.08, progress);
+  if (on === 0) return 0;
+  let f = 0;
+  for (let i = 0; i < LIGHT_MOTION.ember.length; i++) {
+    const e = LIGHT_MOTION.ember[i];
+    f += e.amount * Math.sin(2 * Math.PI * e.hz * time + i * 1.7);
+  }
+  return on * f;
+}
+
+/** The light's radius over the flame itself, in shares of the width. */
+export function coreRadius(progress: number, emberSize: number, width: number): number {
+  'worklet';
+  return width > 0 ? (LIGHT.coreShare * emberSize * emberScale(progress)) / width : 0;
+}
+
+/**
+ * The part of the window the shader runs on ({x, y, width, height}, in the
+ * same units as the arguments): nothing at rest, a box around the flame while
+ * the light grows, and the whole window once it starts to fill. Keeps the
+ * shader light on low-end Android.
+ */
+export function lightBounds(progress: number, originX: number, originY: number, width: number, height: number) {
+  'worklet';
+  const { fill, extent } = lightParams(progress);
+  if (extent <= 0) return { x: 0, y: 0, width: 0, height: 0 };
+  if (fill > 0) return { x: 0, y: 0, width, height };
+  const r = extent * width;
+  const x0 = Math.max(0, Math.floor(originX - r));
+  const y0 = Math.max(0, Math.floor(originY - r));
+  const x1 = Math.min(width, Math.ceil(originX + r));
+  const y1 = Math.min(height, Math.ceil(originY + r));
+  return { x: x0, y: y0, width: Math.max(0, x1 - x0), height: Math.max(0, y1 - y0) };
 }

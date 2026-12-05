@@ -7,7 +7,7 @@ export const ONBOARDED_KEY = 'ladiesaflame.onboarded';
 type OnboardingContextValue = {
   // Marks onboarding as done; the root layout's route guards then move on (to
   // Sign up, or Home for someone already signed in or who chose "Maybe
-  // later"). With `reveal`, the root layout's FlameReveal draws the fire (or
+  // later"). With `reveal`, the root layout's FlameReveal draws the light (or
   // the soft glow) over everything and fades it away over the next screen.
   completeOnboarding: (reveal?: FlameRevealRequest) => Promise<void>;
   // TEMP DEV: clears the flag (and "Maybe later") so the guards show

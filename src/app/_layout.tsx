@@ -77,7 +77,7 @@ function Root() {
   const { resetMaybeLater } = auth;
   const [ready, setReady] = useState(false);
   const [onboarded, setOnboarded] = useState(false);
-  // Light your flame's ending: the fire or glow, faded away over Home.
+  // Light your flame's ending: the candle light or glow, faded away over Home.
   const [reveal, setReveal] = useState<FlameRevealRequest | null>(null);
   // On a font error we carry on: text falls back to the system font.
   const [fontsLoaded, fontError] = useFonts(FONTS);
@@ -113,7 +113,7 @@ function Root() {
   useNotificationTaps(appShown);
 
   const completeOnboarding = useCallback(async (request?: FlameRevealRequest) => {
-    // First, so the fire is drawn here before the onboarding screen goes.
+    // First, so the light is drawn here before the onboarding screen goes.
     if (request) setReveal(request);
     try {
       await AsyncStorage.setItem(ONBOARDED_KEY, "true");

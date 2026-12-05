@@ -14,18 +14,31 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
-import { cancelAnimation, Easing, useSharedValue, withTiming } from 'react-native-reanimated';
+import Reanimated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { CurvedEdge } from '@/components/CurvedEdge';
 import { DECORATIVE_SVG, svgId } from '@/components/decorative';
-import { FlameTakeover, resetFlameClock } from '@/components/FlameTakeover';
+import { FlameTakeover, flameClock, resetFlameClock } from '@/components/FlameTakeover';
 import { ImageSlot } from '@/components/ImageSlot';
 import { PageDots } from '@/components/PageDots';
 import { PillButton } from '@/components/PillButton';
 import { RoundArrowButton } from '@/components/RoundArrowButton';
 import { COLORS, FLAME, ONBOARDING, SPACE, TYPE_ROLES } from '@/constants/theme';
-import { FLAME_BUTTON_LABEL, flameHint, flameMode, remainingHoldMs } from '@/content/flame';
+import {
+  emberFlicker,
+  emberScale,
+  FLAME_BUTTON_LABEL,
+  flameHint,
+  flameMode,
+  remainingHoldMs,
+} from '@/content/flame';
 import {
   fitSlideImage,
   NEXT_LABEL,
@@ -184,15 +197,20 @@ function LightYourFlame({ step }: { step: FlameStep }) {
   const hint = flameHint(mode, screenReader);
 
   const progress = useSharedValue(0);
+  // The button's centre: where the tap version's glow starts.
   const originX = useSharedValue(0);
   const originY = useSharedValue(0);
+  // The flame image's centre: where the hold version's light starts.
+  const emberX = useSharedValue(0);
+  const emberY = useSharedValue(0);
   const buttonBox = useRef<ViewInstance>(null);
+  const emberBox = useRef<ViewInstance>(null);
   const haptics = useRef<ReturnType<typeof setInterval> | null>(null);
-  // Set once the fire is full or the button was tapped: nothing more happens.
+  // Set once the light is full or the button was tapped: nothing more happens.
   const done = useRef(false);
   const [holding, setHolding] = useState(false);
 
-  // A new onboarding run starts the fire's clock again from 0.
+  // A new onboarding run starts the light's clock again from 0.
   useEffect(() => resetFlameClock(), []);
 
   const stopHaptics = useCallback(() => {
@@ -200,7 +218,7 @@ function LightYourFlame({ step }: { step: FlameStep }) {
     haptics.current = null;
   }, []);
 
-  // Leaving the step (Android back) or the screen: no fire, no pulses.
+  // Leaving the step (Android back) or the screen: no light, no pulses.
   useEffect(
     () => () => {
       stopHaptics();
@@ -216,7 +234,7 @@ function LightYourFlame({ step }: { step: FlameStep }) {
     }
   }, [mode, stopHaptics, progress]);
 
-  // Where the fire (or the glow) starts: the button's centre in the window.
+  // Where the tap version's glow starts: the button's centre in the window.
   const measure = useCallback(() => {
     buttonBox.current?.measureInWindow((x, y, w, h) => {
       originX.value = x + w / 2;
@@ -224,22 +242,42 @@ function LightYourFlame({ step }: { step: FlameStep }) {
     });
   }, [originX, originY]);
 
+  // Where the candle light starts: the flame image's centre in the window.
+  const measureEmber = useCallback(() => {
+    emberBox.current?.measureInWindow((x, y, w, h) => {
+      emberX.value = x + w / 2;
+      emberY.value = y + h / 2;
+    });
+  }, [emberX, emberY]);
+
+  // Holding, the flame grows and flickers gently (at most 2 Hz). Still at rest.
+  const emberStyle = useAnimatedStyle(() => {
+    const p = progress.value;
+    const s = emberScale(p);
+    return { transform: [{ scale: s }, { scaleY: 1 + emberFlicker(p, flameClock.value) }] };
+  });
+
   const finish = useCallback(
     (how: 'hold' | 'tap') => {
       if (done.current) return;
       done.current = true;
       stopHaptics();
       if (how === 'hold') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      completeOnboarding({ mode: how, originX: originX.value, originY: originY.value });
+      const hold = how === 'hold';
+      completeOnboarding({
+        mode: how,
+        originX: hold ? emberX.value : originX.value,
+        originY: hold ? emberY.value : originY.value,
+      });
     },
-    [completeOnboarding, originX, originY, stopHaptics]
+    [completeOnboarding, originX, originY, emberX, emberY, stopHaptics]
   );
 
   const onFull = useCallback(() => finish('hold'), [finish]);
 
   const onPressIn = () => {
     if (mode !== 'hold' || done.current) return;
-    measure();
+    measureEmber();
     setHolding(true);
     const pulse = () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     pulse();
@@ -258,7 +296,7 @@ function LightYourFlame({ step }: { step: FlameStep }) {
     if (mode !== 'hold' || done.current) return;
     setHolding(false);
     stopHaptics();
-    // Released early: the fire dies back down, and nothing completes.
+    // Released early: the light recedes to the small flame, and nothing completes.
     progress.value = withTiming(0, { duration: FLAME.dieBackMs, easing: Easing.out(Easing.quad) });
   };
 
@@ -278,7 +316,14 @@ function LightYourFlame({ step }: { step: FlameStep }) {
         // A moving finger must not turn a hold into a scroll.
         scrollEnabled={!holding}
       >
-        <ImageSlot slot="flame-intro" style={styles.ember} />
+        <Reanimated.View
+          ref={emberBox}
+          collapsable={false}
+          onLayout={measureEmber}
+          style={[styles.ember, emberStyle]}
+        >
+          <ImageSlot slot="flame-intro" style={StyleSheet.absoluteFill} />
+        </Reanimated.View>
         <Text style={[styles.heading, styles.center]} accessibilityRole="header">
           {step.heading}
         </Text>
@@ -297,7 +342,7 @@ function LightYourFlame({ step }: { step: FlameStep }) {
           {hint.text}
         </Text>
       </ScrollView>
-      {mode === 'hold' && <FlameTakeover progress={progress} originX={originX} originY={originY} />}
+      {mode === 'hold' && <FlameTakeover progress={progress} originX={emberX} originY={emberY} />}
     </View>
   );
 }
@@ -355,6 +400,8 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     width: ONBOARDING.emberSize,
     height: ONBOARDING.emberSize,
+    // The flame's middle: it grows and flickers from here.
+    transformOrigin: '50% 60%',
   },
   flameButton: {
     marginTop: SPACE.xl,

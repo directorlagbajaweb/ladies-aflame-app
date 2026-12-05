@@ -45,8 +45,8 @@ export const PLACEHOLDER = {
   illustrationOpacity: 0.45,
 };
 
-// Light your flame (Step 22f). The fire's shape and motion are in
-// src/content/flame.ts.
+// Light your flame (Step 22f; the candle light from Step 24b). How the light
+// grows and moves is in src/content/flame.ts.
 export const FLAME = {
   holdMs: 3000,
   dieBackMs: 800,
@@ -54,9 +54,11 @@ export const FLAME = {
   // Local flicker stays under this, well below 3 flashes a second.
   flickerMaxHz: 2,
   hapticEveryMs: 400,
-  // The fire draws at this many pixels per point and is scaled up: its
+  // The light draws at this many pixels per point and is scaled up: its
   // softness hides it, and it keeps low-end Android smooth.
   pixelsPerPoint: 1,
-  // Pink, peach and gold rather than saturated red.
-  colors: [COLORS.accent, COLORS.rose, COLORS.peach, '#FFE3A3'],
+  // The candle light: soft gold near the flame, peach towards the edges.
+  // Never hot pink, never white (flame.test.ts checks).
+  gold: '#FFE3A3',
+  peach: COLORS.peach,
 };

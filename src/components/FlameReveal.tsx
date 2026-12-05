@@ -11,7 +11,7 @@ import type { FlameMode } from '@/content/flame';
 
 export type FlameRevealRequest = {
   mode: FlameMode;
-  /** The button's centre in window points, where the fire or glow started. */
+  /** Where it started, in window points: the flame image (hold) or the button (tap). */
   originX: number;
   originY: number;
 };
@@ -24,8 +24,8 @@ type Props = FlameRevealRequest & {
 
 /**
  * The end of Light your flame, over everything in the root layout. The
- * onboarding screen unmounts as soon as its route guard flips, so the fire
- * (hold) or the soft glow (tap) is drawn again here, full, and fades away
+ * onboarding screen unmounts as soon as its route guard flips, so the candle
+ * light (hold) or the soft glow (tap) is drawn again here, full, and fades away
  * over Home in FLAME.revealFadeMs. Decorative; never takes touches.
  */
 export function FlameReveal({ mode, originX, originY, ready, onDone }: Props) {
@@ -47,8 +47,8 @@ export function FlameReveal({ mode, originX, originY, ready, onDone }: Props) {
     <Animated.View style={[StyleSheet.absoluteFill, fade]} pointerEvents="none" {...DECORATIVE}>
       {mode === 'hold' ? (
         <>
-          {/* Under the fire, in case its first frame comes a moment late. */}
-          <View style={[StyleSheet.absoluteFill, styles.fireBase]} />
+          {/* Under the light, in case its first frame comes a moment late. */}
+          <View style={[StyleSheet.absoluteFill, styles.lightBase]} />
           <FlameTakeover progress={full} originX={x} originY={y} />
         </>
       ) : (
@@ -85,7 +85,7 @@ function SoftGlow({ originX, originY }: { originX: number; originY: number }) {
 }
 
 const styles = StyleSheet.create({
-  fireBase: {
-    backgroundColor: FLAME.colors[2],
+  lightBase: {
+    backgroundColor: FLAME.peach,
   },
 });

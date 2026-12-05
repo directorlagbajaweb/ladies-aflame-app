@@ -36,7 +36,7 @@ a prayer. Readers can keep a private journal alongside it.
 - React Native + Expo (SDK 58)
 - expo-router for navigation
 - Poppins (`@expo-google-fonts/poppins`), react-native-svg for the glows and
-  curved edges, and `@shopify/react-native-skia` for the Light your flame fire
+  curved edges, and `@shopify/react-native-skia` for the Light your flame candle light
 - AsyncStorage + expo-secure-store for local encrypted storage (AES-256-GCM via expo-crypto)
 
 ## Getting started
@@ -77,7 +77,7 @@ src/
 │                               # SectionHeader, SearchPill, InfoCard, PillButton,
 │                               # RoundArrowButton, PageDots, Avatar, TabBar, ...),
 │                               # icons, logo, message screen (not-found and
-│                               # error), time picker, the Light your flame fire
+│                               # error), time picker, the Light your flame light
 │                               # (FlameTakeover, a Skia shader; none on web) and
 │                               # FlameReveal
 ├── constants/
@@ -115,11 +115,14 @@ src/
   its two info cards stack (also under 360pt wide). Long verses step down in
   size (`src/utils/homeLayout.ts`).
 - Light your flame (end of onboarding): holding the button for 3 seconds
-  raises a Skia fire over the screen (`src/content/flame.ts`,
-  `src/components/flame.sksl.ts`). Flash safety: brightness only rises while
-  holding, no part moves faster than 2 Hz (`flame.test.ts`), and the colours
-  are pink, peach and gold. With Reduce Motion, a screen reader, or on web it
-  is a tap with a soft glow instead.
+  turns the small flame above the heading into a candle light. The flame
+  flickers and grows a warm halo, soft rays and a shimmer spread from it, and
+  the light fills the screen (a Skia shader: `src/content/flame.ts`,
+  `src/components/flame.sksl.ts`). Released early, it recedes to the small
+  flame in 800 ms. Flash safety: brightness only rises while holding, nothing
+  changes faster than 2 Hz (`flame.test.ts`), and the colours are soft gold
+  and peach. With Reduce Motion, a screen reader, or on web it is a tap with a
+  soft glow instead.
 - Journal: entries that can't be decrypted (for example after a restore from a
   backup) are counted and kept, never deleted silently; the Journal tab offers
   to delete only those. A storage error shows "Couldn't load your journal".
