@@ -28,6 +28,15 @@ function isWebAddress(value: string | undefined): value is string {
 
 export const isSupabaseConfigured = isWebAddress(url) && !!key;
 
+/**
+ * The project address and the public key, for requests made outside
+ * supabase-js: the story pictures, which expo-image fetches itself (it sends
+ * the same headers supabase-js would). Null without .env.
+ */
+export const supabasePublic: { url: string; key: string } | null = isSupabaseConfigured
+  ? { url: url!.replace(/\/+$/, ''), key: key! }
+  : null;
+
 // Development only, and never the values themselves.
 if (__DEV__ && (url || key) && !isSupabaseConfigured) {
   console.warn('Supabase: EXPO_PUBLIC_SUPABASE_URL in .env is not a valid https address, so accounts are off.');

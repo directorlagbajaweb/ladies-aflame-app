@@ -22,23 +22,26 @@ type Props = {
   /** The full design's timing; `mode` turns it into a quick fade or nothing. */
   timing: RevealTiming;
   mode: RevealMode;
+  /** Wait until this is true before starting (a story card coming into view). Defaults to true. */
+  active?: boolean;
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 };
 
 /**
- * Fades its children in and lets them rise into place when it first appears
+ * Fades its children in and lets them rise (or settle from a slight zoom) into place when it first appears
  * (ease-out, nothing bouncy). With Reduce Motion it only fades, quickly; with a
  * screen reader it is there at once. Opacity and transform only, on the UI
  * thread. Never blocks touches, and hides nothing from screen readers.
  */
-export function Reveal({ timing, mode, style, children }: Props) {
+export function Reveal({ timing, mode, active = true, style, children }: Props) {
   const p = useSharedValue(mode === 'none' ? 1 : 0);
   const started = useRef(false);
 
   useEffect(() => {
     if (!started.current) {
-      // Once, when it appears.
+      if (!active && mode !== 'none') return;
+      // Once, when it appears (or becomes active).
       started.current = true;
       const t = revealTimings({ part: timing }, mode).part;
       if (mode !== 'none') {
@@ -52,15 +55,16 @@ export function Reveal({ timing, mode, style, children }: Props) {
     cancelAnimation(p);
     if (mode === 'none') p.value = 1;
     else p.value = withTiming(1, { duration: REDUCED_FADE_MS, easing: EASE_OUT, reduceMotion: FADE });
-  }, [mode, timing, p]);
+  }, [mode, timing, active, p]);
 
   // Gone: stop.
   useEffect(() => () => cancelAnimation(p), [p]);
 
   const rise = mode === 'full' ? timing.rise : 0;
+  const zoom = mode === 'full' ? timing.zoomFrom : 1;
   const animated = useAnimatedStyle(() => ({
     opacity: p.value,
-    transform: [{ translateY: (1 - p.value) * rise }],
+    transform: [{ translateY: (1 - p.value) * rise }, { scale: zoom + (1 - zoom) * p.value }],
   }));
 
   return <Animated.View style={[style, animated]}>{children}</Animated.View>;

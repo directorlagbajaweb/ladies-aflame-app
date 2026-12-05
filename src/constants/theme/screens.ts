@@ -389,3 +389,32 @@ export const HOME = {
   // Fade in (none with Reduce Motion).
   promptFadeMs: 250,
 };
+
+// Bible stories: the Stories tab's list and locked card, and the reader.
+export const STORIES = {
+  // The list: between the hero and the first card, and between cards.
+  listTop: 8,
+  cardGap: 16,
+  cardPadding: 16,
+  cardTextGap: 4,
+  // Covers and passage pictures are 4:3 (1200x900 from the build script).
+  artAspect: 4 / 3,
+  // The locked card's lock badge on its cover.
+  lockBadge: 44,
+  lockIconSize: 20,
+  // The locked card's cover is dimmed: it is a promise, not yet a story.
+  lockedCoverOpacity: 0.55,
+  // The reader: the cards' margin from the screen's edges, and inside.
+  readerCardMargin: 20,
+  readerCardPadding: 20,
+  readerTextGap: 16,
+  // The segmented progress bar.
+  progressHeight: 4,
+  progressGap: 4,
+  progressMarginY: 12,
+  // Previous and Next under the cards.
+  stepGap: 12,
+  stepMarginTop: 16,
+  // The final card: between the reference buttons.
+  refGap: 12,
+};

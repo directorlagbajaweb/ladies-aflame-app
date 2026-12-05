@@ -173,6 +173,7 @@ function Root() {
           <Stack.Screen name="about" />
           <Stack.Screen name="reminders" />
           <Stack.Screen name="search" />
+          <Stack.Screen name="story/[slug]" />
           {/* TEMP DEV: the component gallery. Its screen is empty in release builds. */}
           <Stack.Screen name="dev-gallery" />
         </Stack.Protected>

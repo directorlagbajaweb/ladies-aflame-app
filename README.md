@@ -14,7 +14,10 @@ a prayer. Readers can keep a private journal alongside it.
   cards to continue in the Bible and to the journal
 - **Bible**: the whole King James Version, offline, with search by word or
   reference (e.g. John 3:16)
-- **Stories**: a placeholder for the Bible stories that come later
+- **Stories**: Bible stories from Supabase, new on Mondays, Thursdays and
+  Saturdays: the next one locked with a countdown, then the released ones,
+  each read as swipeable cards ending with a link into the Bible. Saved on
+  the phone, so they read offline once loaded
 - **Read and Prayer**: the day's devotional in full, and today's prayer (audio
   is not available yet), opened from Home
 - **Journal**: private reflections, saved encrypted on the phone only
