@@ -9,6 +9,7 @@ import { GlowHero } from '@/components/GlowHero';
 import { InfoCard } from '@/components/InfoCard';
 import { SearchPill } from '@/components/SearchPill';
 import { SectionHeader } from '@/components/SectionHeader';
+import { SignupPrompt } from '@/components/SignupPrompt';
 import { useTabBarSpace } from '@/components/TabBar';
 import { VerseCarousel } from '@/components/VerseCarousel';
 import { WeekStrip } from '@/components/WeekStrip';
@@ -56,6 +57,8 @@ export default function HomeScreen() {
           glow, so their text stays readable at any text size. */}
       <Header paddingTop={insets.top + HOME.headerPaddingTop} stacked={stacked} />
       <PasswordChanged />
+      {/* "Maybe later" only: an invitation to make an account. */}
+      <SignupPrompt style={styles.banner} />
       <View style={styles.week}>
         <SectionHeader title="This week" />
         <WeekStrip />

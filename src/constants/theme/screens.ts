@@ -382,4 +382,12 @@ export const HOME = {
   // Verse size by length, on Home's card and on Read (see cardVerseStyle).
   verseShortMax: 140,
   verseMediumMax: 260,
+  // The sign-up banner for "Maybe later" (SignupPrompt), above This week.
+  promptPadding: 16,
+  promptGap: 12,
+  promptCloseIcon: 20,
+  // How far the close button's 44pt target reaches into the card's padding.
+  promptCloseInset: 8,
+  // Fade in (none with Reduce Motion).
+  promptFadeMs: 250,
 };
