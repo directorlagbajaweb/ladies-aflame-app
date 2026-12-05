@@ -64,6 +64,13 @@ export const cleanCode = (raw: string) => raw.replace(/\D/g, '').slice(0, CODE_L
 export const isCompleteCode = (code: string) => /^\d{6}$/.test(code);
 
 /**
+ * An email address as shown in a sentence, with invisible break points after
+ * the @ and before each dot, so a long address wraps at large text instead of
+ * running out of its card. Only for showing: never sent or stored.
+ */
+export const breakableEmail = (email: string) => email.replace(/@/g, '@\u200B').replace(/\./g, '\u200B.');
+
+/**
  * What a field shows. "invalid" only once the person has left the field or
  * tried to submit, so nobody is told off while still typing.
  */

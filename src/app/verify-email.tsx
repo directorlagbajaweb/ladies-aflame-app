@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View, type TextInputInstance } from 'react-native';
+import { StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { AccountScreen } from '@/components/AccountScreen';
@@ -7,10 +7,10 @@ import { Banner } from '@/components/Banner';
 import { CodeInput } from '@/components/CodeInput';
 import { PillButton } from '@/components/PillButton';
 import { TextLink } from '@/components/TextLink';
-import { ACCOUNT } from '@/constants/theme';
+import { ACCOUNT, COLORS, TYPE_ROLES } from '@/constants/theme';
 import type { AuthProblem } from '@/content/account/errors';
 import { resendAccessibilityLabel, resendLabel, resendSecondsLeft } from '@/content/account/resendTimer';
-import { isCompleteCode } from '@/content/account/validation';
+import { breakableEmail, isCompleteCode } from '@/content/account/validation';
 import { useAuth } from '@/context/AuthContext';
 
 /**
@@ -95,7 +95,7 @@ export default function VerifyEmailScreen() {
   return (
     <AccountScreen
       title="Check your email"
-      subtitle={`We sent a 6-digit code to ${pendingSignUp.email}. It works for 10 minutes.`}
+      subtitle={`Enter the 6-digit code we sent to ${breakableEmail(pendingSignUp.email)}.`}
       back="/sign-up"
     >
       {(problem || sentAgain) && (
@@ -111,7 +111,7 @@ export default function VerifyEmailScreen() {
               }
             />
           ) : (
-            <Banner kind="success" message={`We sent a new code to ${pendingSignUp.email}.`} />
+            <Banner kind="success" message={`We sent a new code to ${breakableEmail(pendingSignUp.email)}.`} />
           )}
         </View>
       )}
@@ -128,6 +128,7 @@ export default function VerifyEmailScreen() {
         editable={!busy}
         autoFocus
       />
+      <Text style={styles.note}>The code works for 10 minutes.</Text>
 
       <PillButton
         label="Confirm"
@@ -153,6 +154,12 @@ export default function VerifyEmailScreen() {
 const styles = StyleSheet.create({
   banner: {
     marginBottom: ACCOUNT.codeTop,
+  },
+  note: {
+    ...TYPE_ROLES.bodySmall,
+    marginTop: ACCOUNT.messageGap,
+    color: COLORS.inkMuted,
+    textAlign: 'center',
   },
   button: {
     marginTop: ACCOUNT.buttonTop,

@@ -49,6 +49,14 @@ export const COLORS = {
   // with them.
   error: '#FF8A8A',
   success: '#7EDDA6',
+  // The same on the account screens' white card.
+  errorOnLight: '#B3261E',
+  successOnLight: '#1E7A46',
+  // The account card's field and code box edges: the lightest neutral grey
+  // that still reaches 3:1 on white, so the boxes can be seen.
+  fieldEdgeOnLight: '#949494',
+  // The soft tile behind the logo mark on the account card. Holds no text.
+  blushTile: '#FFE3EC',
   // Non-text shapes that show a state need 3:1 against what is behind them.
   // Each is the darkest neutral grey that reaches it (see theme.test.ts).
   // Off switch track, on the Reminders card (surface).

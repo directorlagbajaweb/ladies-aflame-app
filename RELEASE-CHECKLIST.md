@@ -112,6 +112,11 @@ Setup steps are in `supabase/SETUP.md`.
       page where people can ask for their account to be deleted without the
       app. Replace the placeholder Terms and Privacy Policy links in the app
       with the real ones.
+- [ ] **Future: Continue with Apple and Continue with Google.** The account
+      card keeps space under its main button for an "or" divider and the two
+      buttons (`socialSlot` in `src/app/sign-up.tsx` and `src/app/log-in.tsx`,
+      `ACCOUNT.socialSlot` in the theme). Apple requires Sign in with Apple
+      once any other social sign-in is offered.
 - [ ] **App Review demo account.** Create a confirmed account for Apple's and
       Google's reviewers and put its email and password in the review notes
       (App Store Connect → App Review Information; Play Console → App access).

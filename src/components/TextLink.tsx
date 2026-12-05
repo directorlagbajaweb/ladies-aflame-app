@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 
-import { ACCOUNT, COLORS, DISABLED_OPACITY, RADIUS, TAP_TARGET, TYPE_ROLES } from '@/constants/theme';
+import { ACCOUNT, COLORS, RADIUS, TAP_TARGET, TYPE_ROLES } from '@/constants/theme';
 
 type Props = {
   label: string;
@@ -12,10 +12,15 @@ type Props = {
   accessibilityHint?: string;
   /** 'link' opens a web page; 'button' acts in the app. */
   role?: 'button' | 'link';
+  /** Smaller words ("Maybe later"), still a full-size tap target. */
+  small?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-/** A text button in the accent colour on the dark base, at least 44pt tall. */
+/**
+ * A text button on the account screens' white card, in accentOnLight, at
+ * least 44pt tall. Pressed, a soft tint shows behind it.
+ */
 export function TextLink({
   label,
   prefix,
@@ -24,6 +29,7 @@ export function TextLink({
   accessibilityLabel,
   accessibilityHint,
   role = 'button',
+  small = false,
   style,
 }: Props) {
   return (
@@ -34,14 +40,12 @@ export function TextLink({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.link, pressed && styles.pressed, disabled && styles.disabled, style]}
+      style={({ pressed }) => [styles.link, pressed && styles.pressed, style]}
     >
-      {({ pressed }) => (
-        <Text style={styles.text}>
-          {prefix && <Text style={styles.prefix}>{prefix} </Text>}
-          <Text style={[styles.label, pressed && styles.labelPressed]}>{label}</Text>
-        </Text>
-      )}
+      <Text style={[styles.text, small && styles.small]}>
+        {prefix && <Text style={styles.prefix}>{prefix} </Text>}
+        <Text style={[styles.label, small && styles.small, disabled && styles.disabled]}>{label}</Text>
+      </Text>
     </Pressable>
   );
 }
@@ -54,23 +58,27 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
   },
   pressed: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.whitePressed,
   },
+  // Not dimmed: a waiting link ("Resend code (0:42)") stays readable, in
+  // muted ink instead of the accent.
   disabled: {
-    opacity: DISABLED_OPACITY,
+    color: COLORS.inkMuted,
   },
   text: {
     ...TYPE_ROLES.body,
     textAlign: 'center',
   },
   prefix: {
-    color: COLORS.text,
+    color: COLORS.ink,
   },
   label: {
     ...TYPE_ROLES.label,
-    color: COLORS.accent,
+    color: COLORS.accentOnLight,
   },
-  labelPressed: {
-    color: COLORS.accentPressed,
+  // Only smaller: each part keeps its own face.
+  small: {
+    fontSize: TYPE_ROLES.bodySmall.fontSize,
+    lineHeight: TYPE_ROLES.bodySmall.lineHeight,
   },
 });

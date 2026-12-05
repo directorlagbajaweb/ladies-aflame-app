@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { ACCOUNT, COLORS, FIELD, RADIUS, TAP_TARGET, TYPE_ROLES } from '@/constants/theme';
+import { ACCOUNT, COLORS, TAP_TARGET, TYPE_ROLES } from '@/constants/theme';
 import type { FieldState } from '@/content/account/validation';
 
 type Props = Omit<TextInputProps, 'style' | 'secureTextEntry' | 'onFocus' | 'onBlur'> & {
@@ -29,10 +29,11 @@ type Props = Omit<TextInputProps, 'style' | 'secureTextEntry' | 'onFocus' | 'onB
 };
 
 /**
- * A labelled text field on the dark base, in the search pill's colours. The
- * edge is accent while typing, and the error colour with an icon and a message
- * when invalid; a valid field shows a check. Never colour alone: every state
- * has an icon or words too. The box grows with large text.
+ * A labelled text field on the account screens' white card: a light outlined
+ * box with ink text. The edge is accent while typing, and the error colour
+ * with an icon and a message when invalid; a valid field shows a check. Never
+ * colour alone: every state has an icon or words too. The box grows with
+ * large text.
  */
 export function TextField({
   label,
@@ -63,8 +64,9 @@ export function TextField({
           ref={ref}
           {...input}
           style={styles.input}
-          placeholderTextColor={COLORS.muted}
-          selectionColor={COLORS.accent}
+          placeholderTextColor={COLORS.inkMuted}
+          selectionColor={COLORS.accentOnLight}
+          cursorColor={COLORS.accentOnLight}
           secureTextEntry={password && !shown}
           accessibilityLabel={label}
           // The error or hint is read after the label.
@@ -74,7 +76,7 @@ export function TextField({
           onBlur={onBlur}
         />
         {state === 'valid' && !password && (
-          <Icon name="check" size={ACCOUNT.fieldIconSize} color={COLORS.success} />
+          <Icon name="check" size={ACCOUNT.fieldIconSize} color={COLORS.successOnLight} />
         )}
         {password && (
           <Pressable
@@ -84,7 +86,7 @@ export function TextField({
             style={styles.eye}
             hitSlop={4}
           >
-            <Icon name={shown ? 'eyeOff' : 'eye'} size={ACCOUNT.fieldIconSize} color={COLORS.muted} />
+            <Icon name={shown ? 'eyeOff' : 'eye'} size={ACCOUNT.fieldIconSize} color={COLORS.inkMuted} />
           </Pressable>
         )}
       </View>
@@ -92,7 +94,7 @@ export function TextField({
         <View style={styles.message}>
           {invalid && (
             <View style={styles.messageIcon}>
-              <Icon name="alert" size={ACCOUNT.messageIconSize} color={COLORS.error} />
+              <Icon name="alert" size={ACCOUNT.messageIconSize} color={COLORS.errorOnLight} />
             </View>
           )}
           <Text style={[styles.messageText, invalid && styles.errorText]}>{message}</Text>
@@ -106,7 +108,7 @@ const styles = StyleSheet.create({
   label: {
     ...TYPE_ROLES.label,
     marginBottom: ACCOUNT.labelGap,
-    color: COLORS.text,
+    color: COLORS.ink,
   },
   box: {
     minHeight: ACCOUNT.fieldHeight,
@@ -115,10 +117,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: ACCOUNT.messageGap,
-    borderRadius: RADIUS.card,
+    borderRadius: ACCOUNT.fieldRadius,
     borderWidth: ACCOUNT.fieldBorder,
-    borderColor: FIELD.border,
-    backgroundColor: FIELD.fill,
+    borderColor: COLORS.fieldEdgeOnLight,
+    backgroundColor: COLORS.white,
   },
   // The thicker edge is inset by the same amount, so the text doesn't move.
   boxFocused: {
@@ -131,7 +133,7 @@ const styles = StyleSheet.create({
     borderWidth: ACCOUNT.fieldBorderFocused,
     paddingLeft: ACCOUNT.fieldPaddingX - (ACCOUNT.fieldBorderFocused - ACCOUNT.fieldBorder),
     paddingRight: ACCOUNT.fieldPaddingX - ACCOUNT.fieldBorderFocused,
-    borderColor: COLORS.error,
+    borderColor: COLORS.errorOnLight,
   },
   input: {
     ...TYPE_ROLES.input,
@@ -139,7 +141,9 @@ const styles = StyleSheet.create({
     minWidth: 0,
     alignSelf: 'stretch',
     minHeight: ACCOUNT.fieldHeight - 2 * ACCOUNT.fieldBorderFocused,
-    color: COLORS.text,
+    color: COLORS.ink,
+    // The box's own edge shows focus; no second ring from the browser (web).
+    outlineWidth: 0,
   },
   eye: {
     width: TAP_TARGET,
@@ -161,9 +165,9 @@ const styles = StyleSheet.create({
   messageText: {
     ...TYPE_ROLES.bodySmall,
     flexShrink: 1,
-    color: COLORS.muted,
+    color: COLORS.inkMuted,
   },
   errorText: {
-    color: COLORS.error,
+    color: COLORS.errorOnLight,
   },
 });

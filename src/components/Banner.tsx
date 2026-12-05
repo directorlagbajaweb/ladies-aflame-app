@@ -12,27 +12,28 @@ type Props = {
   action?: { label: string; onPress: () => void };
 };
 
-const LOOK: Record<BannerKind, { icon: IconName; color: string }> = {
-  error: { icon: 'alert', color: COLORS.error },
-  offline: { icon: 'wifiOff', color: COLORS.muted },
-  info: { icon: 'mail', color: COLORS.blush },
-  success: { icon: 'check', color: COLORS.success },
+// On the account screens' white card. `edge` colours the edge and the icon.
+const LOOK: Record<BannerKind, { icon: IconName; edge: string }> = {
+  error: { icon: 'alert', edge: COLORS.errorOnLight },
+  offline: { icon: 'wifiOff', edge: COLORS.inkMuted },
+  info: { icon: 'mail', edge: COLORS.accentOnLight },
+  success: { icon: 'check', edge: COLORS.successOnLight },
 };
 
 /**
- * A message above a form: an icon, white text on the card colour, and an edge
- * in the kind's colour. Screen readers announce it when it appears.
+ * A message above a form, inside the white account card: an icon, ink text,
+ * and an edge in the kind's colour. Screen readers announce it when it appears.
  */
 export function Banner({ kind, message, action }: Props) {
   const look = LOOK[kind];
   return (
     <View
-      style={[styles.banner, { borderColor: look.color }]}
+      style={[styles.banner, { borderColor: look.edge }]}
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
     >
       <View style={styles.icon}>
-        <Icon name={look.icon} size={ACCOUNT.bannerIconSize} color={look.color} />
+        <Icon name={look.icon} size={ACCOUNT.bannerIconSize} color={look.edge} />
       </View>
       <View style={styles.body}>
         <Text style={styles.message}>{message}</Text>
@@ -59,7 +60,7 @@ const styles = StyleSheet.create({
     gap: ACCOUNT.bannerGap,
     borderRadius: RADIUS.card,
     borderWidth: ACCOUNT.bannerBorder,
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.white,
   },
   icon: {
     marginTop: (TYPE_ROLES.body.lineHeight - ACCOUNT.bannerIconSize) / 2,
@@ -70,7 +71,7 @@ const styles = StyleSheet.create({
   },
   message: {
     ...TYPE_ROLES.body,
-    color: COLORS.text,
+    color: COLORS.ink,
   },
   action: {
     minHeight: TAP_TARGET,
@@ -80,10 +81,10 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
   },
   actionPressed: {
-    backgroundColor: COLORS.raised,
+    backgroundColor: COLORS.whitePressed,
   },
   actionText: {
     ...TYPE_ROLES.label,
-    color: COLORS.accent,
+    color: COLORS.accentOnLight,
   },
 });

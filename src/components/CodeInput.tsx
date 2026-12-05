@@ -2,7 +2,7 @@ import { useRef, useState, type Ref } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
 
 import { DECORATIVE } from '@/components/decorative';
-import { ACCOUNT, COLORS, FIELD, RADIUS, TYPE_ROLES } from '@/constants/theme';
+import { ACCOUNT, COLORS, TYPE_ROLES } from '@/constants/theme';
 import { cleanCode, CODE_LENGTH } from '@/content/account/validation';
 
 type Props = {
@@ -25,6 +25,11 @@ type Props = {
  */
 export function CodeInput({ value, onChange, onComplete, invalid = false, editable = true, autoFocus, ref }: Props) {
   const [focused, setFocused] = useState(false);
+  // Each box's width, so a digit never grows wider than its box at large text.
+  const [boxWidth, setBoxWidth] = useState(0);
+  const digitMaxScale = boxWidth
+    ? Math.max(1, (boxWidth * ACCOUNT.codeDigitShare) / TYPE_ROLES.h2.fontSize)
+    : 1;
   const local = useRef<TextInputInstance>(null);
   const digits = cleanCode(value);
   // The box the next digit goes in (the last one once all six are in).
@@ -38,7 +43,13 @@ export function CodeInput({ value, onChange, onComplete, invalid = false, editab
 
   return (
     <Pressable onPress={() => local.current?.focus()} accessible={false}>
-      <View style={styles.row} {...DECORATIVE}>
+      <View
+        style={styles.row}
+        {...DECORATIVE}
+        onLayout={(e) =>
+          setBoxWidth((e.nativeEvent.layout.width - ACCOUNT.codeBoxGap * (CODE_LENGTH - 1)) / CODE_LENGTH)
+        }
+      >
         {Array.from({ length: CODE_LENGTH }, (_, i) => (
           <View
             key={i}
@@ -48,7 +59,9 @@ export function CodeInput({ value, onChange, onComplete, invalid = false, editab
               invalid && styles.boxInvalid,
             ]}
           >
-            <Text style={styles.digit}>{digits[i] ?? ''}</Text>
+            <Text style={styles.digit} maxFontSizeMultiplier={digitMaxScale}>
+              {digits[i] ?? ''}
+            </Text>
           </View>
         ))}
       </View>
@@ -89,10 +102,10 @@ const styles = StyleSheet.create({
     minHeight: ACCOUNT.codeBoxHeight,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: RADIUS.card,
+    borderRadius: ACCOUNT.fieldRadius,
     borderWidth: ACCOUNT.fieldBorder,
-    borderColor: COLORS.muted,
-    backgroundColor: FIELD.fill,
+    borderColor: COLORS.fieldEdgeOnLight,
+    backgroundColor: COLORS.white,
   },
   boxCurrent: {
     borderWidth: ACCOUNT.fieldBorderFocused,
@@ -100,11 +113,11 @@ const styles = StyleSheet.create({
   },
   boxInvalid: {
     borderWidth: ACCOUNT.fieldBorderFocused,
-    borderColor: COLORS.error,
+    borderColor: COLORS.errorOnLight,
   },
   digit: {
     ...TYPE_ROLES.h2,
-    color: COLORS.text,
+    color: COLORS.ink,
   },
   // Covers the boxes, invisible, so a tap anywhere lands in it. Not opacity 0,
   // which some platforms treat as "not there" for autofill.

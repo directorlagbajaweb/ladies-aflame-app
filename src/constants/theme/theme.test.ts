@@ -84,6 +84,12 @@ const textPairs: [string, string, string[]][] = [
   ['error text on raised', COLORS.error, ON.raised],
   ['text in an account field', COLORS.text, ON.field],
   ['field placeholder and hint in an account field', COLORS.muted, ON.field],
+  ['field error message and banner text on the account card', COLORS.errorOnLight, ON.white],
+  ['field labels, typed text and banner text on the account card', COLORS.ink, ON.white],
+  ['hints, placeholders and subtitles on the account card', COLORS.inkMuted, ON.white],
+  ['links on the account card', COLORS.accentOnLight, ON.white],
+  ['pressed links on the account card', COLORS.accentOnLight, ON.whitePressed],
+  ['link prefix on the account card, pressed', COLORS.ink, ON.whitePressed],
 ];
 
 const shapePairs: [string, string, string[]][] = [
@@ -111,6 +117,12 @@ const shapePairs: [string, string, string[]][] = [
   ['error banner edge and icon on surface', COLORS.error, ON.surface],
   ['success banner edge and icon on surface', COLORS.success, ON.surface],
   ['code box edge (muted) on the field', COLORS.muted, ON.field],
+  ['field and code box edge on the account card', COLORS.fieldEdgeOnLight, ON.white],
+  ['focused field edge (accent) on the account card', COLORS.accent, ON.white],
+  ['invalid field edge and error icon on the account card', COLORS.errorOnLight, ON.white],
+  ['valid check and success banner edge on the account card', COLORS.successOnLight, ON.white],
+  ['info banner edge and icon on the account card', COLORS.accentOnLight, ON.white],
+  ['offline icon and eye icon on the account card', COLORS.inkMuted, ON.white],
 ];
 
 describe('theme contrast', () => {
@@ -151,6 +163,15 @@ describe('theme contrast', () => {
     expect(grey).toBe(`#${grey.slice(1, 3).repeat(3)}`);
     const darker = `#${(value - 1).toString(16).padStart(2, '0').repeat(3)}`;
     expect(contrastRatio([darker], bg)).toBeLessThan(NON_TEXT);
+  });
+
+  // On white it is the other way round: the lightest grey that still reaches 3:1.
+  it('fieldEdgeOnLight is the lightest grey that reaches 3:1 on white', () => {
+    const grey = COLORS.fieldEdgeOnLight;
+    const value = parseInt(grey.slice(1, 3), 16);
+    expect(grey).toBe(`#${grey.slice(1, 3).repeat(3)}`);
+    const lighter = `#${(value + 1).toString(16).padStart(2, '0').repeat(3)}`;
+    expect(contrastRatio([lighter], ON.white)).toBeLessThan(NON_TEXT);
   });
 });
 

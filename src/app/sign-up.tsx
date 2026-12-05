@@ -107,7 +107,7 @@ export default function SignUpScreen() {
   };
 
   return (
-    <AccountScreen title="Create your account" subtitle="Keep your name and streak on every phone.">
+    <AccountScreen title="Create your account" subtitle="Keep your streak safe on any phone.">
       {(!configured || problem) && (
         <View style={styles.banners}>
           {!configured && <Banner kind="error" message={PROBLEMS.notConfigured} />}
@@ -195,6 +195,10 @@ export default function SignUpScreen() {
         style={styles.button}
       />
 
+      {/* Kept free for "or" and Continue with Apple / Google later
+          (RELEASE-CHECKLIST.md, Accounts). */}
+      <View style={styles.socialSlot} />
+
       <View style={styles.links}>
         <TextLink
           prefix="Already have an account?"
@@ -204,6 +208,7 @@ export default function SignUpScreen() {
         />
         <TextLink
           label="Maybe later"
+          small
           accessibilityHint="Opens the app without an account."
           onPress={chooseMaybeLater}
           disabled={busy}
@@ -224,15 +229,19 @@ const styles = StyleSheet.create({
   consent: {
     ...TYPE_ROLES.bodySmall,
     marginTop: ACCOUNT.consentTop,
-    color: COLORS.muted,
+    color: COLORS.inkMuted,
+    textAlign: 'center',
   },
   legal: {
-    marginLeft: -ACCOUNT.linkPaddingX,
     flexDirection: 'row',
     flexWrap: 'wrap',
+    justifyContent: 'center',
   },
   button: {
     marginTop: ACCOUNT.buttonTop,
+  },
+  socialSlot: {
+    height: ACCOUNT.socialSlot,
   },
   links: {
     marginTop: ACCOUNT.linksTop,

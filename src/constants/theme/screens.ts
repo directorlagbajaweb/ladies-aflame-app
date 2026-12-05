@@ -209,14 +209,27 @@ export const EARLIER_DAYS = {
 // Account screens (Step 23): Sign up, the code, Welcome, and their parts
 // (TextField, CodeInput, Banner). Heights that hold text are minimums.
 export const ACCOUNT = {
-  // Above the title when there is no back button (Sign up, Welcome).
-  headerTop: 24,
-  // Under the title band, and between the form's parts.
+  // The white card, centred on the page: at least this far from the screen's
+  // edges, its inner padding, and no wider than this on big phones.
+  pageMarginX: 16,
+  pageMarginY: 24,
+  cardPadding: 24,
+  cardMaxWidth: 440,
+  // The card's top: the logo in a soft tile, the title and the subtitle.
+  logoTile: 56,
+  logoTileRadius: 16,
+  logoHeight: 32,
+  headerGap: 8,
+  // Under the subtitle, before the banners and fields.
   formTop: 20,
+  // Kept free under the main button for "or" and Continue with Apple /
+  // Google later (RELEASE-CHECKLIST.md).
+  socialSlot: 8,
   fieldGap: 18,
   // A field: its label, the box, then its hint or error.
   labelGap: 6,
-  fieldHeight: 52,
+  fieldHeight: 48,
+  fieldRadius: 12,
   fieldPaddingX: 16,
   fieldBorder: 1,
   fieldBorderFocused: 2,
@@ -233,13 +246,15 @@ export const ACCOUNT = {
   bannerGap: 10,
   bannerIconSize: 20,
   bannerBorder: 1,
-  // The six code boxes.
-  codeTop: 24,
+  // The six code boxes. A digit fills at most this share of its box's width,
+  // so it never spills out at large text (the field itself is read aloud).
+  codeTop: 20,
   codeBoxGap: 8,
-  codeBoxHeight: 60,
+  codeBoxHeight: 56,
+  codeDigitShare: 0.62,
   // Welcome.
-  welcomeAvatar: 96,
-  welcomeGap: 16,
+  welcomeAvatar: 72,
+  welcomeGap: 12,
 };
 
 // Not-found and error screens.

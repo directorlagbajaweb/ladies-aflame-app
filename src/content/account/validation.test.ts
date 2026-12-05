@@ -1,4 +1,5 @@
 import {
+  breakableEmail,
   checkEmail,
   checkName,
   checkPassword,
@@ -102,5 +103,13 @@ describe('fieldState', () => {
     expect(fieldState({ value: 'grace@example.org', focused: false, touched: true, check: ok })).toBe('valid');
     expect(fieldState({ value: 'grace@', focused: false, touched: true, check: bad })).toBe('invalid');
     expect(fieldState({ value: '', focused: false, touched: true, check: checkEmail('') })).toBe('invalid');
+  });
+});
+
+describe('breakableEmail', () => {
+  it('adds invisible break points after the @ and before each dot, and nothing else', () => {
+    const shown = breakableEmail('grace.longname@mail.example.org');
+    expect(shown).toBe('grace\u200B.longname@\u200Bmail\u200B.example\u200B.org');
+    expect(shown.replace(/\u200B/g, '')).toBe('grace.longname@mail.example.org');
   });
 });
