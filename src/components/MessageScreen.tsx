@@ -22,7 +22,7 @@ type Props = {
   body?: string;
   /** Extra content under the body (development-only details). */
   children?: ReactNode;
-  /** White pill. */
+  /** Accent pill. */
   primary: Action;
   /** Glass pill under the primary one. */
   secondary?: Action;
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
   },
   primary: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.accent,
   },
   secondary: {
     borderWidth: 1,
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     ...TYPE.button,
   },
   primaryText: {
-    color: COLORS.onWhite,
+    color: COLORS.onAccent,
   },
   secondaryText: {
     color: COLORS.text,

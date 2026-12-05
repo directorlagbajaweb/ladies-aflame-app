@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
     color: COLORS.white,
   },
   goReference: {
-    color: COLORS.gold,
+    color: COLORS.blush,
   },
   count: {
     marginBottom: SEARCH.countMarginBottom,
@@ -364,14 +364,14 @@ const styles = StyleSheet.create({
   },
   rowReference: {
     ...TYPE.resultReference,
-    color: COLORS.gold,
+    color: COLORS.blush,
   },
   rowVerse: {
     ...TYPE.resultVerse,
     color: COLORS.white,
   },
   match: {
-    color: COLORS.gold,
+    color: COLORS.blush,
   },
   divider: {
     height: StyleSheet.hairlineWidth,

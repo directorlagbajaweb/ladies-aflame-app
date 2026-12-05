@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
     backgroundColor: GLASS.fill,
   },
   done: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.accent,
   },
   buttonText: {
     ...TYPE.button,
@@ -262,6 +262,6 @@ const styles = StyleSheet.create({
     color: COLORS.text,
   },
   doneText: {
-    color: COLORS.onWhite,
+    color: COLORS.onAccent,
   },
 });

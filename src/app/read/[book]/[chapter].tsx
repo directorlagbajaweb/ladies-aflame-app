@@ -276,11 +276,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.screenX,
     justifyContent: 'center',
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.accent,
   },
   retryText: {
     ...TYPE.button,
-    color: COLORS.onWhite,
+    color: COLORS.onAccent,
   },
   chapter: {
     marginTop: READER.contentMarginTop,
@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
     ...TYPE.scriptureHeading,
     marginTop: READER.headingMarginTop,
     marginBottom: READER.headingGap - READER.verseGap,
-    color: COLORS.gold,
+    color: COLORS.blush,
   },
   // Padding pushed outwards with negative margins, so the text stays in line.
   // The verses inside keep the chapter's spacing between them.
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
   },
   verseNumber: {
     ...TYPE.readerVerseNumber,
-    color: COLORS.gold,
+    color: COLORS.blush,
   },
   nav: {
     marginTop: READER.navMarginTop,

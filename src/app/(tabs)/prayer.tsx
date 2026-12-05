@@ -55,7 +55,7 @@ export default function PrayerScreen() {
       <View style={styles.orb}>
         <View style={styles.orbRing} />
         <View style={styles.orbInner}>
-          <Icon name="flame" size={PRAYER.flameSize} color={COLORS.pink} />
+          <Icon name="flame" size={PRAYER.flameSize} color={COLORS.blush} />
         </View>
       </View>
 
@@ -71,7 +71,7 @@ export default function PrayerScreen() {
           accessibilityState={{ disabled: true }}
           style={styles.playButton}
         >
-          <Icon name="play" size={PRAYER.playIconSize} color={COLORS.onWhite} />
+          <Icon name="play" size={PRAYER.playIconSize} color={COLORS.onAccent} />
         </Pressable>
         <View style={styles.trackWrap}>
           <View style={styles.track} />
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   subtitle: {
     ...TYPE.subtitle,
     marginTop: PRAYER.subtitleGap,
-    color: COLORS.gold,
+    color: COLORS.blush,
   },
   orb: {
     alignSelf: 'center',
@@ -167,9 +167,9 @@ const styles = StyleSheet.create({
     borderRadius: PRAYER.playButton / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.accent,
     opacity: DISABLED_OPACITY,
-    ...SHADOW.whiteButton,
+    ...SHADOW.mainButton,
   },
   trackWrap: {
     flex: 1,
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
   },
   prayerText: {
     ...TYPE.prayerText,
-    color: WHITE_ALPHA.prayerText,
+    color: COLORS.textSoft,
     textAlign: 'center',
   },
 });

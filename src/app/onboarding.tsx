@@ -104,7 +104,7 @@ export default function OnboardingScreen() {
             <Icon
               name={slide.icon}
               size={Math.round(orbSize * ONBOARDING.orbIconRatio)}
-              color={slide.icon === 'flame' ? COLORS.pink : WHITE_ALPHA.prayerText}
+              color={slide.icon === 'flame' ? COLORS.blush : COLORS.textSoft}
             />
           </View>
         </View>
@@ -215,10 +215,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.accent,
   },
   buttonText: {
     ...TYPE.button,
-    color: COLORS.onWhite,
+    color: COLORS.onAccent,
   },
 });

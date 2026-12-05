@@ -111,7 +111,7 @@ function TabButton({ label, icon, iconSize, isFocused, href: _href, ...pressable
       accessibilityState={{ selected: !!isFocused }}
       style={[styles.button, isFocused && styles.buttonActive]}
     >
-      <Icon name={icon} size={iconSize} color={isFocused ? COLORS.onWhite : NAV_GLASS.inactiveIcon} />
+      <Icon name={icon} size={iconSize} color={isFocused ? COLORS.onAccent : NAV_GLASS.inactiveIcon} />
     </Pressable>
   );
 }
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   buttonActive: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.accent,
     shadowColor: '#000',
     shadowOpacity: 0.22,
     shadowRadius: 7,

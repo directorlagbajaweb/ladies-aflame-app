@@ -171,7 +171,7 @@ function DevPreviewSheet({ current, onClose }: { current: number | null; onClose
           aria-labelledby="devPreviewDayLabel"
           placeholder="1"
           placeholderTextColor={COLORS.muted}
-          selectionColor={COLORS.pink}
+          selectionColor={COLORS.accent}
         />
         <Text
           style={[styles.muted, styles.fieldNote, error && styles.fieldError]}
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
   },
   devText: {
     ...TYPE.profileRow,
-    color: COLORS.gold,
+    color: COLORS.blush,
   },
   devRowNext: {
     marginTop: ABOUT.sectionGap,
@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
     marginTop: ABOUT.lineGap * 2,
   },
   fieldError: {
-    color: COLORS.pink,
+    color: COLORS.blush,
   },
   sheetButtons: {
     marginTop: REMINDERS.buttonsMarginTop,
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
     backgroundColor: GLASS.fill,
   },
   showButton: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.accent,
   },
   sheetButtonText: {
     ...TYPE.button,
@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
     color: COLORS.text,
   },
   showText: {
-    color: COLORS.onWhite,
+    color: COLORS.onAccent,
   },
   privacy: {
     marginTop: ABOUT.sectionMarginTop,

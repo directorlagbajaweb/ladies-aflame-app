@@ -1,4 +1,4 @@
-import { HOME, TYPE } from '@/constants/theme';
+import { HOME, MIN_LINE_HEIGHT_RATIO, TYPE } from '@/constants/theme';
 import { homePhotoBandHeight, homeVerseStyle } from '@/utils/homeLayout';
 
 describe('homePhotoBandHeight', () => {
@@ -38,6 +38,8 @@ describe('homeVerseStyle', () => {
       expect(s.fontSize).toBeGreaterThanOrEqual(HOME.verseMinFontSize);
       // Line height keeps the headline's proportion.
       expect(s.lineHeight / s.fontSize).toBeCloseTo(TYPE.verse.lineHeight / TYPE.verse.fontSize, 1);
+      // And never drops below the theme's minimum (Poppins clips when tight).
+      expect(s.lineHeight).toBeGreaterThanOrEqual(MIN_LINE_HEIGHT_RATIO * s.fontSize);
     }
   });
 });

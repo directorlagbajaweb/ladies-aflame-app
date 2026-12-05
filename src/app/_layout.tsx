@@ -7,13 +7,11 @@ import * as SplashScreen from "expo-splash-screen";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Linking from "expo-linking";
 import { useFonts } from "expo-font";
-// Per-weight imports so only these five font files are bundled.
-import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
-import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
-import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
-import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
-import { Inter_800ExtraBold } from "@expo-google-fonts/inter/800ExtraBold";
-import { Inter_400Regular_Italic } from "@expo-google-fonts/inter/400Regular_Italic";
+// Per-weight imports so only these four font files are bundled.
+import { Poppins_400Regular } from "@expo-google-fonts/poppins/400Regular";
+import { Poppins_500Medium } from "@expo-google-fonts/poppins/500Medium";
+import { Poppins_600SemiBold } from "@expo-google-fonts/poppins/600SemiBold";
+import { Poppins_400Regular_Italic } from "@expo-google-fonts/poppins/400Regular_Italic";
 
 import { ONBOARDED_KEY, OnboardingContext } from "@/context/OnboardingContext";
 import { useNotificationTaps } from "@/hooks/useNotificationTaps";
@@ -29,19 +27,17 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 // Daily reminders show even while the app is open. Set once, as early as possible.
 setUpNotificationDisplay();
 
-// All the Inter weights the design uses, registered as one family so text
-// picks a face with `fontWeight`.
+// The Poppins faces the theme uses (FACE in the theme: body 400, labels 500,
+// headings 600), registered as one family so text picks a face with `fontWeight`.
 const FONTS = [
   {
     fontFamily: FONT_FAMILY,
     fontDefinitions: [
-      { path: Inter_400Regular, weight: 400 },
-      { path: Inter_500Medium, weight: 500 },
-      { path: Inter_600SemiBold, weight: 600 },
-      { path: Inter_700Bold, weight: 700 },
-      { path: Inter_800ExtraBold, weight: 800 },
+      { path: Poppins_400Regular, weight: 400 },
+      { path: Poppins_500Medium, weight: 500 },
+      { path: Poppins_600SemiBold, weight: 600 },
       // Psalm titles in the Bible reader.
-      { path: Inter_400Regular_Italic, weight: 400, style: "italic" as const },
+      { path: Poppins_400Regular_Italic, weight: 400, style: "italic" as const },
     ],
   },
 ];
@@ -185,7 +181,7 @@ const errorStyles = StyleSheet.create({
   devMessage: {
     ...TYPE.caption,
     marginTop: MESSAGE.bodyMarginTop,
-    color: COLORS.gold,
+    color: COLORS.blush,
     textAlign: "center",
   },
 });

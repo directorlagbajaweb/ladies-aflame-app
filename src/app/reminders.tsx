@@ -25,7 +25,7 @@ import { formatTime } from '@/services/reminder';
 const WEB_SWITCH: object =
   Platform.OS === 'web'
     ? {
-        activeThumbColor: COLORS.onWhite,
+        activeThumbColor: COLORS.onAccent,
         ref: (input: { tabIndex: number } | null) => {
           if (input) input.tabIndex = -1;
         },
@@ -91,9 +91,9 @@ export default function RemindersScreen() {
             <Switch
               value={settings.enabled}
               disabled={!switchEnabled}
-              trackColor={{ false: COLORS.switchTrackOff, true: COLORS.white }}
+              trackColor={{ false: COLORS.switchTrackOff, true: COLORS.accent }}
               ios_backgroundColor={COLORS.switchTrackOff}
-              thumbColor={settings.enabled ? COLORS.onWhite : COLORS.text}
+              thumbColor={settings.enabled ? COLORS.onAccent : COLORS.text}
               {...WEB_SWITCH}
             />
           </View>
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   notice: {
     ...TYPE.subtitle,
     marginTop: REMINDERS.noteGap,
-    color: COLORS.gold,
+    color: COLORS.blush,
   },
   help: {
     marginTop: REMINDERS.helpMarginTop,
@@ -231,10 +231,10 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.accent,
   },
   settingsButtonText: {
     ...TYPE.button,
-    color: COLORS.onWhite,
+    color: COLORS.onAccent,
   },
 });

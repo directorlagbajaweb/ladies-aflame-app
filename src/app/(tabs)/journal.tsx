@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
   notice: {
     ...TYPE.subtitle,
     marginTop: JOURNAL.noticeMarginTop,
-    color: COLORS.gold,
+    color: COLORS.blush,
   },
   // Load error and unreadable-entries cards.
   stateCard: {
@@ -365,11 +365,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.accent,
   },
   retryText: {
     ...TYPE.button,
-    color: COLORS.onWhite,
+    color: COLORS.onAccent,
   },
   // A text-only button with a full 44px tap area.
   textButton: {
@@ -411,7 +411,7 @@ const styles = StyleSheet.create({
   },
   cardDate: {
     ...TYPE.entryDate,
-    color: COLORS.gold,
+    color: COLORS.blush,
   },
   cardText: {
     ...TYPE.entryText,

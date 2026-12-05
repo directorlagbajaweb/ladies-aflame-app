@@ -70,7 +70,7 @@ export function searchVerses(index: SearchIndex, query: string, limit = MAX_RESU
 
 export type Segment = { text: string; match: boolean };
 
-/** Splits a verse into plain and matched parts, for showing matches in gold. */
+/** Splits a verse into plain and matched parts, for showing matches highlighted. */
 export function highlight(text: string, query: string): Segment[] {
   const words = queryWords(query) ?? [];
   const segments: Segment[] = [];

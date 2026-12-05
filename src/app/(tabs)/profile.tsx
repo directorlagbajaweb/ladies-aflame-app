@@ -44,7 +44,7 @@ export default function ProfileScreen() {
 
       <View style={styles.identity}>
         <View style={styles.avatar}>
-          <Icon name="person" size={PROFILE.avatarIconSize} color={WHITE_ALPHA.prayerText} />
+          <Icon name="person" size={PROFILE.avatarIconSize} color={COLORS.textSoft} />
         </View>
         {DISPLAY_NAME && <Text style={styles.name}>{DISPLAY_NAME}</Text>}
         <Text
@@ -71,7 +71,7 @@ export default function ProfileScreen() {
         <View style={styles.streakRow}>
           {/* A dash until the saved days are read, so it never flashes 0. */}
           <Text style={styles.streakNumber}>{loaded ? current : '–'}</Text>
-          <Icon name="flame" size={PROFILE.streakFlameSize} color={COLORS.gold} />
+          <Icon name="flame" size={PROFILE.streakFlameSize} color={COLORS.blush} />
           <Text style={styles.streakLabel}>day streak</Text>
         </View>
         {loaded && current === 0 && (

@@ -155,7 +155,7 @@ function PassageRow({ row, onPress }: { row: ReadingRow; onPress: () => void }) 
       onPress={onPress}
       style={styles.row}
     >
-      <Icon name="book" size={READ.rowIconSize} color={COLORS.gold} />
+      <Icon name="book" size={READ.rowIconSize} color={COLORS.blush} />
       <Text style={styles.rowText}>{row.label}</Text>
       <Icon name="chevron" size={READ.chevronSize} color={COLORS.muted} />
     </Pressable>
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     ...TYPE.caption,
     marginTop: READ.cardMarginTop,
     marginBottom: READ.labelGap - READ.cardMarginTop,
-    color: COLORS.gold,
+    color: COLORS.blush,
   },
   // The Home card's surface.
   verseCard: {
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     color: COLORS.text,
   },
   themeLabel: {
-    color: COLORS.gold,
+    color: COLORS.blush,
   },
   section: {
     marginTop: READ.sectionMarginTop,
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   },
   paragraph: {
     ...TYPE.readBody,
-    color: WHITE_ALPHA.prayerText,
+    color: COLORS.textSoft,
   },
   journalButton: {
     minHeight: BUTTON.height,
@@ -261,10 +261,10 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.accent,
   },
   journalText: {
     ...TYPE.button,
-    color: COLORS.onWhite,
+    color: COLORS.onAccent,
   },
 });

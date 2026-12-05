@@ -162,15 +162,15 @@ const styles = StyleSheet.create({
     backgroundColor: GLASS.fill,
   },
   pillSelected: {
-    borderColor: COLORS.white,
-    backgroundColor: COLORS.white,
+    borderColor: COLORS.accent,
+    backgroundColor: COLORS.accent,
   },
   pillText: {
     ...TYPE.toggle,
     color: WHITE_ALPHA.tagText,
   },
   pillTextSelected: {
-    color: COLORS.onWhite,
+    color: COLORS.onAccent,
   },
   list: {
     marginTop: BIBLE.listMarginTop,

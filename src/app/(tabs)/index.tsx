@@ -129,7 +129,7 @@ function Week() {
 
 // The photo band at the top of the card. Nothing is drawn over the photo
 // apart from the Day badge. Cropped to keep the closed eyes, nose and praying
-// hands in view (HOME.photoPosition). The band's own #151313 shows while it
+// hands in view (HOME.photoPosition). The band's own surface colour shows while it
 // loads. Decorative, so it is hidden from screen readers (aria-hidden on web).
 function CardPhoto({ height, children }: { height: number; children: ReactNode }) {
   return (
@@ -238,7 +238,7 @@ function DevotionalCard() {
             onPress={() => router.navigate('/prayer')}
             style={[styles.glassButton, styles.listenButton]}
           >
-            <Icon name="headphones" size={HOME.listenIconSize} color={COLORS.gold} />
+            <Icon name="headphones" size={HOME.listenIconSize} color={COLORS.blush} />
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -251,7 +251,7 @@ function DevotionalCard() {
               name="book"
               size={HOME.readIconSize}
               strokeWidth={HOME.readIconStroke}
-              color={COLORS.pink}
+              color={COLORS.onAccent}
             />
           </Pressable>
         </View>
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
     borderRadius: HOME.dotSize / 2,
     borderWidth: HOME.dotBorder,
     borderColor: COLORS.surface,
-    backgroundColor: COLORS.pink,
+    backgroundColor: COLORS.accent,
   },
   week: {
     paddingTop: HOME.weekPaddingTop,
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
   },
   dayLabel: {
     ...TYPE.dayLabel,
-    color: COLORS.weekday,
+    color: COLORS.muted,
   },
   // Grows to fill the screen, and past it when the content is taller.
   card: {
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
   },
   // Rounded top corners come from the card; the bottom edge is straight.
   photoBand: {
-    backgroundColor: COLORS.homeCard,
+    backgroundColor: COLORS.surface,
   },
   badge: {
     position: 'absolute',
@@ -479,8 +479,8 @@ const styles = StyleSheet.create({
   readButton: {
     ...circle(HOME.readButton),
     borderWidth: 1,
-    borderColor: WHITE_ALPHA.readButtonBorder,
-    backgroundColor: COLORS.white,
-    ...SHADOW.whiteButton,
+    borderColor: COLORS.accent,
+    backgroundColor: COLORS.accent,
+    ...SHADOW.mainButton,
   },
 });

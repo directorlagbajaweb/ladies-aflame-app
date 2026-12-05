@@ -209,12 +209,12 @@ const styles = StyleSheet.create({
   date: {
     ...TYPE.subtitle,
     marginTop: JOURNAL.subtitleGap,
-    color: COLORS.gold,
+    color: COLORS.blush,
   },
   notice: {
     ...TYPE.subtitle,
     marginTop: JOURNAL.noticeMarginTop,
-    color: COLORS.gold,
+    color: COLORS.blush,
   },
   editor: {
     ...TYPE.entryText,
@@ -248,11 +248,11 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.accent,
   },
   saveText: {
     ...TYPE.button,
-    color: COLORS.onWhite,
+    color: COLORS.onAccent,
   },
   disabled: {
     opacity: DISABLED_OPACITY,
