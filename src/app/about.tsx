@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
 import {
+  Alert,
   Modal,
   Pressable,
   ScrollView,
@@ -31,6 +32,7 @@ import {
 } from '@/constants/theme';
 import { BIBLE_INDEX } from '@/content/bible/bible';
 import { DAYS_IN_YEAR } from '@/content/devotionals';
+import { useAuth } from '@/context/AuthContext';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { getPreviewDay, setPreviewDay, subscribePreviewDay } from '@/dev/dayPreview';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
@@ -78,6 +80,7 @@ export default function AboutScreen() {
       {/* TEMP DEV: remove before release. __DEV__ is false in release builds,
           so this row is never shown there. */}
       {__DEV__ && <DevResetOnboarding />}
+      {__DEV__ && <DevStartOver />}
       {__DEV__ && <DevPreviewDay />}
       {__DEV__ && <DevGallery />}
       </View>
@@ -96,6 +99,30 @@ function DevResetOnboarding() {
       onPress={resetOnboarding}
     >
       <Text style={styles.devText}>Show onboarding again (development only)</Text>
+    </Pressable>
+  );
+}
+
+// TEMP DEV: signs out on this phone only, forgets "Maybe later" and the cached
+// name, and shows onboarding again, then Sign up. The journal, its key, the
+// streak and reminders stay; nothing is deleted on the server.
+function DevStartOver() {
+  const { resetOnboarding } = useOnboarding();
+  const { startOverForDev } = useAuth();
+  const startOver = async () => {
+    const signedOut = await startOverForDev();
+    if (!signedOut) {
+      Alert.alert('Not signed out', 'Signing out failed (offline?). Onboarding will show again, but you are still signed in.');
+    }
+    await resetOnboarding();
+  };
+  return (
+    <Pressable
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.devRow, styles.devRowNext, pressed && styles.pressed]}
+      onPress={startOver}
+    >
+      <Text style={styles.devText}>Start over as a new user (development only)</Text>
     </Pressable>
   );
 }

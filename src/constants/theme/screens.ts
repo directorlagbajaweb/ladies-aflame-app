@@ -209,23 +209,30 @@ export const EARLIER_DAYS = {
 // Account screens (Step 23): Sign up, the code, Welcome, and their parts
 // (TextField, CodeInput, Banner). Heights that hold text are minimums.
 export const ACCOUNT = {
-  // The white card, centred on the page: at least this far from the screen's
-  // edges, its inner padding, and no wider than this on big phones.
-  pageMarginX: 16,
-  pageMarginY: 24,
-  cardPadding: 24,
-  cardMaxWidth: 440,
-  // The card's top: the logo in a soft tile, the title and the subtitle.
+  // The berry band at the top: this share of the window height, within these
+  // limits (it grows if its contents need more, at large text).
+  bandShare: 0.18,
+  bandMin: 120,
+  bandMax: 180,
+  // The white panel under it, to the bottom edge, with rounded top corners.
+  panelRadius: 28,
+  panelPaddingX: 24,
+  panelPaddingTop: 24,
+  panelPaddingBottom: 20,
+  // On wide screens the panel's content stays this wide, centred.
+  contentMaxWidth: 440,
+  // The logo in a soft tile, centred in the band.
   logoTile: 56,
   logoTileRadius: 16,
   logoHeight: 32,
-  headerGap: 8,
+  // Between the title and the subtitle at the panel's top.
+  headerGap: 4,
   // Under the subtitle, before the banners and fields.
-  formTop: 20,
+  formTop: 16,
   // Kept free under the main button for "or" and Continue with Apple /
   // Google later (RELEASE-CHECKLIST.md).
   socialSlot: 8,
-  fieldGap: 18,
+  fieldGap: 14,
   // A field: its label, the box, then its hint or error.
   labelGap: 6,
   fieldHeight: 48,
@@ -234,12 +241,12 @@ export const ACCOUNT = {
   fieldBorder: 1,
   fieldBorderFocused: 2,
   fieldIconSize: 20,
-  messageGap: 6,
+  messageGap: 4,
   messageIconSize: 16,
   // The consent line, the main button, and the links under it.
-  consentTop: 20,
-  buttonTop: 20,
-  linksTop: 12,
+  consentTop: 16,
+  buttonTop: 16,
+  linksTop: 8,
   linkPaddingX: 8,
   // Banners: errors, offline, info.
   bannerPadding: 14,

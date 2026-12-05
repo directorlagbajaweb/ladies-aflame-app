@@ -35,7 +35,11 @@ they should still go before release.
 - [ ] **`resetOnboarding`** that the row calls:
       `src/app/_layout.tsx` (the `resetOnboarding` callback, marked TEMP DEV) and
       `src/context/OnboardingContext.tsx` (the `resetOnboarding` field).
-- [ ] **`resetMaybeLater`** that both resets call to forget "Maybe later":
+- [ ] **About screen dev row** "Start over as a new user (development
+      only)": `src/app/about.tsx` (`{__DEV__ && <DevStartOver />}` and the
+      `DevStartOver` component), and the `startOverForDev` field and callback
+      it calls in `src/context/AuthContext.tsx` (marked TEMP DEV).
+- [ ] **`resetMaybeLater`** that the resets call to forget "Maybe later":
       `src/context/AuthContext.tsx` (the `resetMaybeLater` field and callback,
       and the `guestReset` ref, all marked TEMP DEV).
 - [ ] **`?reset=onboarding` launch option**: `src/app/_layout.tsx`,

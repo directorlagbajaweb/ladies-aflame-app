@@ -181,11 +181,29 @@ export default function SignUpScreen() {
         />
       </View>
 
-      <Text style={styles.consent}>By creating an account you agree to our Terms and Privacy Policy.</Text>
-      <View style={styles.legal}>
-        <TextLink label="Terms" role="link" onPress={() => openLink(LEGAL_LINKS.terms)} />
-        <TextLink label="Privacy Policy" role="link" onPress={() => openLink(LEGAL_LINKS.privacy)} />
-      </View>
+      {/* One sentence with the two links inside it. Screen readers find them
+          as links (the rotor on iOS, the links menu on Android). */}
+      <Text style={styles.consent}>
+        By creating an account you agree to our{' '}
+        <Text
+          style={styles.inlineLink}
+          accessibilityRole="link"
+          onPress={() => openLink(LEGAL_LINKS.terms)}
+          suppressHighlighting={false}
+        >
+          Terms
+        </Text>{' '}
+        and{' '}
+        <Text
+          style={styles.inlineLink}
+          accessibilityRole="link"
+          onPress={() => openLink(LEGAL_LINKS.privacy)}
+          suppressHighlighting={false}
+        >
+          Privacy Policy
+        </Text>
+        .
+      </Text>
 
       <PillButton
         label="Create account"
@@ -232,10 +250,12 @@ const styles = StyleSheet.create({
     color: COLORS.inkMuted,
     textAlign: 'center',
   },
-  legal: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
+  inlineLink: {
+    ...TYPE_ROLES.label,
+    fontSize: TYPE_ROLES.bodySmall.fontSize,
+    lineHeight: TYPE_ROLES.bodySmall.lineHeight,
+    color: COLORS.accentOnLight,
+    textDecorationLine: 'underline',
   },
   button: {
     marginTop: ACCOUNT.buttonTop,

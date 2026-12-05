@@ -58,6 +58,14 @@ type AuthContextValue = {
    * Doesn't sign out. Used only by the development-only onboarding reset.
    */
   resetMaybeLater: () => Promise<void>;
+  /**
+   * TEMP DEV: "Start over as a new user". Signs out on this phone only (other
+   * phones stay signed in; nothing is deleted on the server), forgets "Maybe
+   * later", the cached name and any sign-up in progress. The journal, its key,
+   * the streak and reminders are untouched. Resolves false if signing out
+   * failed (offline, say): the rest is still cleared.
+   */
+  startOverForDev: () => Promise<boolean>;
 };
 
 const notConfigured: AuthProblem = { kind: 'notConfigured', message: PROBLEMS.notConfigured };
@@ -261,6 +269,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // TEMP DEV: see startOverForDev in AuthContextValue.
+  const startOverForDev = useCallback(async () => {
+    let signedOut = true;
+    if (supabase) {
+      try {
+        // 'local': only this phone's session; the server keeps the account.
+        const { error } = await supabase.auth.signOut({ scope: 'local' });
+        signedOut = !error;
+      } catch {
+        signedOut = false;
+      }
+    }
+    signUpName.current = null;
+    setPendingSignUp(null);
+    setWelcomePending(false);
+    setFirstName(null);
+    await clearCachedName();
+    await resetMaybeLater();
+    return signedOut;
+  }, [resetMaybeLater]);
+
   const finishWelcome = useCallback(() => {
     signUpName.current = null;
     setWelcomePending(false);
@@ -282,6 +311,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       chooseMaybeLater,
       finishWelcome,
       resetMaybeLater,
+      startOverForDev,
     }),
     [
       status,
@@ -297,6 +327,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       chooseMaybeLater,
       finishWelcome,
       resetMaybeLater,
+      startOverForDev,
     ]
   );
 
