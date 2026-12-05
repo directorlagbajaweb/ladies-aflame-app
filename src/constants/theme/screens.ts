@@ -292,8 +292,6 @@ export const ONBOARDING = {
   imageFadeShare: 0.3,
   // Light your flame: the optional ember image above the heading.
   emberSize: 140,
-  // The fade between steps; none with Reduce Motion on.
-  fadeMs: 220,
 };
 
 // Bible search: the search pill as the field, results as cards.

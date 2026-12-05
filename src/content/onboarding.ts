@@ -111,3 +111,85 @@ export function fitSlideImage(maxHeight: number, areaHeight: number, textHeight:
   const room = Math.floor(areaHeight - textHeight);
   return Math.max(Math.min(SLIDE_IMAGE.min, maxHeight), Math.min(maxHeight, room));
 }
+
+/* ---------- The gentle reveal (Step 24c) ---------- */
+
+/**
+ * full: each part unfolds in turn (fade, rise, the photo's zoom and drift).
+ * reduced (Reduce Motion): everything fades in quickly together, nothing moves.
+ * none (screen reader): everything is there at once, so nothing is hidden
+ * while it animates (VoiceOver can skip a view at 0 opacity). Not on web: a
+ * browser always reports a screen reader (useScreenReader), and browser screen
+ * readers read faded text anyway.
+ */
+export type RevealMode = 'full' | 'reduced' | 'none';
+
+export function revealMode(opts: { reduceMotion: boolean; screenReader: boolean; web: boolean }): RevealMode {
+  if (opts.screenReader && !opts.web) return 'none';
+  return opts.reduceMotion ? 'reduced' : 'full';
+}
+
+/** When a part starts (after the slide appears), how long it takes, how far it rises (pt), and the photo's starting zoom. */
+export type RevealTiming = { delayMs: number; durationMs: number; rise: number; zoomFrom: number };
+
+export type SlidePart = 'photo' | 'heading' | 'body' | 'footer';
+export type FlamePart = 'ember' | 'heading' | 'body' | 'button';
+
+const part = (delayMs: number, durationMs: number, rise = 0, zoomFrom = 1): RevealTiming => ({
+  delayMs,
+  durationMs,
+  rise,
+  zoomFrom,
+});
+
+/** A slide unfolds: photo, heading, body, then the dots and arrow. About 1.5 s in all. */
+export const SLIDE_REVEAL: Record<SlidePart, RevealTiming> = {
+  photo: part(0, 700, 0, 1.06),
+  heading: part(300, 600, 12),
+  body: part(450, 600, 12),
+  footer: part(600, 900),
+};
+
+/** Light your flame: the ember fades in (it has its own motion), then the words and the button rise. */
+export const FLAME_REVEAL: Record<FlamePart, RevealTiming> = {
+  ember: part(0, 700),
+  heading: part(300, 600, 12),
+  body: part(450, 600, 12),
+  button: part(600, 600, 12),
+};
+
+/** Reduce Motion: a quick fade, all together. */
+export const REDUCED_FADE_MS = 200;
+/** Next or Android back: the slide's content fades out this fast before the next one unfolds. */
+export const STEP_EXIT_MS = 200;
+/** While a slide is shown, its photo breathes from 1 to `scale` and back over `periodMs`. */
+export const PHOTO_BREATHING = { scale: 1.02, periodMs: 12_000 };
+/** The dots' active pill glides to its new place over this, as the dots fade in. */
+export const DOTS_GLIDE_MS = 600;
+
+/** The timing table for a mode: as designed, a quick shared fade, or nothing to wait for. */
+export function revealTimings<K extends string>(
+  table: Record<K, RevealTiming>,
+  mode: RevealMode
+): Record<K, RevealTiming> {
+  if (mode === 'full') return table;
+  const flat = mode === 'reduced' ? part(0, REDUCED_FADE_MS) : part(0, 0);
+  const out = {} as Record<K, RevealTiming>;
+  for (const k of Object.keys(table) as K[]) out[k] = flat;
+  return out;
+}
+
+/** When the last part has finished appearing. */
+export function revealTotalMs(table: Record<string, RevealTiming>): number {
+  return Math.max(0, ...Object.values(table).map((t) => t.delayMs + t.durationMs));
+}
+
+/** The photo's slow breathing, only with the full reveal. */
+export function photoBreathing(mode: RevealMode) {
+  return mode === 'full' ? PHOTO_BREATHING : null;
+}
+
+/** How long the content takes to fade out before the next step (none for screen readers: it changes at once). */
+export function exitMs(mode: RevealMode): number {
+  return mode === 'none' ? 0 : STEP_EXIT_MS;
+}

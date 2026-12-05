@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
-  Animated,
   BackHandler,
   Platform,
   ScrollView,
@@ -17,8 +16,12 @@ import * as Haptics from 'expo-haptics';
 import Reanimated, {
   cancelAnimation,
   Easing,
+  ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -29,6 +32,7 @@ import { FlameTakeover, flameClock, resetFlameClock } from '@/components/FlameTa
 import { ImageSlot } from '@/components/ImageSlot';
 import { PageDots } from '@/components/PageDots';
 import { PillButton } from '@/components/PillButton';
+import { Reveal } from '@/components/Reveal';
 import { RoundArrowButton } from '@/components/RoundArrowButton';
 import { COLORS, FLAME, ONBOARDING, SPACE, TYPE_ROLES } from '@/constants/theme';
 import {
@@ -40,75 +44,182 @@ import {
   remainingHoldMs,
 } from '@/content/flame';
 import {
+  DOTS_GLIDE_MS,
+  exitMs,
   fitSlideImage,
+  FLAME_REVEAL,
   NEXT_LABEL,
   nextStep,
+  photoBreathing,
   previousStep,
+  REDUCED_FADE_MS,
+  revealMode,
+  revealTimings,
+  SLIDE_REVEAL,
   SLIDES,
   slideImageHeight,
   stepAnnouncement,
   STEPS,
   type FlameStep,
+  type RevealMode,
   type SlideStep,
 } from '@/content/onboarding';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { useScreenReader } from '@/hooks/useScreenReader';
 
-// The native driver isn't available on web.
-const NATIVE_DRIVER = Platform.OS !== 'web';
-
 export default function OnboardingScreen() {
   const [index, setIndex] = useState(0);
+  // The slide shown before this one, for the dots' glide.
+  const [from, setFrom] = useState<number | null>(null);
   const reduceMotion = useReduceMotion();
-  const opacity = useRef(new Animated.Value(1)).current;
-  // The step last faded in, so the first one (and a re-run effect) doesn't fade.
-  const shown = useRef(0);
+  const screenReader = useScreenReader();
+  const mode = revealMode({ reduceMotion, screenReader, web: Platform.OS === 'web' });
+  // The whole step's opacity: it fades out before the next step unfolds.
+  const content = useSharedValue(1);
+  // Where Next or back is taking us: ahead of `index` while the step fades out.
+  const target = useRef(0);
+  const current = useRef(0);
+  current.current = index;
+  // The step last announced, so the first one (and a re-run effect) isn't.
+  const announced = useRef(0);
   const step = STEPS[index];
 
-  // Each step change is announced, then fades in; instantly with Reduce Motion.
+  // Each step change is announced, as before. The new step's parts start
+  // hidden and unfold themselves, so the step itself is shown again at once.
   useEffect(() => {
-    if (shown.current === index) return;
-    shown.current = index;
+    cancelAnimation(content);
+    content.value = 1;
+    if (announced.current === index) return;
+    announced.current = index;
     AccessibilityInfo.announceForAccessibility(stepAnnouncement(index));
-    if (reduceMotion) {
-      opacity.setValue(1);
-      return;
-    }
-    opacity.setValue(0);
-    Animated.timing(opacity, {
-      toValue: 1,
-      duration: ONBOARDING.fadeMs,
-      useNativeDriver: NATIVE_DRIVER,
-    }).start();
-  }, [index, reduceMotion, opacity]);
+  }, [index, content]);
+
+  const commit = useCallback(() => {
+    setFrom(current.current);
+    setIndex(target.current);
+  }, []);
+
+  // Next or back: the step fades out quickly, then the next one unfolds. A
+  // tap while it fades just moves the target on: nothing waits for the motion.
+  const go = useCallback(
+    (to: number) => {
+      if (to === target.current) return;
+      target.current = to;
+      const ms = exitMs(mode);
+      if (ms === 0) {
+        commit();
+        return;
+      }
+      cancelAnimation(content);
+      content.value = withTiming(
+        0,
+        // A fade, so it runs with Reduce Motion too (Reanimated would skip it).
+        { duration: Math.max(1, ms * content.value), easing: Easing.out(Easing.quad), reduceMotion: ReduceMotion.Never },
+        (finished) => {
+          if (finished) scheduleOnRN(commit);
+        }
+      );
+    },
+    [mode, content, commit]
+  );
 
   // Android back goes to the previous step, and does nothing on the first.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      setIndex(previousStep);
+      go(previousStep(target.current));
       return true;
     });
     return () => sub.remove();
-  }, []);
+  }, [go]);
+
+  const contentStyle = useAnimatedStyle(() => ({ opacity: content.value }));
+  // The pill glides only between slides, and only with the full reveal.
+  const dotsFrom = mode === 'full' && from !== null && from < SLIDES.length ? from : undefined;
 
   return (
     <View style={styles.screen}>
-      <Animated.View style={[styles.screen, { opacity }]}>
+      <Reanimated.View style={[styles.screen, contentStyle]}>
         {step.kind === 'slide' ? (
-          // Keyed, so each slide measures its own text afresh.
-          <Slide key={step.id} step={step} index={index} onNext={() => setIndex(nextStep(index))} />
+          // Keyed, so each slide measures its own text afresh and unfolds anew.
+          <Slide
+            key={step.id}
+            step={step}
+            index={index}
+            mode={mode}
+            dotsFrom={dotsFrom}
+            onNext={() => go(nextStep(target.current))}
+          />
         ) : (
           <LightYourFlame step={step} />
         )}
-      </Animated.View>
+      </Reanimated.View>
     </View>
   );
 }
 
+/**
+ * The photo's reveal: it fades in while settling from a slight zoom, then
+ * breathes very slowly while the slide is shown. With Reduce Motion it only
+ * fades; with a screen reader it is there at once.
+ */
+function usePhotoReveal(mode: RevealMode) {
+  const opacity = useSharedValue(mode === 'none' ? 1 : 0);
+  const scale = useSharedValue(mode === 'full' ? SLIDE_REVEAL.photo.zoomFrom : 1);
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (!started.current) {
+      started.current = true;
+      if (mode === 'none') return;
+      const t = revealTimings(SLIDE_REVEAL, mode).photo;
+      const ease = { duration: t.durationMs, easing: Easing.out(Easing.cubic) };
+      // The fade runs with Reduce Motion too; the zoom and breathing don't.
+      opacity.value = withDelay(t.delayMs, withTiming(1, { ...ease, reduceMotion: ReduceMotion.Never }));
+      const breathing = photoBreathing(mode);
+      if (breathing) {
+        const half = { duration: breathing.periodMs / 2, easing: Easing.inOut(Easing.sin) };
+        scale.value = withSequence(
+          withDelay(t.delayMs, withTiming(1, ease)),
+          withRepeat(withSequence(withTiming(breathing.scale, half), withTiming(1, half)), -1)
+        );
+      }
+      return;
+    }
+    // Reduce Motion or a screen reader turned on: stop moving, finish the fade.
+    if (mode === 'full') return;
+    cancelAnimation(scale);
+    scale.value = 1;
+    if (opacity.value < 1) {
+      cancelAnimation(opacity);
+      opacity.value =
+        mode === 'none' ? 1 : withTiming(1, { duration: REDUCED_FADE_MS, reduceMotion: ReduceMotion.Never });
+    }
+  }, [mode, opacity, scale]);
+
+  useEffect(
+    () => () => {
+      cancelAnimation(opacity);
+      cancelAnimation(scale);
+    },
+    [opacity, scale]
+  );
+
+  return useAnimatedStyle(() => ({ opacity: opacity.value, transform: [{ scale: scale.value }] }));
+}
+
 /* ---------- The three slides ---------- */
 
-function Slide({ step, index, onNext }: { step: SlideStep; index: number; onNext: () => void }) {
+type SlideProps = {
+  step: SlideStep;
+  index: number;
+  mode: RevealMode;
+  /** The slide before, for the dots' glide (only with the full reveal). */
+  dotsFrom?: number;
+  onNext: () => void;
+};
+
+function Slide({ step, index, mode, dotsFrom, onNext }: SlideProps) {
   const insets = useSafeAreaInsets();
   const { width, height, fontScale } = useWindowDimensions();
   const top = step.layout === 'imageTop';
@@ -121,9 +232,14 @@ function Slide({ step, index, onNext }: { step: SlideStep; index: number; onNext
     textHeight + (top ? 0 : ONBOARDING.imageGapMin)
   );
 
+  const photoStyle = usePhotoReveal(mode);
+
   const image = (
-    <View style={{ height: imageHeight }}>
-      <ImageSlot slot={step.image} style={StyleSheet.absoluteFill} />
+    <View style={[styles.photoBox, { height: imageHeight }]}>
+      {/* The zoom and breathing stay inside the photo's own area. */}
+      <Reanimated.View style={[StyleSheet.absoluteFill, photoStyle]}>
+        <ImageSlot slot={step.image} style={StyleSheet.absoluteFill} />
+      </Reanimated.View>
       <CurvedEdge edge={top ? 'bottom' : 'top'} width={width} height={imageHeight} />
       {/* At the bottom, the image fades into the base above the dots. */}
       {!top && <BottomFade width={width} height={imageHeight} />}
@@ -143,10 +259,14 @@ function Slide({ step, index, onNext }: { step: SlideStep; index: number; onNext
           style={[styles.text, { paddingTop: top ? SPACE.lg : insets.top + ONBOARDING.textTop }]}
           onLayout={(e) => setTextHeight(e.nativeEvent.layout.height)}
         >
-          <Text style={styles.heading} accessibilityRole="header">
-            {step.heading}
-          </Text>
-          <Text style={styles.body}>{step.body}</Text>
+          <Reveal timing={SLIDE_REVEAL.heading} mode={mode}>
+            <Text style={styles.heading} accessibilityRole="header">
+              {step.heading}
+            </Text>
+          </Reveal>
+          <Reveal timing={SLIDE_REVEAL.body} mode={mode}>
+            <Text style={styles.body}>{step.body}</Text>
+          </Reveal>
         </View>
         {!top && (
           <>
@@ -155,10 +275,20 @@ function Slide({ step, index, onNext }: { step: SlideStep; index: number; onNext
           </>
         )}
       </ScrollView>
-      <View style={[styles.footer, { paddingBottom: insets.bottom + SPACE.lg }]}>
-        <PageDots count={SLIDES.length} index={index} />
+      <Reveal
+        timing={SLIDE_REVEAL.footer}
+        mode={mode}
+        style={[styles.footer, { paddingBottom: insets.bottom + SPACE.lg }]}
+      >
+        <PageDots
+          count={SLIDES.length}
+          index={index}
+          fromIndex={dotsFrom}
+          glideDelayMs={SLIDE_REVEAL.footer.delayMs}
+          glideMs={DOTS_GLIDE_MS}
+        />
         <RoundArrowButton accessibilityLabel={NEXT_LABEL} onPress={onNext} />
-      </View>
+      </Reveal>
     </>
   );
 }
@@ -195,6 +325,7 @@ function LightYourFlame({ step }: { step: FlameStep }) {
   const screenReader = useScreenReader();
   const mode = flameMode({ reduceMotion, screenReader, web: Platform.OS === 'web' });
   const hint = flameHint(mode, screenReader);
+  const reveal = revealMode({ reduceMotion, screenReader, web: Platform.OS === 'web' });
 
   const progress = useSharedValue(0);
   // The button's centre: where the tap version's glow starts.
@@ -316,31 +447,39 @@ function LightYourFlame({ step }: { step: FlameStep }) {
         // A moving finger must not turn a hold into a scroll.
         scrollEnabled={!holding}
       >
-        <Reanimated.View
-          ref={emberBox}
-          collapsable={false}
-          onLayout={measureEmber}
-          style={[styles.ember, emberStyle]}
-        >
-          <ImageSlot slot="flame-intro" style={StyleSheet.absoluteFill} />
-        </Reanimated.View>
-        <Text style={[styles.heading, styles.center]} accessibilityRole="header">
-          {step.heading}
-        </Text>
-        <Text style={[styles.body, styles.center]}>{step.body}</Text>
-        <View ref={buttonBox} collapsable={false} onLayout={measure} style={styles.flameButton}>
-          <PillButton
-            label={FLAME_BUTTON_LABEL}
-            accessibilityLabel={FLAME_BUTTON_LABEL}
-            accessibilityHint={hint.accessibilityHint}
-            onPressIn={onPressIn}
-            onPressOut={onPressOut}
-            onPress={onPress}
-          />
-        </View>
-        <Text style={[styles.hint, styles.center]} importantForAccessibility="no" accessibilityElementsHidden>
-          {hint.text}
-        </Text>
+        <Reveal timing={FLAME_REVEAL.ember} mode={reveal} style={styles.emberReveal}>
+          <Reanimated.View
+            ref={emberBox}
+            collapsable={false}
+            onLayout={measureEmber}
+            style={[styles.ember, emberStyle]}
+          >
+            <ImageSlot slot="flame-intro" style={StyleSheet.absoluteFill} />
+          </Reanimated.View>
+        </Reveal>
+        <Reveal timing={FLAME_REVEAL.heading} mode={reveal}>
+          <Text style={[styles.heading, styles.center]} accessibilityRole="header">
+            {step.heading}
+          </Text>
+        </Reveal>
+        <Reveal timing={FLAME_REVEAL.body} mode={reveal}>
+          <Text style={[styles.body, styles.center]}>{step.body}</Text>
+        </Reveal>
+        <Reveal timing={FLAME_REVEAL.button} mode={reveal} style={styles.flameButtonGroup}>
+          <View ref={buttonBox} collapsable={false} onLayout={measure}>
+            <PillButton
+              label={FLAME_BUTTON_LABEL}
+              accessibilityLabel={FLAME_BUTTON_LABEL}
+              accessibilityHint={hint.accessibilityHint}
+              onPressIn={onPressIn}
+              onPressOut={onPressOut}
+              onPress={onPress}
+            />
+          </View>
+          <Text style={[styles.hint, styles.center]} importantForAccessibility="no" accessibilityElementsHidden>
+            {hint.text}
+          </Text>
+        </Reveal>
       </ScrollView>
       {mode === 'hold' && <FlameTakeover progress={progress} originX={emberX} originY={emberY} />}
     </View>
@@ -403,8 +542,17 @@ const styles = StyleSheet.create({
     // The flame's middle: it grows and flickers from here.
     transformOrigin: '50% 60%',
   },
-  flameButton: {
+  // The button and its hint, revealed together; the screen's gap between them.
+  flameButtonGroup: {
     marginTop: SPACE.xl,
+    gap: SPACE.md,
+  },
+  emberReveal: {
+    alignSelf: 'center',
+  },
+  // The photo's area clips its slow zoom.
+  photoBox: {
+    overflow: 'hidden',
   },
   hint: {
     ...TYPE_ROLES.bodySmall,

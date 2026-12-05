@@ -1,12 +1,22 @@
 import {
+  DOTS_GLIDE_MS,
+  exitMs,
   fitSlideImage,
+  FLAME_REVEAL,
   FLAME_STEP,
   LAST_STEP,
   NEXT_LABEL,
   nextStep,
   pageLabel,
+  PHOTO_BREATHING,
+  photoBreathing,
   previousStep,
+  REDUCED_FADE_MS,
+  revealMode,
+  revealTimings,
+  revealTotalMs,
   SLIDE_IMAGE,
+  SLIDE_REVEAL,
   slideImageHeight,
   SLIDES,
   stepAnnouncement,
@@ -87,5 +97,70 @@ describe('onboarding steps', () => {
     expect(fitSlideImage(340, 560, 900)).toBe(SLIDE_IMAGE.min);
     // Not measured yet: the full height.
     expect(fitSlideImage(340, 0, 0)).toBe(340);
+  });
+});
+
+describe('the gentle reveal', () => {
+  it('unfolds photo, heading, body, then the dots and arrow, in about 1.5 s', () => {
+    const t = SLIDE_REVEAL;
+    expect(t.photo).toMatchObject({ delayMs: 0, durationMs: 700, zoomFrom: 1.06 });
+    expect(t.heading).toMatchObject({ delayMs: 300, durationMs: 600, rise: 12 });
+    expect(t.body.delayMs - t.heading.delayMs).toBe(150);
+    expect(t.footer.delayMs - t.body.delayMs).toBe(150);
+    expect(t.body.rise).toBe(12);
+    expect(revealTotalMs(t)).toBe(1500);
+  });
+
+  it('gives Light your flame the same fade-up', () => {
+    expect(FLAME_REVEAL.heading).toEqual(SLIDE_REVEAL.heading);
+    expect(FLAME_REVEAL.body).toEqual(SLIDE_REVEAL.body);
+    expect(FLAME_REVEAL.button.rise).toBe(12);
+    expect(FLAME_REVEAL.ember).toMatchObject({ rise: 0, zoomFrom: 1 }); // its flame has its own motion
+    expect(revealTotalMs(FLAME_REVEAL)).toBeLessThanOrEqual(1500);
+  });
+
+  it('chooses: full, a quick fade with Reduce Motion, nothing to wait for with a screen reader', () => {
+    const phone = { web: false };
+    expect(revealMode({ ...phone, reduceMotion: false, screenReader: false })).toBe('full');
+    expect(revealMode({ ...phone, reduceMotion: true, screenReader: false })).toBe('reduced');
+    expect(revealMode({ ...phone, reduceMotion: false, screenReader: true })).toBe('none');
+    expect(revealMode({ ...phone, reduceMotion: true, screenReader: true })).toBe('none');
+  });
+
+  it('on web, ignores the screen reader a browser always reports, and follows Reduce Motion', () => {
+    expect(revealMode({ web: true, reduceMotion: false, screenReader: true })).toBe('full');
+    expect(revealMode({ web: true, reduceMotion: true, screenReader: true })).toBe('reduced');
+  });
+
+  it('with Reduce Motion, fades everything in together in 200 ms, with no zoom or rise', () => {
+    const t = revealTimings(SLIDE_REVEAL, 'reduced');
+    for (const part of Object.values(t)) {
+      expect(part).toEqual({ delayMs: 0, durationMs: REDUCED_FADE_MS, rise: 0, zoomFrom: 1 });
+    }
+    expect(REDUCED_FADE_MS).toBe(200);
+    expect(photoBreathing('reduced')).toBeNull();
+  });
+
+  it('with a screen reader, shows everything at once', () => {
+    const t = revealTimings(FLAME_REVEAL, 'none');
+    expect(revealTotalMs(t)).toBe(0);
+    expect(Object.values(t).every((p) => p.rise === 0 && p.zoomFrom === 1)).toBe(true);
+    expect(photoBreathing('none')).toBeNull();
+    expect(exitMs('none')).toBe(0);
+  });
+
+  it('keeps the full design as it is', () => {
+    expect(revealTimings(SLIDE_REVEAL, 'full')).toBe(SLIDE_REVEAL);
+  });
+
+  it('breathes the photo barely: to 1.02 and back over 12 s', () => {
+    expect(photoBreathing('full')).toEqual(PHOTO_BREATHING);
+    expect(PHOTO_BREATHING).toEqual({ scale: 1.02, periodMs: 12_000 });
+  });
+
+  it('fades the old step out in 200 ms, and the pill glides as the dots appear', () => {
+    expect(exitMs('full')).toBe(200);
+    expect(exitMs('reduced')).toBe(200);
+    expect(DOTS_GLIDE_MS).toBeLessThanOrEqual(SLIDE_REVEAL.footer.durationMs);
   });
 });
