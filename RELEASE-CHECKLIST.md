@@ -49,8 +49,11 @@ they should still go before release.
       sheet: `src/app/about.tsx` (`{__DEV__ && <DevPreviewDay />}`, the
       `DevPreviewDay` and `DevPreviewSheet` components and their styles under
       "TEMP DEV preview sheet"). Also `src/dev/dayPreview.ts`, its use in
-      `src/hooks/useToday.ts` (`previewDay`, `isPreview`), and the " · Preview"
-      note in the Home badge (`src/app/(tabs)/index.tsx`).
+      `src/hooks/useToday.ts` (`previewDay`, `isPreview`), the " · Preview"
+      note in the Home badge (`src/app/(tabs)/index.tsx`), and in
+      `src/services/streakSync.ts` (step 23f) the `getPreviewDay` import and
+      the `previewDay` dependency that holds uploads back (keep the rest of
+      the sync), plus `getPreviewDay()` in `src/hooks/useCountToday.ts`.
 - [ ] **Component gallery (step 22c)**: `src/dev/Gallery.tsx`, its route
       `src/app/dev-gallery.tsx`, the `dev-gallery` screen in
       `src/app/_layout.tsx`, and the About row "Component gallery (development
@@ -60,7 +63,8 @@ they should still go before release.
 - [x] **Streak and preview (step 20e)**: the shared streak helper planned for
       step 20e must not write while a preview day is active
       (`getPreviewDay() !== null`). The preview only changes which devotional
-      is shown; streak days must always come from the real date.
+      is shown; streak days must always come from the real date. Step 23f:
+      the streak sync also uploads nothing while a preview day is active.
 
 ## Remove or replace temporary content (TEMP)
 

@@ -9,7 +9,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
  * The logic below is pure: "today" is always passed in.
  *
  * The completed dates are stored in AsyncStorage. They contain no journal text,
- * so they are not encrypted. Nothing here is logged or sent anywhere.
+ * so they are not encrypted. Nothing here is logged or sent anywhere; copying
+ * the dates to a signed-in account is streakSync.ts.
  */
 
 export const STREAK_KEY = 'ladiesaflame.streak';
@@ -97,6 +98,29 @@ export function withDay(done: DateKey[], today: DateKey): DateKey[] {
 
 // Storage. Any failure means "no days": the app carries on and shows 0.
 
+const listeners = new Set<() => void>();
+
+/** Called whenever the saved days change (a day counted, a sync, a wipe). */
+export function subscribeStreak(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function notify(): void {
+  listeners.forEach((listener) => listener());
+}
+
+// One change at a time, so a day counted while a sync is merging is never lost.
+let lock: Promise<unknown> = Promise.resolve();
+
+function withLock<T>(task: () => Promise<T>): Promise<T> {
+  const run = lock.then(task, task);
+  lock = run.catch(() => {});
+  return run;
+}
+
 export async function loadDoneDays(): Promise<DateKey[]> {
   try {
     const raw = await AsyncStorage.getItem(STREAK_KEY);
@@ -107,12 +131,36 @@ export async function loadDoneDays(): Promise<DateKey[]> {
   }
 }
 
+/**
+ * Reads the saved days, passes them to `change`, and saves what it returns
+ * (null: nothing to save). Resolves the saved days, or null when nothing was
+ * saved. Throws if saving fails.
+ */
+export function updateDoneDays(change: (done: DateKey[]) => DateKey[] | null): Promise<DateKey[] | null> {
+  return withLock(async () => {
+    const next = change(await loadDoneDays());
+    if (next === null) return null;
+    await AsyncStorage.setItem(STREAK_KEY, JSON.stringify(next));
+    notify();
+    return next;
+  });
+}
+
+/** Forgets every counted day on this phone (after Delete account). */
+export function clearDoneDays(): Promise<void> {
+  return withLock(async () => {
+    try {
+      await AsyncStorage.removeItem(STREAK_KEY);
+    } finally {
+      notify();
+    }
+  });
+}
+
 /** Records that Prayer or Read was opened today. Safe to call repeatedly. */
 export async function markDayDone(today: DateKey): Promise<void> {
   try {
-    const done = await loadDoneDays();
-    if (done.includes(today)) return;
-    await AsyncStorage.setItem(STREAK_KEY, JSON.stringify(withDay(done, today)));
+    await updateDoneDays((done) => (done.includes(today) ? null : withDay(done, today)));
   } catch {
     // Storage failed: the streak simply isn't recorded.
   }

@@ -38,6 +38,14 @@ export default function HomeScreen() {
   // of it, down past the curved edge.
   const cardsOverlap = HOME.glowBehindCards - HOME.cardsTopGap + curveDepth(width);
 
+  // Signed in: send any streak days that couldn't be sent before (offline).
+  const syncStreakNow = useOptionalAuth()?.syncStreakNow;
+  useFocusEffect(
+    useCallback(() => {
+      syncStreakNow?.();
+    }, [syncStreakNow])
+  );
+
   return (
     <ScrollView
       style={styles.screen}

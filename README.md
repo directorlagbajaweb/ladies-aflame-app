@@ -87,7 +87,8 @@ src/
 ├── content/                    # Day 1 devotional, onboarding text, Bible (below)
 ├── context/OnboardingContext.tsx
 ├── hooks/useStreak.ts
-├── services/                   # journal storage (encrypted), reminder, streak
+├── services/                   # journal storage (encrypted), reminder, streak,
+│                               # streak sync to the account (streakSync.ts)
 ├── testing/expoCryptoMock.ts   # real AES-GCM for Jest via Node crypto
 └── utils/                      # AES-256-GCM encryption, dates, confirm dialog,
                                 # contrast maths, release console guard
