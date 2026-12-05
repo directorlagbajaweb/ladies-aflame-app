@@ -9,6 +9,7 @@ import { Icon } from '@/components/Icon';
 import { PillButton } from '@/components/PillButton';
 import { ReadMoreText } from '@/components/ReadMoreText';
 import { SectionHeader } from '@/components/SectionHeader';
+import { WhiteCard } from '@/components/WhiteCard';
 import { COLORS, READ, RADIUS, SPACE, STACK_SCREEN, TYPE_ROLES } from '@/constants/theme';
 import { getDevotional } from '@/content/devotionals';
 import { carouselDays } from '@/content/devotionals/carousel';
@@ -81,13 +82,14 @@ function Section({ section }: { section: ReadSection }) {
       return <Text style={styles.verseLabel}>{section.text}</Text>;
     case 'verse':
       return (
-        <View style={styles.verseCard}>
-          <Icon name="quote" size={READ.quoteSize} color={COLORS.blush} />
+        // The white card, as today's verse card on Home.
+        <WhiteCard style={styles.verseCard}>
+          <Icon name="quote" size={READ.quoteSize} color={COLORS.accentOnLight} />
           <Text selectable style={[styles.verse, cardVerseStyle(section.text)]}>
             {section.text}
           </Text>
           <Text style={styles.reference}>{section.reference}</Text>
-        </View>
+        </WhiteCard>
       );
     case 'weeklyTheme':
       return (
@@ -203,18 +205,14 @@ const styles = StyleSheet.create({
   verseCard: {
     padding: READ.verseCardPadding,
     gap: READ.verseGap,
-    borderRadius: RADIUS.card,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surface,
   },
   verse: {
     ...TYPE_ROLES.verse,
-    color: COLORS.text,
+    color: COLORS.ink,
   },
   reference: {
     ...TYPE_ROLES.label,
-    color: COLORS.muted,
+    color: COLORS.inkMuted,
   },
   theme: {
     marginTop: READ.headingGap,
