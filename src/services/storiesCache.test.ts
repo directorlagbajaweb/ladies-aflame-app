@@ -96,3 +96,22 @@ describe('saveStory', () => {
     expect((await loadIndex())?.saved).toEqual({ a: 1 });
   });
 });
+
+describe('errors', () => {
+  it('reports a server error as a server problem, not offline', async () => {
+    const { StoriesRequestError, errorKind } = jest.requireActual('@/services/storiesApi');
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const denied = new StoriesRequestError('list', {
+      status: 401,
+      error: { code: '42501', message: 'permission denied for table stories' },
+    });
+    const offline = new StoriesRequestError('list', { status: 0, error: { code: '', message: 'TypeError: Network request failed' } });
+    expect(errorKind(denied)).toBe('server');
+    expect(errorKind(offline)).toBe('offline');
+    expect(errorKind(new Error('anything else'))).toBe('server');
+    expect(denied.message).toBe('list: HTTP 401 · 42501 · permission denied for table stories');
+    // Logged in development, with the code and message only.
+    expect(warn).toHaveBeenCalledWith('Stories: list: HTTP 401 · 42501 · permission denied for table stories');
+    warn.mockRestore();
+  });
+});

@@ -5,6 +5,8 @@ import { useFocusEffect } from 'expo-router';
 import { shouldRefresh, unlockRefreshDelay, type RefreshTrigger } from '@/content/stories/cache';
 import { COUNTDOWN_TICK_MS } from '@/content/stories/countdown';
 import type { StoriesIndex } from '@/content/stories/parse';
+import type { FailureKind } from '@/content/stories/failure';
+import { errorKind } from '@/services/storiesApi';
 import { loadIndex, refreshStories } from '@/services/storiesCache';
 import { isSupabaseConfigured } from '@/services/supabase';
 
@@ -17,8 +19,8 @@ export type StoriesState = {
   loading: boolean;
   /** A pull-to-refresh is running. */
   refreshing: boolean;
-  /** The last refresh failed (offline, or Supabase unreachable). */
-  failed: boolean;
+  /** Why the last refresh failed: offline (no answer) or server (Supabase answered with an error); null if it worked. */
+  failed: FailureKind | null;
   /** Now, updated every minute while the tab is open (for the countdown). */
   now: number;
   /** Pull-to-refresh, and "Try again". */
@@ -37,7 +39,7 @@ export function useStories(): StoriesState {
   const [loaded, setLoaded] = useState(false);
   const [running, setRunning] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<FailureKind | null>(null);
   const [now, setNow] = useState(Date.now);
   const [focused, setFocused] = useState(false);
   const indexRef = useRef<StoriesIndex | null>(null);
@@ -61,9 +63,9 @@ export function useStories(): StoriesState {
         if (!mounted.current) return;
         indexRef.current = next;
         setIndex(next);
-        setFailed(false);
-      } catch {
-        if (mounted.current) setFailed(true);
+        setFailed(null);
+      } catch (e) {
+        if (mounted.current) setFailed(errorKind(e));
       } finally {
         if (mounted.current) {
           setRunning(false);

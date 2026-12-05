@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { isStoryCurrent } from '@/content/stories/cache';
 import type { Story } from '@/content/stories/types';
-import { fetchStory } from '@/services/storiesApi';
+import { errorKind, fetchStory } from '@/services/storiesApi';
 import { loadIndex, loadSavedStory, saveStory } from '@/services/storiesCache';
 import { isSupabaseConfigured } from '@/services/supabase';
 
@@ -11,8 +11,10 @@ export type StoryState =
   | { status: 'ready'; story: Story }
   /** Not released, withdrawn, or no such story. */
   | { status: 'missing' }
-  /** Not saved on the phone, and it couldn't be downloaded. */
+  /** Not saved on the phone, and the phone is offline. */
   | { status: 'offline' }
+  /** Not saved on the phone, and Supabase answered with an error (not a connection problem). */
+  | { status: 'error' }
   | { status: 'unavailable' };
 
 /**
@@ -38,8 +40,8 @@ export function useStory(slug: string | undefined): { state: StoryState; retry: 
         if (!story) return set({ status: 'missing' });
         await saveStory(story);
         set({ status: 'ready', story });
-      } catch {
-        set(saved ? { status: 'ready', story: saved } : { status: 'offline' });
+      } catch (e) {
+        set(saved ? { status: 'ready', story: saved } : { status: errorKind(e) === 'offline' ? 'offline' : 'error' });
       }
     })();
     return () => {

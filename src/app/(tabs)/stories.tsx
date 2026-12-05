@@ -49,7 +49,9 @@ export default function StoriesScreen() {
         <Text style={styles.body}>{SCHEDULE_LINE}</Text>
         {failed && index && (
           <Text style={styles.notice} accessibilityLiveRegion="polite">
-            You’re offline. These are the stories saved on your phone.
+            {failed === 'offline'
+              ? 'You’re offline. These are the stories saved on your phone.'
+              : 'New stories couldn’t be loaded right now. These are the stories saved on your phone.'}
           </Text>
         )}
       </View>
@@ -71,7 +73,7 @@ export default function StoriesScreen() {
         <Empty
           available={available}
           loading={loading}
-          failed={failed && !index}
+          failed={index ? null : failed}
           hasTeaser={teaser.kind !== 'none'}
           now={now}
           todayKey={todayKey}
@@ -137,7 +139,7 @@ function Empty({
 }: {
   available: boolean;
   loading: boolean;
-  failed: boolean;
+  failed: 'offline' | 'server' | null;
   hasTeaser: boolean;
   now: number;
   todayKey: string;
@@ -157,7 +159,9 @@ function Empty({
     return (
       <View style={styles.messageBox}>
         <Text style={styles.messageText} accessibilityLiveRegion="polite">
-          The stories need a connection the first time. Check your connection, then try again.
+          {failed === 'offline'
+            ? 'The stories need a connection the first time. Check your connection, then try again.'
+            : 'The stories couldn’t be loaded right now. Please try again later.'}
         </Text>
         <PillButton label="Try again" variant="secondary" onPress={onRetry} />
       </View>

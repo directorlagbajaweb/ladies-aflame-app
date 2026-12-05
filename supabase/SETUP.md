@@ -28,10 +28,11 @@ the path as it was when this was written, and what to look for if it has moved.
 
 ---
 
-## 2. Run the five migrations
+## 2. Run the account migrations
 
 The files are in `supabase/migrations/` in this project. Run each one by
-itself, in order:
+itself, in order (`0006` to `0008`, the stories, are in section 7). When all
+are run, check the permissions with section 8.
 
 1. Left menu: **SQL Editor** → **New query** (or the **+** button).
 2. Open the migration file on your computer, copy **all** of it, and paste it
@@ -48,6 +49,7 @@ itself, in order:
 | `0003_streak_days.sql` | Creates `streak_days` (the dates a person counted, so the streak follows them to a new phone). | **Success. No rows returned.** `streak_days` appears in **Table Editor**. |
 | `0004_delete_account.sql` | Creates `delete_my_account`, which the app calls for **Delete account**. It removes the person's account, profile and streak days. | **Success. No rows returned.** |
 | `0005_cleanup_unconfirmed.sql` | Turns on the `pg_cron` extension and schedules a nightly job that removes sign-ups never confirmed within 7 days. | One row with a number in it (the job's id). |
+| `0009_account_grants.sql` | Lets signed-in people read their own profile and read and add their own streak days (`profiles`: read; `streak_days`: read and add). Without it the first name and the streak sync fail with "permission denied". Run it after `0005` (it was added later, after the story migrations). | **Success. No rows returned.** |
 
 If a file fails:
 
@@ -303,7 +305,7 @@ Storage bucket, `story-art`, whose read rule checks the same release time.
 Nothing here needs a secret key: the SQL editor runs as the project owner, and
 pictures are uploaded in the dashboard. Do the steps in order.
 
-### 7.1 Run the two story migrations
+### 7.1 Run the three story migrations
 
 As in section 2: **SQL Editor** → **New query**, paste the **whole** file,
 **Run**, one file at a time.
@@ -312,6 +314,7 @@ As in section 2: **SQL Editor** → **New query**, paste the **whole** file,
 | --- | --- | --- |
 | `0006_stories.sql` | Creates `stories` (readable only once released), `next_story()` for the locked card, the private `story-art` bucket and its read rule. | **Success. No rows returned.** `stories` appears in **Table Editor**, `story-art` in **Storage**. |
 | `0007_story_reactions.sql` | Creates `story_reactions` (each person sees only their own), `story_stats` (the public counts, kept up to date by a trigger), `set_reaction()`, and updates `delete_my_account` to remove reactions too. | **Success. No rows returned.** |
+| `0008_story_grants.sql` | Lets the app's roles read the story tables (`stories` and `story_stats` for everyone, `story_reactions` for signed-in people). Read only; the rules from 0006 and 0007 still decide which rows. Without it every story read fails with "permission denied for table stories". | **Success. No rows returned.** |
 
 If `0006` stops with **"permission denied"** at `insert into storage.buckets`,
 create the bucket by hand instead (**Storage** → **New bucket**: name
@@ -440,3 +443,101 @@ The story format, the rules the script enforces and the approval step are in
 `content/stories/README.md`. For each new story: approve it in its
 `story.toml`, run `python3 scripts/build-stories.py`, upload its
 `build/story-art/<slug>/` folder (7.4), then run its SQL file (7.5).
+
+---
+
+## 8. Check the permissions on every table
+
+This project doesn't give the app's roles access to new tables
+automatically, so each table needs its own grants (migrations `0008` and
+`0009`). Without them reads fail with "permission denied" (42501), and the
+app quietly falls back to what's saved on the phone. Run this after any new
+migration that adds a table.
+
+**SQL Editor** → **New query**, paste, **Run** (as **postgres**):
+
+```sql
+-- Every table the app reads or writes, with what each role must and must not
+-- be allowed. Row Level Security still decides which rows; these are the
+-- doors it guards. Every row should say ok.
+with expected (table_name, role_name, privilege, allowed) as (values
+  -- Profile: read your own; the name is set through set_first_name().
+  ('profiles',        'authenticated', 'SELECT', true),
+  ('profiles',        'authenticated', 'INSERT', false),
+  ('profiles',        'authenticated', 'UPDATE', false),
+  ('profiles',        'authenticated', 'DELETE', false),
+  -- Streak days: read and add your own, never change or remove.
+  ('streak_days',     'authenticated', 'SELECT', true),
+  ('streak_days',     'authenticated', 'INSERT', true),
+  ('streak_days',     'authenticated', 'UPDATE', false),
+  ('streak_days',     'authenticated', 'DELETE', false),
+  -- Stories: everyone reads (released only, by the rule); nobody writes.
+  ('stories',         'anon',          'SELECT', true),
+  ('stories',         'authenticated', 'SELECT', true),
+  ('stories',         'anon',          'INSERT', false),
+  ('stories',         'authenticated', 'INSERT', false),
+  ('stories',         'anon',          'UPDATE', false),
+  ('stories',         'authenticated', 'UPDATE', false),
+  ('stories',         'anon',          'DELETE', false),
+  ('stories',         'authenticated', 'DELETE', false),
+  -- Reaction counts: everyone reads; only the trigger writes.
+  ('story_stats',     'anon',          'SELECT', true),
+  ('story_stats',     'authenticated', 'SELECT', true),
+  ('story_stats',     'anon',          'INSERT', false),
+  ('story_stats',     'authenticated', 'INSERT', false),
+  ('story_stats',     'authenticated', 'UPDATE', false),
+  ('story_stats',     'authenticated', 'DELETE', false),
+  -- Reactions: read your own; changed only through set_reaction().
+  ('story_reactions', 'authenticated', 'SELECT', true),
+  ('story_reactions', 'anon',          'INSERT', false),
+  ('story_reactions', 'authenticated', 'INSERT', false),
+  ('story_reactions', 'authenticated', 'UPDATE', false),
+  ('story_reactions', 'authenticated', 'DELETE', false)
+)
+select e.table_name, e.role_name, e.privilege, e.allowed,
+       has_table_privilege(e.role_name, 'public.' || e.table_name, e.privilege) as actual,
+       case when has_table_privilege(e.role_name, 'public.' || e.table_name, e.privilege) = e.allowed
+            then 'ok' else 'WRONG' end as result
+from expected e
+order by (has_table_privilege(e.role_name, 'public.' || e.table_name, e.privilege) = e.allowed), 1, 2, 3;
+```
+
+Any **WRONG** row is listed first. A `true` that should be `false` means
+someone could write where only the app's functions should; a `false` that
+should be `true` means that part of the app fails. Send me the WRONG rows.
+
+Then the same for Row Level Security and the functions:
+
+```sql
+-- Row Level Security on every app table: all rls_on = true.
+select c.relname as table_name, c.relrowsecurity as rls_on
+from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public'
+  and c.relname in ('profiles', 'streak_days', 'stories', 'story_stats', 'story_reactions')
+order by 1;
+```
+
+```sql
+-- Functions: who may call them. Every row should say ok.
+with expected (function_sig, role_name, allowed) as (values
+  ('public.set_first_name(text)',              'authenticated', true),
+  ('public.set_first_name(text)',              'anon',          false),
+  ('public.delete_my_account()',               'authenticated', true),
+  ('public.delete_my_account()',               'anon',          false),
+  ('public.next_story()',                      'anon',          true),
+  ('public.next_story()',                      'authenticated', true),
+  ('public.story_art_readable(text)',          'anon',          true),
+  ('public.story_art_readable(text)',          'authenticated', true),
+  ('public.set_reaction(uuid,text,boolean)',   'authenticated', true),
+  ('public.set_reaction(uuid,text,boolean)',   'anon',          false)
+)
+select function_sig, role_name, allowed,
+       has_function_privilege(role_name, function_sig, 'execute') as actual,
+       case when has_function_privilege(role_name, function_sig, 'execute') = allowed
+            then 'ok' else 'WRONG' end as result
+from expected
+order by (has_function_privilege(role_name, function_sig, 'execute') = allowed), 1, 2;
+```
+
+Five rows with `rls_on` = `true`, and every function row **ok**.
+

@@ -67,11 +67,15 @@ export default function StoryScreen() {
             <Text style={styles.messageText} accessibilityLiveRegion="polite">
               {state.status === 'offline'
                 ? 'This story needs a connection the first time you open it. Check your connection, then try again.'
-                : state.status === 'unavailable'
-                  ? 'Stories aren’t available in this version of the app.'
-                  : 'This story isn’t available.'}
+                : state.status === 'error'
+                  ? 'This story couldn’t be loaded right now. Please try again later.'
+                  : state.status === 'unavailable'
+                    ? 'Stories aren’t available in this version of the app.'
+                    : 'This story isn’t available.'}
             </Text>
-            {state.status === 'offline' && <PillButton label="Try again" variant="secondary" onPress={retry} />}
+            {(state.status === 'offline' || state.status === 'error') && (
+              <PillButton label="Try again" variant="secondary" onPress={retry} />
+            )}
           </>
         )}
       </View>
