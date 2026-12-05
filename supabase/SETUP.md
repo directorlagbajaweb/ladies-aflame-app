@@ -289,3 +289,154 @@ you can see each email and whether it was delivered.
 
 Resend's free plan allows about 100 emails a day. Before a launch with more
 sign-ups or password resets than that in a day, move to a paid Resend plan.
+
+---
+
+## 7. Bible stories (Step 25)
+
+Stories live in Supabase so new ones appear without an app update. Released
+stories can be read by everyone, guests too; an unreleased story can't be read
+at all, except the next one's title, cover and unlock time (for the locked
+card). The text is in the `stories` table and the pictures in a private
+Storage bucket, `story-art`, whose read rule checks the same release time.
+
+Nothing here needs a secret key: the SQL editor runs as the project owner, and
+pictures are uploaded in the dashboard. Do the steps in order.
+
+### 7.1 Run the two story migrations
+
+As in section 2: **SQL Editor** → **New query**, paste the **whole** file,
+**Run**, one file at a time.
+
+| File | What it does | Success looks like |
+| --- | --- | --- |
+| `0006_stories.sql` | Creates `stories` (readable only once released), `next_story()` for the locked card, the private `story-art` bucket and its read rule. | **Success. No rows returned.** `stories` appears in **Table Editor**, `story-art` in **Storage**. |
+| `0007_story_reactions.sql` | Creates `story_reactions` (each person sees only their own), `story_stats` (the public counts, kept up to date by a trigger), `set_reaction()`, and updates `delete_my_account` to remove reactions too. | **Success. No rows returned.** |
+
+If `0006` stops with **"permission denied"** at `insert into storage.buckets`,
+create the bucket by hand instead (**Storage** → **New bucket**: name
+`story-art`, **Public bucket** off, file size limit `400 KB`, allowed MIME
+type `image/jpeg`), then run only the lines after the bucket insert (from
+`-- A released story's art` to the end).
+
+### 7.2 Check the bucket
+
+**Storage** → `story-art`. It should say **Private** (no "Public" badge). If it
+shows as public, open its settings and turn **Public bucket** off: a public
+bucket would let anyone fetch future stories' pictures by guessing their names.
+
+### 7.3 Build the stories on your computer
+
+In the project folder:
+
+```bash
+python3 scripts/build-stories.py
+```
+
+It checks every story in `content/stories/` and, only if all pass, writes:
+
+- `supabase/stories/<file>.sql`, one per story (test stories are named
+  `test-….sql`);
+- `build/story-art/<slug>/`, the pictures for each story (`cover.jpg`, and
+  `p<N>.jpg` for the one illustrated passage, if there is one).
+
+For the two test stories you get `supabase/stories/test-lost-sheep.sql`,
+`supabase/stories/test-sower.sql`, `build/story-art/test-lost-sheep/`
+(`cover.jpg`, `p5.jpg`) and `build/story-art/test-sower/` (`cover.jpg`).
+
+### 7.4 Upload the pictures
+
+**Storage** → `story-art`:
+
+1. Drag the folder `build/story-art/test-lost-sheep` onto the bucket's file
+   list. If the dashboard won't take a folder, press **Create folder**, name
+   it exactly `test-lost-sheep`, open it and upload the files inside it.
+2. Do the same for `build/story-art/test-sower`.
+3. Check the paths: `test-lost-sheep/cover.jpg`, `test-lost-sheep/p5.jpg` and
+   `test-sower/cover.jpg`. The folder must be the story's slug and the file
+   names must stay exactly as built, or the app won't find them.
+
+To replace a picture later, upload the new file with the same name (choose to
+overwrite), then run that story's SQL again so phones fetch it again.
+
+### 7.5 Load the stories
+
+**SQL Editor** → **New query**, paste all of
+`supabase/stories/test-lost-sheep.sql`, **Run**: **Success. No rows
+returned.** Then the same in a new query for `supabase/stories/test-sower.sql`.
+
+Each file adds the story, or, if a story with that slug exists, updates it and
+raises its version (so phones download it again). Test stories are dated from
+the moment you run them: `test-lost-sheep` was released at 05:00 Lagos
+yesterday, `test-sower` releases at 05:00 Lagos two days from today.
+
+### 7.6 Check what guests can see
+
+The SQL editor can run a query as the app's public key. Above the editor,
+change the role from **postgres** to **anon** (the selector may be labelled
+**Role** or show **postgres**; older dashboards don't have it, in which case
+skip to the last query). Then run these one at a time:
+
+```sql
+-- Only the released story: one row, test-lost-sheep.
+select slug, title, release_date, version from public.stories;
+```
+
+```sql
+-- The locked card: one row, test-sower, with its title and unlock time (no text).
+select * from public.next_story();
+```
+
+```sql
+-- The unreleased story's text: no rows.
+select passages from public.stories where slug = 'test-sower';
+```
+
+```sql
+-- Pictures guests can fetch: test-lost-sheep/cover.jpg, test-lost-sheep/p5.jpg
+-- and test-sower/cover.jpg (the next story's cover only).
+select name from storage.objects where bucket_id = 'story-art' order by name;
+```
+
+```sql
+-- Counts are readable; reacting needs an account: "permission denied".
+select public.set_reaction(
+  (select id from public.stories where slug = 'test-lost-sheep'), 'heart', true);
+```
+
+Switch the role back to **postgres** afterwards. Without the role selector,
+run this as postgres instead; it shows what the read rule allows:
+
+```sql
+select name, public.story_art_readable(name) as guests_can_read
+from storage.objects where bucket_id = 'story-art' order by name;
+```
+
+All three rows should show `true`. (A passage picture of `test-sower` would
+show `false` until its release.)
+
+### 7.7 Withdraw a story, or remove the test stories
+
+To take a story down (the app drops it at its next refresh):
+
+```sql
+update public.stories set status = 'withdrawn', updated_at = now() where slug = 'the-slug';
+```
+
+To publish it again, set `status = 'published'` the same way.
+
+**Before launch, remove the two test stories**:
+
+```sql
+delete from public.stories where slug like 'test-%';
+```
+
+Then in **Storage** → `story-art`, delete the `test-lost-sheep` and
+`test-sower` folders. Their reactions and counts are deleted with them.
+
+### 7.8 Adding real stories
+
+The story format, the rules the script enforces and the approval step are in
+`content/stories/README.md`. For each new story: approve it in its
+`story.toml`, run `python3 scripts/build-stories.py`, upload its
+`build/story-art/<slug>/` folder (7.4), then run its SQL file (7.5).

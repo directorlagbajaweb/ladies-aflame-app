@@ -187,6 +187,22 @@ Its tests run with the others:
 `python3 -B -m unittest discover -s scripts -p 'test_*.py'`. Home's image
 (`home-hero`) has no file yet and shows a placeholder glow.
 
+## Bible stories
+
+Stories are written in `content/stories/<slug>/story.toml` (format and rules in
+`content/stories/README.md`), approved by the ministry in that file, and turned
+into SQL and pictures for Supabase by:
+
+```bash
+python3 scripts/build-stories.py            # --check to only check
+```
+
+It writes `supabase/stories/*.sql` (paste into the SQL editor) and
+`build/story-art/<slug>/` (git-ignored; upload to the private `story-art`
+bucket). Needs Python 3.11+ and Pillow. Setup and loading:
+`supabase/SETUP.md`, section 7. The tables and read rules are migrations
+`0006_stories.sql` and `0007_story_reactions.sql`.
+
 ## Bible text
 
 The app ships the whole King James Version (66 books, 1,189 chapters, 31,102

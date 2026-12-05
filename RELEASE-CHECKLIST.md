@@ -140,6 +140,22 @@ Setup steps are in `supabase/SETUP.md`.
       `EXPO_PUBLIC_SUPABASE_ANON_KEY` as EAS environment variables. Never the
       service_role or secret key.
 
+## Bible stories (Step 25)
+
+Setup steps are in `supabase/SETUP.md`, section 7; the story format in
+`content/stories/README.md`.
+
+- [ ] **Question for the ministry: how is Jesus shown in the illustrations?**
+      Until they decide, pictures show him reverently and never as a close-up
+      of his face (from behind, at a distance, or with his face turned away).
+      Record the answer in `content/stories/README.md` (Pictures) and check
+      every approved story's pictures against it.
+- [ ] **Remove the two test stories before launch.** In the SQL editor:
+      `delete from public.stories where slug like 'test-%';`, then delete the
+      `test-lost-sheep` and `test-sower` folders in Storage → `story-art`
+      (`supabase/SETUP.md`, 7.7). Optionally also delete their folders in
+      `content/stories/` and their files in `supabase/stories/`.
+
 ## Privacy and layout checks on a real device (Step 18)
 
 - [ ] **Error details in release builds.** The error screen never shows the

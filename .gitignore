@@ -49,3 +49,6 @@ design-reference/
 # Python
 __pycache__/
 *.pyc
+
+# Story art made by scripts/build-stories.py, uploaded to Supabase Storage
+/build/
