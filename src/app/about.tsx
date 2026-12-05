@@ -85,7 +85,8 @@ export default function AboutScreen() {
   );
 }
 
-// TEMP DEV: clears the onboarded flag; the route guard then shows onboarding.
+// TEMP DEV: clears the onboarded flag and "Maybe later"; the route guard then
+// shows onboarding, then Sign up (unless signed in).
 function DevResetOnboarding() {
   const { resetOnboarding } = useOnboarding();
   return (

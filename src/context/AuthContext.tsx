@@ -53,6 +53,11 @@ type AuthContextValue = {
   resendSignUpCode: () => Promise<ActionResult>;
   chooseMaybeLater: () => Promise<void>;
   finishWelcome: () => void;
+  /**
+   * TEMP DEV: forgets "Maybe later", so Sign up shows again after onboarding.
+   * Doesn't sign out. Used only by the development-only onboarding reset.
+   */
+  resetMaybeLater: () => Promise<void>;
 };
 
 const notConfigured: AuthProblem = { kind: 'notConfigured', message: PROBLEMS.notConfigured };
@@ -78,11 +83,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [pendingSignUp, setPendingSignUp] = useState<PendingSignUp | null>(null);
   // The name typed at sign-up, for creating the profile once signed in.
   const signUpName = useRef<string | null>(null);
+  // TEMP DEV: set by resetMaybeLater, so a launch read finishing later can't bring it back.
+  const guestReset = useRef(false);
 
   // "Maybe later", remembered between launches.
   useEffect(() => {
     AsyncStorage.getItem(GUEST_KEY)
-      .then((v) => setGuest(v === 'true'))
+      .then((v) => {
+        if (!guestReset.current) setGuest(v === 'true');
+      })
       .catch(() => {})
       .finally(() => setGuestRead(true));
   }, []);
@@ -241,6 +250,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setGuest(true);
   }, []);
 
+  // TEMP DEV: see resetMaybeLater in AuthContextValue.
+  const resetMaybeLater = useCallback(async () => {
+    guestReset.current = true;
+    setGuest(false);
+    try {
+      await AsyncStorage.removeItem(GUEST_KEY);
+    } catch {
+      // Cleared for now; it may return on the next launch.
+    }
+  }, []);
+
   const finishWelcome = useCallback(() => {
     signUpName.current = null;
     setWelcomePending(false);
@@ -261,6 +281,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       resendSignUpCode,
       chooseMaybeLater,
       finishWelcome,
+      resetMaybeLater,
     }),
     [
       status,
@@ -275,6 +296,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       resendSignUpCode,
       chooseMaybeLater,
       finishWelcome,
+      resetMaybeLater,
     ]
   );
 

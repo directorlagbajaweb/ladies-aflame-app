@@ -10,7 +10,8 @@ type OnboardingContextValue = {
   // later"). With `reveal`, the root layout's FlameReveal draws the fire (or
   // the soft glow) over everything and fades it away over the next screen.
   completeOnboarding: (reveal?: FlameRevealRequest) => Promise<void>;
-  // TEMP DEV: clears the flag so the guards show onboarding again. Used only
+  // TEMP DEV: clears the flag (and "Maybe later") so the guards show
+  // onboarding again, then Sign up. Used only
   // by the development-only row on the About screen.
   resetOnboarding: () => Promise<void>;
 };

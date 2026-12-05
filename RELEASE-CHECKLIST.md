@@ -35,8 +35,12 @@ they should still go before release.
 - [ ] **`resetOnboarding`** that the row calls:
       `src/app/_layout.tsx` (the `resetOnboarding` callback, marked TEMP DEV) and
       `src/context/OnboardingContext.tsx` (the `resetOnboarding` field).
+- [ ] **`resetMaybeLater`** that both resets call to forget "Maybe later":
+      `src/context/AuthContext.tsx` (the `resetMaybeLater` field and callback,
+      and the `guestReset` ref, all marked TEMP DEV).
 - [ ] **`?reset=onboarding` launch option**: `src/app/_layout.tsx`,
-      `readOnboarded()` (the `if (__DEV__)` block that reads the launch URL).
+      `readOnboarded()` (the `if (__DEV__)` block that reads the launch URL,
+      and its `resetMaybeLater` parameter).
 - [ ] **About screen dev row** "Preview a day (development only)" and its
       sheet: `src/app/about.tsx` (`{__DEV__ && <DevPreviewDay />}`, the
       `DevPreviewDay` and `DevPreviewSheet` components and their styles under
