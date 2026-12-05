@@ -18,7 +18,9 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "blockedPermissions": ["com.google.android.c2dm.permission.RECEIVE"]
+      "blockedPermissions": [
+        "com.google.android.c2dm.permission.RECEIVE"
+      ]
     },
     "web": {
       "output": "static",
@@ -48,7 +50,8 @@
           "color": "#FE349A",
           "enableRemoteNotifications": false
         }
-      ]
+      ],
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true,
