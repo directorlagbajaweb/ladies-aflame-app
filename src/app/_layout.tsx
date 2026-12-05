@@ -15,7 +15,7 @@ import { Poppins_400Regular_Italic } from "@expo-google-fonts/poppins/400Regular
 
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { ONBOARDED_KEY, OnboardingContext } from "@/context/OnboardingContext";
-import { routeFor, SECTION_HOME } from "@/content/account/gate";
+import { routeFor, sectionHome } from "@/content/account/gate";
 import { useNotificationTaps } from "@/hooks/useNotificationTaps";
 import { useReminderSync } from "@/hooks/useReminderSync";
 import { setUpNotificationDisplay } from "@/services/notifications";
@@ -90,13 +90,15 @@ function Root() {
       .finally(() => setReady(true));
   }, [resetMaybeLater]);
 
-  // Which part of the app the guards allow: onboarding, then Sign up (unless
-  // signed in or "Maybe later"), then Welcome once after signing up, then the app.
+  // Which part of the app the guards allow: onboarding, then Sign up or Log in
+  // (unless signed in or "Maybe later"), then Welcome once after signing up
+  // (or the new password after a reset code), then the app.
   const section = routeFor({
     onboarded,
     signedIn: auth.status === "signedIn",
     guest: auth.guest,
     welcomePending: auth.welcomePending,
+    recoveryPending: auth.recoveryPending,
   });
   const loaded = ready && fontsDone && auth.loaded;
 
@@ -144,7 +146,7 @@ function Root() {
 
   if (!loaded) return null;
 
-  const home = SECTION_HOME[section];
+  const home = sectionHome(section, auth.preferLogIn);
 
   return (
     <OnboardingContext.Provider value={onboardingContext}>
@@ -182,6 +184,12 @@ function Root() {
           <Stack.Screen name="sign-up" options={{ gestureEnabled: false }} />
           <Stack.Screen name="verify-email" />
           <Stack.Screen name="log-in" />
+          <Stack.Screen name="forgot-password" />
+          <Stack.Screen name="reset-code" />
+        </Stack.Protected>
+        {/* After a reset code signed in: the new password, nothing behind it. */}
+        <Stack.Protected guard={section === "recovery"} redirectTo={home}>
+          <Stack.Screen name="new-password" options={{ gestureEnabled: false }} />
         </Stack.Protected>
         <Stack.Protected guard={section === "welcome"} redirectTo={home}>
           <Stack.Screen name="welcome" options={{ gestureEnabled: false }} />

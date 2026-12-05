@@ -1,5 +1,7 @@
 import {
   breakableEmail,
+  checkNewPassword,
+  PASSWORDS_DIFFER,
   checkEmail,
   checkName,
   checkPassword,
@@ -111,5 +113,22 @@ describe('breakableEmail', () => {
     const shown = breakableEmail('grace.longname@mail.example.org');
     expect(shown).toBe('grace\u200B.longname@\u200Bmail\u200B.example\u200B.org');
     expect(shown.replace(/\u200B/g, '')).toBe('grace.longname@mail.example.org');
+  });
+});
+
+describe('checkNewPassword', () => {
+  it('needs an acceptable password first, then the same one again', () => {
+    expect(checkNewPassword('short', 'short').password.ok).toBe(false);
+    expect(checkNewPassword('short', 'short').confirm.ok).toBe(false);
+    expect(checkNewPassword('long enough', '').confirm).toEqual({ ok: false, error: 'Please type the password again.' });
+    expect(checkNewPassword('long enough', 'long enougH').confirm).toEqual({ ok: false, error: PASSWORDS_DIFFER });
+    expect(checkNewPassword('long enough', 'long enough')).toEqual({
+      password: { ok: true, value: 'long enough' },
+      confirm: { ok: true, value: 'long enough' },
+    });
+  });
+
+  it('compares exactly, spaces included (passwords are never trimmed)', () => {
+    expect(checkNewPassword('long enough ', 'long enough').confirm.ok).toBe(false);
   });
 });

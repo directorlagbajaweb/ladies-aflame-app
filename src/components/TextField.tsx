@@ -1,5 +1,6 @@
 import { useState, type Ref } from 'react';
 import {
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -143,7 +144,8 @@ const styles = StyleSheet.create({
     minHeight: ACCOUNT.fieldHeight - 2 * ACCOUNT.fieldBorderFocused,
     color: COLORS.ink,
     // The box's own edge shows focus; no second ring from the browser (web).
-    outlineWidth: 0,
+    // 'none' isn't in React Native's style types, but react-native-web passes it on.
+    ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null),
   },
   eye: {
     width: TAP_TARGET,

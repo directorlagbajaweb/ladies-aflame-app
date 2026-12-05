@@ -1,4 +1,12 @@
-import { CODE_LIFETIME_SECONDS, isAlreadyRegistered, isOfflineError, mapAuthError, PROBLEMS } from './errors';
+import {
+  CODE_LIFETIME_SECONDS,
+  isAlreadyRegistered,
+  isOfflineError,
+  mapAuthError,
+  PROBLEMS,
+  RESET_SENT,
+  resetRequestResult,
+} from './errors';
 
 const apiError = (code: string, status = 400, message = '') => ({ name: 'AuthApiError', code, status, message });
 
@@ -83,5 +91,57 @@ describe('isAlreadyRegistered', () => {
     expect(isAlreadyRegistered({ id: 'x', identities: [{ id: 'i' }] })).toBe(false);
     expect(isAlreadyRegistered({ id: 'x' })).toBe(false);
     expect(isAlreadyRegistered(null)).toBe(false);
+  });
+});
+
+describe('log in and password reset errors', () => {
+  it('says the email or password is wrong, without saying which', () => {
+    expect(mapAuthError(apiError('invalid_credentials'))).toEqual({
+      kind: 'wrongCredentials',
+      message: "That email or password isn't right.",
+    });
+    // Older servers send only the message.
+    expect(mapAuthError({ name: 'AuthApiError', status: 400, message: 'Invalid login credentials' }).kind).toBe(
+      'wrongCredentials'
+    );
+  });
+
+  it('spots an email that was never confirmed', () => {
+    expect(mapAuthError(apiError('email_not_confirmed')).kind).toBe('emailNotConfirmed');
+  });
+
+  it('asks for a different new password', () => {
+    expect(mapAuthError(apiError('same_password', 422))).toEqual({
+      kind: 'samePassword',
+      message: PROBLEMS.samePassword,
+    });
+  });
+
+  it('starts the reset again when its session is gone', () => {
+    for (const e of [apiError('session_not_found', 403), { name: 'AuthSessionMissingError', status: 400, message: 'Auth session missing!' }]) {
+      expect(mapAuthError(e)).toEqual({ kind: 'resetExpired', message: PROBLEMS.resetExpired, action: 'startOver' });
+    }
+  });
+});
+
+describe('resetRequestResult', () => {
+  it('always says the same thing when a request went out, so it never reveals an account', () => {
+    expect(RESET_SENT).toBe("If there's an account for that email, we've sent a code.");
+    for (const e of [null, apiError('user_not_found', 404), apiError('email_address_invalid'), apiError('unexpected_failure', 500), new Error('x')]) {
+      expect(resetRequestResult(e)).toEqual({ sent: true });
+    }
+  });
+
+  it('says offline, or how long to wait, since neither reveals anything', () => {
+    expect(resetRequestResult({ name: 'AuthRetryableFetchError', status: 0, message: 'Network request failed' })).toEqual({
+      sent: false,
+      problem: { kind: 'offline', message: PROBLEMS.offline },
+    });
+    const wait = resetRequestResult(apiError('over_email_send_rate_limit', 429, 'For security purposes, you can only request this after 42 seconds.'));
+    expect(wait).toEqual({ sent: false, problem: expect.objectContaining({ kind: 'waitToResend', waitSeconds: 42 }) });
+    expect(resetRequestResult(apiError('over_request_rate_limit', 429))).toEqual({
+      sent: false,
+      problem: expect.objectContaining({ kind: 'tooManyAttempts' }),
+    });
   });
 });

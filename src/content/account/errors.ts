@@ -17,13 +17,17 @@ export type AuthProblemKind =
   | 'invalidEmail'
   | 'emailNotAllowed'
   | 'signupClosed'
+  | 'wrongCredentials'
+  | 'emailNotConfirmed'
+  | 'samePassword'
+  | 'resetExpired'
   | 'unknown';
 
 export type AuthProblem = {
   kind: AuthProblemKind;
   message: string;
   /** A button next to the message. */
-  action?: 'logIn' | 'resend';
+  action?: 'logIn' | 'resend' | 'startOver';
   /** For waitToResend: how long until a new code can be sent. */
   waitSeconds?: number;
 };
@@ -59,6 +63,10 @@ export const PROBLEMS = {
   invalidEmail: "That doesn't look like an email address.",
   emailNotAllowed: "We can't send email to that address yet.",
   signupClosed: 'New accounts are closed right now. Please try again later.',
+  wrongCredentials: "That email or password isn't right.",
+  emailNotConfirmed: "Please confirm your email first. We've sent you a new code.",
+  samePassword: 'Please choose a password different from your old one.',
+  resetExpired: 'This password reset has expired. Please ask for a new code.',
   unknown: 'Something went wrong. Please try again.',
 } as const;
 
@@ -107,6 +115,25 @@ export function mapAuthError(error: unknown, context: Context = {}): AuthProblem
     case 'signup_disabled':
     case 'email_provider_disabled':
       return { kind: 'signupClosed', message: PROBLEMS.signupClosed };
+    case 'invalid_credentials':
+      return { kind: 'wrongCredentials', message: PROBLEMS.wrongCredentials };
+    case 'email_not_confirmed':
+      return { kind: 'emailNotConfirmed', message: PROBLEMS.emailNotConfirmed };
+    case 'same_password':
+      return { kind: 'samePassword', message: PROBLEMS.samePassword };
+    // Setting the new password without the code's session (it ran out, or
+    // the app was closed in between).
+    case 'session_not_found':
+    case 'session_expired':
+    case 'reauthentication_needed':
+      return { kind: 'resetExpired', message: PROBLEMS.resetExpired, action: 'startOver' };
+  }
+  if (name === 'AuthSessionMissingError') {
+    return { kind: 'resetExpired', message: PROBLEMS.resetExpired, action: 'startOver' };
+  }
+  // Older servers: no code, only the message.
+  if (/invalid login credentials/i.test(message)) {
+    return { kind: 'wrongCredentials', message: PROBLEMS.wrongCredentials };
   }
 
   if (name === 'AuthWeakPasswordError') return { kind: 'weakPassword', message: PROBLEMS.weakPassword };
@@ -126,3 +153,28 @@ export function isAlreadyRegistered(user: unknown): boolean {
   const identities = (user as { identities?: unknown } | null | undefined)?.identities;
   return Array.isArray(identities) && identities.length === 0;
 }
+
+/** What Forgot password always says once a request went out. */
+export const RESET_SENT = "If there's an account for that email, we've sent a code.";
+
+export type ResetRequestResult = { sent: true } | { sent: false; problem: AuthProblem };
+
+/**
+ * After asking for a password reset code. It never reveals whether an
+ * account exists: anything that isn't "offline" or "wait" counts as sent,
+ * with the same words either way.
+ */
+export function resetRequestResult(error: unknown): ResetRequestResult {
+  if (!error) return { sent: true };
+  const problem = mapAuthError(error);
+  if (problem.kind === 'offline' || problem.kind === 'waitToResend' || problem.kind === 'tooManyEmails' || problem.kind === 'tooManyAttempts' || problem.kind === 'notConfigured') {
+    return { sent: false, problem };
+  }
+  return { sent: true };
+}
+
+/** On Log in after the session couldn't be refreshed (a reset on another phone, say). */
+export const SIGNED_OUT_ELSEWHERE = "You've been signed out. Please log in again.";
+
+/** On Home after a new password is saved. */
+export const PASSWORD_CHANGED = 'Password changed. Other phones have been signed out.';

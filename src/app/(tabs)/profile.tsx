@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, type Href } from 'expo-router';
 
@@ -7,6 +7,7 @@ import { Avatar } from '@/components/Avatar';
 import { Icon, type IconName } from '@/components/Icon';
 import { useTabBarSpace } from '@/components/TabBar';
 import { COLORS, PROFILE, RADIUS, SPACE, TYPE_ROLES } from '@/constants/theme';
+import { useAuth } from '@/context/AuthContext';
 import { useProfileName } from '@/hooks/useProfileName';
 import { useStreak } from '@/hooks/useStreak';
 import { titleStyle } from '@/utils/titleStyle';
@@ -23,7 +24,7 @@ export default function ProfileScreen() {
   const heading = titleStyle(useWindowDimensions().fontScale);
   const router = useRouter();
   const { current, loaded } = useStreak();
-  // From sign-up later; until then there is no name, and the avatar shows the logo mark.
+  // The signed-in person's name; without an account the avatar shows the logo mark.
   const name = useProfileName();
 
   return (
@@ -91,8 +92,50 @@ export default function ProfileScreen() {
         ))}
       </View>
 
+      <LogOutRow />
+
       <Text style={styles.footer}>Ladies Aflame Ministry © 2027</Text>
     </ScrollView>
+  );
+}
+
+/**
+ * TEMPORARY until the Account area (next step): Log out, only while signed
+ * in, after a confirm. Signs out on this phone only; other phones stay
+ * signed in, and the journal, streak and reminders here are untouched. The
+ * guard then shows Sign up.
+ */
+function LogOutRow() {
+  const { status, logOut } = useAuth();
+  if (status !== 'signedIn') return null;
+
+  const title = 'Log out of Ladies Aflame?';
+  const message = 'Your journal, streak and reminders stay on this phone.';
+  const confirm = () => {
+    if (Platform.OS === 'web') {
+      // Alert has no buttons on web.
+      if (window.confirm(`${title}\n\n${message}`)) logOut();
+      return;
+    }
+    Alert.alert(title, message, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Log out', style: 'destructive', onPress: () => logOut() },
+    ]);
+  };
+
+  return (
+    <View style={styles.list}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Log out"
+        accessibilityHint="Asks first. Your journal and streak stay on this phone."
+        style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+        onPress={confirm}
+      >
+        <Icon name="person" size={PROFILE.rowIconSize} color={COLORS.blush} />
+        <Text style={styles.rowText}>Log out</Text>
+      </Pressable>
+    </View>
   );
 }
 

@@ -2,15 +2,24 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { User } from '@supabase/supabase-js';
 
-import { isAlreadyRegistered, mapAuthError, PROBLEMS, type AuthProblem } from '@/content/account/errors';
+import {
+  isAlreadyRegistered,
+  isOfflineError,
+  mapAuthError,
+  PROBLEMS,
+  resetRequestResult,
+  type AuthProblem,
+  type ResetRequestResult,
+} from '@/content/account/errors';
 import { profileAction } from '@/content/account/gate';
 import { checkName } from '@/content/account/validation';
 import { clearCachedName, loadCachedName, saveCachedName } from '@/services/profileCache';
 import { isSupabaseConfigured, supabase } from '@/services/supabase';
 
 /*
- * Who is signed in, and the sign-up steps. The root layout's guards follow
- * `status`, `guest` and `welcomePending` (see routeFor in gate.ts).
+ * Who is signed in, and the sign-up, log-in and password reset steps. The
+ * root layout's guards follow `status`, `guest`, `welcomePending` and
+ * `recoveryPending` (see routeFor in gate.ts).
  *
  * Privacy: nothing here is logged. The password is passed straight to
  * Supabase and never kept. The journal is never sent anywhere.
@@ -35,6 +44,16 @@ export type SignUpResult =
 
 export type ActionResult = { ok: true } | { ok: false; problem: AuthProblem };
 
+/** A password reset waiting for its 6-digit code. */
+export type PendingRecovery = {
+  email: string;
+  /** When the last code was sent (ms). */
+  codeSentAt: number;
+};
+
+/** What happens after Log in. 'code': the email was never confirmed; a new code went out. */
+export type LogInResult = { ok: true } | { ok: false; problem: AuthProblem; next?: 'code' };
+
 type AuthContextValue = {
   /** False in a build without the Supabase settings: accounts are unavailable. */
   configured: boolean;
@@ -53,6 +72,28 @@ type AuthContextValue = {
   resendSignUpCode: () => Promise<ActionResult>;
   chooseMaybeLater: () => Promise<void>;
   finishWelcome: () => void;
+  logIn: (input: { email: string; password: string }) => Promise<LogInResult>;
+  /** Signs out on this phone only; other phones stay signed in. */
+  logOut: () => Promise<void>;
+  /**
+   * The session ended without Log out (it couldn't be refreshed, after a
+   * password reset on another phone, say): Log in says so.
+   */
+  signedOutElsewhere: boolean;
+  /** The account section opens on Log in rather than Sign up. */
+  preferLogIn: boolean;
+  pendingRecovery: PendingRecovery | null;
+  /** Signed in with a reset code: the guard shows the new password screen. */
+  recoveryPending: boolean;
+  requestPasswordReset: (email: string) => Promise<ResetRequestResult>;
+  verifyRecoveryCode: (code: string) => Promise<ActionResult>;
+  resendRecoveryCode: () => Promise<ActionResult>;
+  setNewPassword: (password: string) => Promise<ActionResult>;
+  /** Gives up on a reset after its code signed in: signs out on this phone, back to Log in. */
+  cancelRecovery: () => Promise<void>;
+  /** A new password was just saved: Home says so once. */
+  passwordChanged: boolean;
+  clearPasswordChanged: () => void;
   /**
    * TEMP DEV: forgets "Maybe later", so Sign up shows again after onboarding.
    * Doesn't sign out. Used only by the development-only onboarding reset.
@@ -93,6 +134,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUpName = useRef<string | null>(null);
   // TEMP DEV: set by resetMaybeLater, so a launch read finishing later can't bring it back.
   const guestReset = useRef(false);
+  const [signedOutElsewhere, setSignedOutElsewhere] = useState(false);
+  const [recoveryCancelled, setRecoveryCancelled] = useState(false);
+  const [pendingRecovery, setPendingRecovery] = useState<PendingRecovery | null>(null);
+  const [recoveryPending, setRecoveryPending] = useState(false);
+  const [passwordChanged, setPasswordChanged] = useState(false);
+  // Set just before this app signs out, so that sign-out isn't taken for one
+  // that happened elsewhere.
+  const localSignOut = useRef(false);
+  // A session has been seen since launch (or was saved from before).
+  const hadSession = useRef(false);
 
   // "Maybe later", remembered between launches.
   useEffect(() => {
@@ -110,8 +161,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let active = true;
     supabase.auth
       .getSession()
-      .then(({ data }) => {
+      .then(({ data, error }) => {
         if (!active) return;
+        if (data.session) hadSession.current = true;
+        // A saved session the server refused to refresh: signed out elsewhere.
+        // (Offline keeps the session, so that isn't this.)
+        else if (error && !isOfflineError(error)) setSignedOutElsewhere(true);
         setUser(data.session?.user ?? null);
         setStatus(data.session ? 'signedIn' : 'signedOut');
       })
@@ -119,6 +174,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Synchronous, as supabase-js asks: no Supabase calls inside the callback.
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active || event === 'INITIAL_SESSION') return;
+      if (session) {
+        hadSession.current = true;
+        localSignOut.current = false;
+        setSignedOutElsewhere(false);
+        setRecoveryCancelled(false);
+      } else if (event === 'SIGNED_OUT') {
+        if (localSignOut.current) localSignOut.current = false;
+        else if (hadSession.current) setSignedOutElsewhere(true);
+        hadSession.current = false;
+      }
       setUser(session?.user ?? null);
       setStatus(session ? 'signedIn' : 'signedOut');
     });
@@ -269,26 +334,135 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  /** Signs out on this phone only (Supabase removes the session first, so it works offline). */
+  const signOutHere = useCallback(async (): Promise<boolean> => {
+    if (!supabase) return true;
+    localSignOut.current = true;
+    try {
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      return !error;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const logIn = useCallback<AuthContextValue['logIn']>(async ({ email, password }) => {
+    if (!supabase) return { ok: false, problem: notConfigured };
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      setSignedOutElsewhere(false);
+      return { ok: true };
+    } catch (error) {
+      const problem = mapAuthError(error);
+      if (problem.kind !== 'emailNotConfirmed') return { ok: false, problem };
+      // Never confirmed: send a new sign-up code and open the code screen.
+      // Even if sending fails (too soon), the last code may still work there.
+      try {
+        await supabase.auth.resend({ type: 'signup', email });
+      } catch {
+        // The code screen offers Resend.
+      }
+      setPendingSignUp({ email, firstName: '', codeSentAt: Date.now() });
+      return { ok: false, problem, next: 'code' };
+    }
+  }, []);
+
+  const logOut = useCallback(async () => {
+    await signOutHere();
+    setSignedOutElsewhere(false);
+    setRecoveryCancelled(false);
+    setFirstName(null);
+    await clearCachedName();
+  }, [signOutHere]);
+
+  const requestPasswordReset = useCallback<AuthContextValue['requestPasswordReset']>(async (email) => {
+    if (!supabase) return { sent: false, problem: notConfigured };
+    let error: unknown = null;
+    try {
+      ({ error } = await supabase.auth.resetPasswordForEmail(email));
+    } catch (thrown) {
+      error = thrown;
+    }
+    const result = resetRequestResult(error);
+    if (result.sent) setPendingRecovery({ email, codeSentAt: Date.now() });
+    return result;
+  }, []);
+
+  const verifyRecoveryCode = useCallback<AuthContextValue['verifyRecoveryCode']>(
+    async (code) => {
+      if (!supabase) return { ok: false, problem: notConfigured };
+      if (!pendingRecovery) return { ok: false, problem: mapAuthError(null) };
+      // First: the right code signs in, and the guard must go to the new
+      // password, not Home.
+      setRecoveryPending(true);
+      try {
+        const { error } = await supabase.auth.verifyOtp({
+          email: pendingRecovery.email,
+          token: code,
+          type: 'recovery',
+        });
+        if (error) throw error;
+        return { ok: true };
+      } catch (error) {
+        setRecoveryPending(false);
+        return { ok: false, problem: mapAuthError(error, { codeSentAt: pendingRecovery.codeSentAt }) };
+      }
+    },
+    [pendingRecovery]
+  );
+
+  const resendRecoveryCode = useCallback<AuthContextValue['resendRecoveryCode']>(async () => {
+    if (!pendingRecovery) return { ok: false, problem: mapAuthError(null) };
+    const result = await requestPasswordReset(pendingRecovery.email);
+    return result.sent ? { ok: true } : { ok: false, problem: result.problem };
+  }, [pendingRecovery, requestPasswordReset]);
+
+  const setNewPassword = useCallback<AuthContextValue['setNewPassword']>(async (password) => {
+    if (!supabase) return { ok: false, problem: notConfigured };
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+    } catch (error) {
+      return { ok: false, problem: mapAuthError(error) };
+    }
+    // Every other phone is signed out; this one stays. A failure here
+    // (offline) doesn't undo the new password.
+    try {
+      await supabase.auth.signOut({ scope: 'others' });
+    } catch {
+      // Their sessions still end when they next try to refresh with the old one.
+    }
+    setPendingRecovery(null);
+    setPasswordChanged(true);
+    setRecoveryPending(false);
+    return { ok: true };
+  }, []);
+
+  const cancelRecovery = useCallback(async () => {
+    await signOutHere();
+    setRecoveryPending(false);
+    setPendingRecovery(null);
+    setRecoveryCancelled(true);
+  }, [signOutHere]);
+
+  const clearPasswordChanged = useCallback(() => setPasswordChanged(false), []);
+
   // TEMP DEV: see startOverForDev in AuthContextValue.
   const startOverForDev = useCallback(async () => {
-    let signedOut = true;
-    if (supabase) {
-      try {
-        // 'local': only this phone's session; the server keeps the account.
-        const { error } = await supabase.auth.signOut({ scope: 'local' });
-        signedOut = !error;
-      } catch {
-        signedOut = false;
-      }
-    }
+    const signedOut = await signOutHere();
     signUpName.current = null;
     setPendingSignUp(null);
+    setPendingRecovery(null);
+    setRecoveryPending(false);
+    setSignedOutElsewhere(false);
+    setRecoveryCancelled(false);
     setWelcomePending(false);
     setFirstName(null);
     await clearCachedName();
     await resetMaybeLater();
     return signedOut;
-  }, [resetMaybeLater]);
+  }, [resetMaybeLater, signOutHere]);
 
   const finishWelcome = useCallback(() => {
     signUpName.current = null;
@@ -310,6 +484,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       resendSignUpCode,
       chooseMaybeLater,
       finishWelcome,
+      logIn,
+      logOut,
+      signedOutElsewhere,
+      preferLogIn: signedOutElsewhere || recoveryCancelled,
+      pendingRecovery,
+      recoveryPending,
+      requestPasswordReset,
+      verifyRecoveryCode,
+      resendRecoveryCode,
+      setNewPassword,
+      cancelRecovery,
+      passwordChanged,
+      clearPasswordChanged,
       resetMaybeLater,
       startOverForDev,
     }),
@@ -326,6 +513,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       resendSignUpCode,
       chooseMaybeLater,
       finishWelcome,
+      logIn,
+      logOut,
+      signedOutElsewhere,
+      recoveryCancelled,
+      pendingRecovery,
+      recoveryPending,
+      requestPasswordReset,
+      verifyRecoveryCode,
+      resendRecoveryCode,
+      setNewPassword,
+      cancelRecovery,
+      passwordChanged,
+      clearPasswordChanged,
       resetMaybeLater,
       startOverForDev,
     ]

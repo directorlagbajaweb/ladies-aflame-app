@@ -58,6 +58,20 @@ export function checkPassword(raw: string): Check {
   return { ok: true, value: raw };
 }
 
+export const PASSWORDS_DIFFER = "The passwords don't match.";
+
+/**
+ * The new password and its repeat. The repeat is only judged once the first
+ * one is acceptable, so one problem shows at a time.
+ */
+export function checkNewPassword(password: string, confirm: string): { password: Check; confirm: Check } {
+  const first = checkPassword(password);
+  if (!first.ok) return { password: first, confirm: { ok: false, error: 'Please choose a password first.' } };
+  if (!confirm) return { password: first, confirm: { ok: false, error: 'Please type the password again.' } };
+  if (confirm !== password) return { password: first, confirm: { ok: false, error: PASSWORDS_DIFFER } };
+  return { password: first, confirm: { ok: true, value: confirm } };
+}
+
 /** Digits only, at most six: what the code boxes show, from typing or a paste. */
 export const cleanCode = (raw: string) => raw.replace(/\D/g, '').slice(0, CODE_LENGTH);
 

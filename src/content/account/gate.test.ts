@@ -1,5 +1,5 @@
 import { checkName } from './validation';
-import { profileAction, routeFor, SECTION_HOME } from './gate';
+import { profileAction, routeFor, SECTION_HOME, sectionHome } from './gate';
 
 describe('routeFor', () => {
   const base = { onboarded: true, signedIn: false, guest: false, welcomePending: false };
@@ -34,8 +34,33 @@ describe('routeFor', () => {
       onboarding: '/onboarding',
       account: '/sign-up',
       welcome: '/welcome',
+      recovery: '/new-password',
       app: '/',
     });
+  });
+
+  it('asks for the new password first after a reset code signs in', () => {
+    expect(routeFor({ ...base, signedIn: true, recoveryPending: true })).toBe('recovery');
+    // Even over a welcome.
+    expect(routeFor({ ...base, signedIn: true, recoveryPending: true, welcomePending: true })).toBe('recovery');
+    // A reset waiting for its code doesn't skip Log in.
+    expect(routeFor({ ...base, recoveryPending: true })).toBe('account');
+    // Once the password is saved: the app.
+    expect(routeFor({ ...base, signedIn: true })).toBe('app');
+  });
+
+  it('goes to Sign up after logging out, even if "Maybe later" was chosen before signing in', () => {
+    // Signing in clears the guest choice, so logging out leaves it false.
+    const section = routeFor({ ...base, signedIn: false, guest: false });
+    expect(section).toBe('account');
+    expect(sectionHome(section)).toBe('/sign-up');
+  });
+
+  it('opens Log in instead when the session ended by itself', () => {
+    expect(sectionHome('account', true)).toBe('/log-in');
+    // Only the account section changes.
+    expect(sectionHome('app', true)).toBe('/');
+    expect(sectionHome('onboarding', true)).toBe('/onboarding');
   });
 });
 

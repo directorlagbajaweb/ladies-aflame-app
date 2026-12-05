@@ -108,6 +108,13 @@ Setup steps are in `supabase/SETUP.md`.
       minimum gap between emails go down to 30 seconds, also set
       `RESEND_GAP_SECONDS` in `src/content/account/resendTimer.ts` to 30
       (it is 60 for now).
+- [ ] **Test forgot password with codes once custom SMTP works.** Supabase's
+      default emails send links, not codes, so until the "Reset password"
+      template from `supabase/email-templates/reset-password.html` is pasted
+      (it sends `{{ .Token }}`), the reset code can't be tried. Then test: Log
+      in → Forgot password → the code → a new password → Home says "Password
+      changed", and a second phone that was signed in is signed out and its
+      Log in says "You've been signed out. Please log in again."
 - [ ] **Move Supabase to Pro.** Free projects pause after a week without use.
       After moving, turn on "Prevent use of leaked passwords" (Authentication →
       Sign In / Providers → Email).

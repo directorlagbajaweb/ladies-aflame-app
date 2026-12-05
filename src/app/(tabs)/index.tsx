@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 
 import { Avatar } from '@/components/Avatar';
+import { Banner } from '@/components/Banner';
 import { GlowHero } from '@/components/GlowHero';
 import { InfoCard } from '@/components/InfoCard';
 import { SearchPill } from '@/components/SearchPill';
@@ -13,8 +14,10 @@ import { VerseCarousel } from '@/components/VerseCarousel';
 import { WeekStrip } from '@/components/WeekStrip';
 import { COLORS, HOME, LARGE_TEXT, SPACE, TYPE_ROLES } from '@/constants/theme';
 import { chapterTitle, type ChapterRef } from '@/content/bible/navigation';
+import { PASSWORD_CHANGED } from '@/content/account/errors';
 import { journalCardText } from '@/content/homeCards';
 import { greetingFor } from '@/content/profile';
+import { useOptionalAuth } from '@/context/AuthContext';
 import { useProfileName } from '@/hooks/useProfileName';
 import { useScreenReader } from '@/hooks/useScreenReader';
 import { lastEntryDate } from '@/services/journalSummary';
@@ -44,6 +47,7 @@ export default function HomeScreen() {
       {/* The header and This week sit on the plain dark base, above the
           glow, so their text stays readable at any text size. */}
       <Header paddingTop={insets.top + HOME.headerPaddingTop} stacked={stacked} />
+      <PasswordChanged />
       <View style={styles.week}>
         <SectionHeader title="This week" />
         <WeekStrip />
@@ -77,6 +81,17 @@ function Header({ paddingTop, stacked }: { paddingTop: number; stacked: boolean 
       <Text style={styles.greeting} accessibilityRole="header">
         {greetingFor(name)}
       </Text>
+    </View>
+  );
+}
+
+/** Once, straight after a new password was saved (Forgot password). */
+function PasswordChanged() {
+  const auth = useOptionalAuth();
+  if (!auth?.passwordChanged) return null;
+  return (
+    <View style={styles.banner}>
+      <Banner kind="success" message={PASSWORD_CHANGED} action={{ label: 'OK', onPress: auth.clearPasswordChanged }} />
     </View>
   );
 }
@@ -158,6 +173,10 @@ const styles = StyleSheet.create({
     ...TYPE_ROLES.h2,
     flexShrink: 1,
     color: COLORS.text,
+  },
+  banner: {
+    marginTop: HOME.sectionGap,
+    paddingHorizontal: SPACE.screen,
   },
   week: {
     marginTop: HOME.sectionGap,
