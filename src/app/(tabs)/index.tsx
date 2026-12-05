@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 
-import { useTabBarSpace } from '@/components/GlassTabBar';
+import { useTabBarSpace } from '@/components/TabBar';
 import { Icon } from '@/components/Icon';
 import { LogoMark } from '@/components/LogoMark';
 import {
@@ -156,7 +156,7 @@ function CardPhoto({ height, children }: { height: number; children: ReactNode }
 
 function DevotionalCard() {
   const { dateKey, day, devotional, isPreview } = useToday();
-  // Switching tabs this way updates the tab state, so the floating bar
+  // Switching tabs this way updates the tab state, so the tab bar
   // highlights the tab that opens.
   const router = useRouter();
   const { height: windowHeight, fontScale } = useWindowDimensions();
@@ -235,7 +235,8 @@ function DevotionalCard() {
             accessibilityRole="button"
             // There is no audio yet, so this opens the day's prayer.
             accessibilityLabel={devotional.audio ? 'Listen' : 'Prayer'}
-            onPress={() => router.navigate('/prayer')}
+            // Over Home, so Back returns here.
+            onPress={() => router.push('/prayer')}
             style={[styles.glassButton, styles.listenButton]}
           >
             <Icon name="headphones" size={HOME.listenIconSize} color={COLORS.blush} />

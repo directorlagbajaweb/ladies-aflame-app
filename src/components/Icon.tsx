@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { Platform } from 'react-native';
-import Svg, { Circle, Path, Rect, type SvgProps } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
+import { DECORATIVE_SVG } from '@/components/decorative';
 import { COLORS } from '@/constants/theme';
 
 export const ICON_NAMES = [
@@ -21,6 +21,10 @@ export const ICON_NAMES = [
   'lock',
   'plus',
   'close',
+  'arrow',
+  'quote',
+  'stories',
+  'sparkle',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
@@ -166,24 +170,51 @@ const ICONS: Record<IconName, Draw> = {
   plus: (c, w) => (
     <Path stroke={c} strokeWidth={w} strokeLinecap="round" d="M12 5v14M5 12h14" />
   ),
+  // Right arrow, for the round Next button.
+  arrow: (c, w) => (
+    <Path
+      stroke={c}
+      strokeWidth={w}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M4.5 12h15M13.5 6l6 6-6 6"
+    />
+  ),
+  // Opening quote marks, solid, for the verse card.
+  quote: (c) => (
+    <Path
+      fill={c}
+      d="M10.5 6.5H6.8a2.8 2.8 0 0 0-2.8 2.8v3.4c0 1.1.9 2 2 2h2c-.2 1.7-1.2 2.8-3 3.3l.7 1.7c3.4-1 4.8-3.6 4.8-7.2v-6Zm9.5 0h-3.7a2.8 2.8 0 0 0-2.8 2.8v3.4c0 1.1.9 2 2 2h2c-.2 1.7-1.2 2.8-3 3.3l.7 1.7c3.4-1 4.8-3.6 4.8-7.2v-6Z"
+    />
+  ),
+  // A closed book with a bookmark ribbon: Bible stories.
+  stories: (c, w) => (
+    <>
+      <Path
+        stroke={c}
+        strokeWidth={w}
+        strokeLinejoin="round"
+        d="M5 6.5a3 3 0 0 1 3-3h11v14H8a3 3 0 0 0-3 3v-14Z"
+      />
+      <Path stroke={c} strokeWidth={w} strokeLinecap="round" d="M5 20.5a3 3 0 0 1 3-3h11v3" />
+      <Path stroke={c} strokeWidth={w} strokeLinejoin="round" d="M10 3.5v6.5l2-1.5 2 1.5V3.5" />
+    </>
+  ),
+  // A four-point star with a small one beside it.
+  sparkle: (c) => (
+    <>
+      <Path fill={c} d="m10.5 3 1.7 5.3 5.3 1.7-5.3 1.7-1.7 5.3-1.7-5.3L3.5 10l5.3-1.7L10.5 3Z" />
+      <Path fill={c} d="m18 14 .9 2.6 2.6.9-2.6.9L18 21l-.9-2.6-2.6-.9 2.6-.9L18 14Z" />
+    </>
+  ),
 };
 
 // Icons are decorative: the button or text next to them carries the label, so
-// screen readers skip them. On web, react-native-svg passes props straight to
-// the <svg> element, where only aria-hidden is valid; `accessible` would be
-// rejected by React as a non-boolean DOM attribute.
-const HIDDEN_FROM_SCREEN_READERS: SvgProps =
-  Platform.OS === 'web'
-    ? { 'aria-hidden': true }
-    : {
-        accessible: false,
-        accessibilityElementsHidden: true, // iOS VoiceOver
-        importantForAccessibility: 'no-hide-descendants', // Android TalkBack
-      };
+// screen readers skip them.
 
 export function Icon({ name, size = 20, color = COLORS.text, strokeWidth = 1.8 }: IconProps) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" {...HIDDEN_FROM_SCREEN_READERS}>
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" {...DECORATIVE_SVG}>
       {ICONS[name](color, strokeWidth)}
     </Svg>
   );

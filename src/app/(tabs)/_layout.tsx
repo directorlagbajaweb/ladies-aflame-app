@@ -1,23 +1,22 @@
 import { StyleSheet } from 'react-native';
 import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
 
-import { GlassTabBar } from '@/components/GlassTabBar';
+import { TabBar } from '@/components/TabBar';
+import { TABS } from '@/components/tabs';
 import { COLORS } from '@/constants/theme';
 
 // Headless tabs from expo-router/ui. The hidden TabList only declares the five
-// routes; GlassTabBar is the visible bar, floating over the screens. It lives
-// here, so it never shows on onboarding.
+// routes (src/components/tabs.ts); TabBar is the visible bar, docked along the
+// bottom over the screens. It lives here, so it never shows on onboarding.
 export default function TabsLayout() {
   return (
     <Tabs style={styles.container}>
       <TabSlot style={styles.slot} />
-      <GlassTabBar />
+      <TabBar />
       <TabList style={styles.hidden}>
-        <TabTrigger name="index" href="/" />
-        <TabTrigger name="bible" href="/bible" />
-        <TabTrigger name="prayer" href="/prayer" />
-        <TabTrigger name="journal" href="/journal" />
-        <TabTrigger name="profile" href="/profile" />
+        {TABS.map((tab) => (
+          <TabTrigger key={tab.name} name={tab.name} href={tab.href} />
+        ))}
       </TabList>
     </Tabs>
   );

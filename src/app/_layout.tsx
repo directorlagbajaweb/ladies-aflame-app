@@ -125,9 +125,12 @@ export default function RootLayout() {
           <Stack.Screen name="read/[book]/index" />
           <Stack.Screen name="read/[book]/[chapter]" />
           <Stack.Screen name="today" />
+          <Stack.Screen name="prayer" />
           <Stack.Screen name="about" />
           <Stack.Screen name="reminders" />
           <Stack.Screen name="search" />
+          {/* TEMP DEV: the component gallery. Its screen is empty in release builds. */}
+          <Stack.Screen name="dev-gallery" />
         </Stack.Protected>
         <Stack.Protected guard={!onboarded} redirectTo="/">
           <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />

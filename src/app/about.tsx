@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 
 import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/Icon';
@@ -77,6 +78,7 @@ export default function AboutScreen() {
           so this row is never shown there. */}
       {__DEV__ && <DevResetOnboarding />}
       {__DEV__ && <DevPreviewDay />}
+      {__DEV__ && <DevGallery />}
     </ScrollView>
   );
 }
@@ -87,6 +89,20 @@ function DevResetOnboarding() {
   return (
     <Pressable accessibilityRole="button" style={styles.devRow} onPress={resetOnboarding}>
       <Text style={styles.devText}>Show onboarding again (development only)</Text>
+    </Pressable>
+  );
+}
+
+// TEMP DEV: opens the redesign's component gallery (src/dev/Gallery.tsx).
+function DevGallery() {
+  const router = useRouter();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      style={[styles.devRow, styles.devRowNext]}
+      onPress={() => router.push('/dev-gallery')}
+    >
+      <Text style={styles.devText}>Component gallery (development only)</Text>
     </Pressable>
   );
 }

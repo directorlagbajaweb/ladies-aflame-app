@@ -22,10 +22,15 @@ export const COLORS = {
   rose: '#FF8FB8',
   // The darkest stop of the glow, where header text may sit.
   glowTop: '#3E1533',
+  // The glow's deepest berry, where it meets the curved edge.
+  glowDeep: '#7A2A5C',
   // The logo's hot pink (sampled from assets/brand/logo-source.png). Only for
   // things to tap: main buttons, the active tab, the "on" switch.
   accent: '#FE349A',
-  accentPressed: '#E81E86',
+  // Pressed: a little lighter, which a dark theme reads as "lit". Darker
+  // pinks fail 4.5:1 for the dark label and for links; this keeps white
+  // arrows above 3:1.
+  accentPressed: '#FE4CA6',
   // Text and icons on accent fills. White on the accent is only 3.4:1.
   onAccent: '#1C0A16',
   // The accent on white, where #FE349A is only 3.4:1.
@@ -58,9 +63,17 @@ export const WHITE_ALPHA = {
   streakFill: 'rgba(255,255,255,0.1)',
 };
 
+// The search pill and other dark translucent fields on the base.
+export const FIELD = {
+  fill: 'rgba(255,255,255,0.08)',
+  fillPressed: 'rgba(255,255,255,0.14)',
+  border: 'rgba(255,255,255,0.14)',
+};
+
 // Frosted glass used for buttons, chips and badges over content.
 export const GLASS = {
   fill: 'rgba(255,255,255,0.12)',
+  fillPressed: 'rgba(255,255,255,0.2)',
   border: 'rgba(255,255,255,0.18)',
 };
 

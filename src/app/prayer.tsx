@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useTabBarSpace } from '@/components/GlassTabBar';
+import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/Icon';
 import {
   COLORS,
@@ -11,6 +11,7 @@ import {
   RADIUS,
   SHADOW,
   SPACING,
+  STACK_SCREEN,
   TYPE,
   WHITE_ALPHA,
 } from '@/constants/theme';
@@ -22,14 +23,15 @@ import { formatDuration, formatLongDate } from '@/utils/date';
 // Shown instead of a length while the day has no audio.
 const NO_LENGTH = '–:––';
 
+// The day's prayer, pushed over Home (from its Listen button) so Back returns
+// there. The audio player will live here.
 export default function PrayerScreen() {
   const insets = useSafeAreaInsets();
-  const tabBarSpace = useTabBarSpace();
   // The day follows the development preview; the date is always the real one.
   const { dateKey, day, devotional } = useToday();
   const audio = devotional.audio;
 
-  // Opening Prayer (by tab, or from Home's buttons) counts today for the streak.
+  // Opening Prayer counts today for the streak.
   useCountToday();
 
   return (
@@ -38,12 +40,13 @@ export default function PrayerScreen() {
       contentContainerStyle={[
         styles.content,
         {
-          paddingTop: insets.top + PRAYER.screenPaddingTop,
-          paddingBottom: tabBarSpace + PRAYER.bottomGap,
+          paddingTop: insets.top,
+          paddingBottom: insets.bottom + STACK_SCREEN.bottomGap,
         },
       ]}
     >
       <View>
+        <BackButton fallback="/" />
         <Text style={styles.title} accessibilityRole="header">
           Today&apos;s Prayer
         </Text>
@@ -111,6 +114,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TYPE.title,
+    marginTop: STACK_SCREEN.titleGap,
     color: COLORS.text,
   },
   subtitle: {

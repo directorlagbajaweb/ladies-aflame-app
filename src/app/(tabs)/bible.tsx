@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
-import { useTabBarSpace } from '@/components/GlassTabBar';
+import { useTabBarSpace } from '@/components/TabBar';
 import { Icon } from '@/components/Icon';
 import { BIBLE, COLORS, GLASS, RADIUS, SPACING, TYPE, WHITE_ALPHA } from '@/constants/theme';
 import { BIBLE_INDEX } from '@/content/bible/bible';

@@ -12,6 +12,7 @@ import type { TextStyle } from 'react-native';
 import {
   CHIP_GLASS,
   COLORS,
+  FIELD,
   FONT_FAMILY,
   GLASS,
   MIN_LINE_HEIGHT_RATIO,
@@ -33,6 +34,10 @@ const ON = {
   surface: [COLORS.surface],
   raised: [COLORS.raised],
   glass: [COLORS.background, GLASS.fill],
+  glassPressed: [COLORS.background, GLASS.fillPressed],
+  // The search pill, and pressed.
+  field: [COLORS.background, FIELD.fill],
+  fieldPressed: [COLORS.background, FIELD.fillPressed],
   // Home card tags: chips on the card surface.
   chipOnSurface: [COLORS.surface, CHIP_GLASS.fill],
   // Prayer and onboarding orb: two faint white fills over the background.
@@ -43,6 +48,7 @@ const ON = {
   // The darkest part of the glow, behind header text.
   glowTop: [COLORS.glowTop],
   accent: [COLORS.accent],
+  accentPressed: [COLORS.accentPressed],
   white: [COLORS.white],
 };
 
@@ -66,6 +72,13 @@ const textPairs: [string, string, string[]][] = [
   ['accent links ("See all") on background', COLORS.accent, ON.background],
   ['accent links on surface', COLORS.accent, ON.surface],
   ['accent links on raised', COLORS.accent, ON.raised],
+  ['pressed accent link on background', COLORS.accentPressed, ON.background],
+  ['pressed accent link on surface', COLORS.accentPressed, ON.surface],
+  ['dark label on pressed accent buttons', COLORS.onAccent, ON.accentPressed],
+  ['secondary button label, pressed', COLORS.text, ON.glassPressed],
+  ['search pill label', COLORS.muted, ON.field],
+  ['search pill label, pressed', COLORS.muted, ON.fieldPressed],
+  ['info card caption (blush) on surface, pressed (raised)', COLORS.blush, ON.raised],
   ['dark label on accent buttons', COLORS.onAccent, ON.accent],
   ['ink on the white card', COLORS.ink, ON.white],
   ['muted ink on the white card', COLORS.inkMuted, ON.white],
@@ -84,6 +97,8 @@ const shapePairs: [string, string, string[]][] = [
   ['inactive tab icon on the tab bar glass', NAV_GLASS.inactiveIcon, ON.navGlass],
   ['dark icon on accent buttons (tab, Read, play)', COLORS.onAccent, ON.accent],
   ['white arrow on the round accent button', COLORS.white, ON.accent],
+  ['white arrow on the round button, pressed', COLORS.white, ON.accentPressed],
+  ['inactive tab icon (muted) on the docked tab bar', COLORS.muted, ON.tabBar],
   ["Home's accent Read button on the card surface", COLORS.accent, ON.surface],
   ['accent on background', COLORS.accent, ON.background],
   ['blush flame on the orb', COLORS.blush, ON.orb],

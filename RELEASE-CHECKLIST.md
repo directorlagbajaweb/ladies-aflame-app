@@ -43,6 +43,12 @@ they should still go before release.
       "TEMP DEV preview sheet"). Also `src/dev/dayPreview.ts`, its use in
       `src/hooks/useToday.ts` (`previewDay`, `isPreview`), and the " · Preview"
       note in the Home badge (`src/app/(tabs)/index.tsx`).
+- [ ] **Component gallery (step 22c)**: `src/dev/Gallery.tsx`, its route
+      `src/app/dev-gallery.tsx`, the `dev-gallery` screen in
+      `src/app/_layout.tsx`, and the About row "Component gallery (development
+      only)" (`{__DEV__ && <DevGallery />}` and the `DevGallery` component in
+      `src/app/about.tsx`). Also the gallery-only `showPressed` prop on the
+      building blocks in `src/components/`.
 - [x] **Streak and preview (step 20e)**: the shared streak helper planned for
       step 20e must not write while a preview day is active
       (`getPreviewDay() !== null`). The preview only changes which devotional

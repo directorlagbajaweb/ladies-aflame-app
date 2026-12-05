@@ -2,9 +2,6 @@
 
 // Prayer screen measurements, from the design.
 export const PRAYER = {
-  screenPaddingTop: 14,
-  // Space left between the end of the content and the top of the tab bar.
-  bottomGap: 24,
   subtitleGap: 4,
   orbSize: 200,
   orbMarginTop: 28,
