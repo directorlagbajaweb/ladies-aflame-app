@@ -31,9 +31,9 @@ export default function HomeScreen() {
   // Large text or a screen reader: the carousel becomes a vertical stack, so
   // no card's text is cut off at the screen's edge and every card is in reading order.
   const stacked = fontScale >= LARGE_TEXT.stackButtonsAt || screenReader;
-  // The cards start headerToCards below the header and cover the rest of the
-  // glow, down past the curved edge.
-  const cardsOverlap = HOME.glowBelowHeader - HOME.headerToCards + curveDepth(width);
+  // The cards start cardsTopGap below the top of the glow and cover the rest
+  // of it, down past the curved edge.
+  const cardsOverlap = HOME.glowBehindCards - HOME.cardsTopGap + curveDepth(width);
 
   return (
     <ScrollView
@@ -41,23 +41,23 @@ export default function HomeScreen() {
       contentContainerStyle={{ paddingBottom: tabBarSpace + HOME.bottomGap }}
       showsVerticalScrollIndicator={false}
     >
-      {/* On the dark base, where the glow starts: the warm part of the glow
-          sits lower, so the greeting stays readable at any text size. */}
+      {/* The header and This week sit on the plain dark base, above the
+          glow, so their text stays readable at any text size. */}
       <Header paddingTop={insets.top + HOME.headerPaddingTop} stacked={stacked} />
-      <GlowHero image="home-hero" minHeight={0}>
-        <View style={{ height: HOME.glowBelowHeader }} />
-      </GlowHero>
+      <View style={styles.week}>
+        <SectionHeader title="This week" />
+        <WeekStrip />
+      </View>
 
+      <GlowHero image="home-hero" minHeight={0}>
+        <View style={{ height: HOME.glowBehindCards }} />
+      </GlowHero>
       <View style={{ marginTop: -cardsOverlap }}>
         <VerseCarousel stacked={stacked} />
       </View>
 
       <View style={styles.sections}>
         <SearchPill label="Search the Bible" onPress={() => router.push('/search')} />
-        <View>
-          <SectionHeader title="This week" />
-          <WeekStrip />
-        </View>
         <InfoCards sideBySide={infoCardsSideBySide(width, fontScale, LARGE_TEXT.stackButtonsAt)} />
       </View>
     </ScrollView>
@@ -154,6 +154,10 @@ const styles = StyleSheet.create({
     ...TYPE_ROLES.h2,
     flexShrink: 1,
     color: COLORS.text,
+  },
+  week: {
+    marginTop: HOME.sectionGap,
+    paddingHorizontal: SPACE.screen,
   },
   sections: {
     marginTop: HOME.sectionGap,

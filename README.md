@@ -9,8 +9,8 @@ a prayer. Readers can keep a private journal alongside it.
 
 ## What it does
 
-- **Home**: today's verse card (Day N of 365), with yesterday's beside it and
-  tomorrow's locked until midnight; Bible search; this week's progress; and
+- **Home**: this week's progress; today's verse card (Day N of 365), with
+  yesterday's beside it and tomorrow's locked until midnight; Bible search; and
   cards to continue in the Bible and to the journal
 - **Bible**: the whole King James Version, offline, with search by word or
   reference (e.g. John 3:16)

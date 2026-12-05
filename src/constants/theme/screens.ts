@@ -270,10 +270,11 @@ export const HOME = {
   // Header, on the dark base above the glow: the avatar and "Welcome back".
   headerPaddingTop: 12,
   headerGap: 12,
-  // Glow below the header. The verse cards start headerToCards below the
-  // header and cover the rest of it, down past the curved edge.
-  glowBelowHeader: 170,
-  headerToCards: 16,
+  // The glow, below "This week". The verse cards start cardsTopGap below its
+  // top (where it is still the plain dark base) and cover the rest of it,
+  // down past the curved edge.
+  glowBehindCards: 170,
+  cardsTopGap: 24,
   // Verse carousel: today's card is this share of the screen width, so the
   // cards either side peek in. They snap one card at a time.
   cardWidthShare: 0.78,
