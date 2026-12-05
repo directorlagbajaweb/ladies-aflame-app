@@ -1,5 +1,6 @@
 import { failureKind, failureSummary, type FailureKind } from '@/content/stories/failure';
 import { parseStory, parseSummary, parseTeaser } from '@/content/stories/parse';
+import { mergeCounts, REACTION_KINDS, type ReactionCounts, type ReactionKind } from '@/content/stories/reactions';
 import type { Story, StorySummary, StoryTeaser } from '@/content/stories/types';
 import { supabase } from '@/services/supabase';
 
@@ -83,4 +84,47 @@ export async function fetchNext(): Promise<StoryTeaser | null> {
   if (error) throw new StoriesRequestError('next_story', { status, error });
   const row = Array.isArray(data) ? data[0] : data;
   return row ? parseTeaser(row) : null;
+}
+
+// --- Reactions (supabase/migrations/0007_story_reactions.sql) ---------------
+
+/** Reaction counts of every released story, by story id ("Read counts of released stories"). */
+export async function fetchStats(): Promise<Record<string, ReactionCounts>> {
+  const { data, error, status } = await client().from('story_stats').select('story_id, hearts, prayers, flames');
+  if (error) throw new StoriesRequestError('story_stats', { status, error });
+  const out: Record<string, ReactionCounts> = {};
+  for (const row of (data ?? []) as Record<string, unknown>[]) {
+    if (typeof row.story_id === 'string') out[row.story_id] = mergeCounts(row);
+  }
+  return out;
+}
+
+/** One story's counts (zero when nobody has reacted yet: it has no row). */
+export async function fetchStoryStats(storyId: string): Promise<ReactionCounts> {
+  const { data, error, status } = await client()
+    .from('story_stats')
+    .select('hearts, prayers, flames')
+    .eq('story_id', storyId)
+    .maybeSingle();
+  if (error) throw new StoriesRequestError('story_stats', { status, error });
+  return mergeCounts(data);
+}
+
+/** The signed-in person's own reactions, by story id ("Read own reactions"). */
+export async function fetchMyReactions(): Promise<Record<string, ReactionKind[]>> {
+  const { data, error, status } = await client().from('story_reactions').select('story_id, kind');
+  if (error) throw new StoriesRequestError('story_reactions', { status, error });
+  const out: Record<string, ReactionKind[]> = {};
+  for (const row of (data ?? []) as Record<string, unknown>[]) {
+    if (typeof row.story_id !== 'string' || !REACTION_KINDS.includes(row.kind as ReactionKind)) continue;
+    (out[row.story_id] ??= []).push(row.kind as ReactionKind);
+  }
+  return out;
+}
+
+/** Sets one reaction on or off (safe to repeat) and returns the story's counts. Signed in only. */
+export async function setReaction(storyId: string, kind: ReactionKind, on: boolean): Promise<ReactionCounts> {
+  const { data, error, status } = await client().rpc('set_reaction', { p_story: storyId, p_kind: kind, p_on: on });
+  if (error) throw new StoriesRequestError('set_reaction', { status, error });
+  return mergeCounts(Array.isArray(data) ? data[0] : data);
 }

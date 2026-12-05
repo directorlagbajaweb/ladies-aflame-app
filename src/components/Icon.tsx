@@ -29,6 +29,8 @@ export const ICON_NAMES = [
   'alert',
   'mail',
   'wifiOff',
+  'heart',
+  'prayingHands',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
@@ -239,6 +241,25 @@ const ICONS: Record<IconName, Draw> = {
       <Circle fill={c} cx={12} cy={18.8} r={1.2} />
       <Path stroke={c} strokeWidth={w} strokeLinecap="round" d="m4 4 16 16" />
     </>
+  ),
+  // Reactions on Bible stories (the flame is above).
+  heart: (c, w) => (
+    <Path
+      stroke={c}
+      strokeWidth={w}
+      strokeLinejoin="round"
+      d="M12 19.5s-7.5-4.4-7.5-10a4.2 4.2 0 0 1 7.5-2.6 4.2 4.2 0 0 1 7.5 2.6c0 5.6-7.5 10-7.5 10Z"
+    />
+  ),
+  // Two hands pressed together, fingers up, with the cuffs of the sleeves.
+  prayingHands: (c, w) => (
+    <Path
+      stroke={c}
+      strokeWidth={w}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M12 3.8c-1 .5-1.6 1.6-1.6 2.9v5.1l-3.1 3.1a2.4 2.4 0 0 0-.7 1.7V20M12 3.8c1 .5 1.6 1.6 1.6 2.9v5.1l3.1 3.1c.5.4.7 1 .7 1.7V20M12 3.8v13.4M4.5 20h4.3M15.2 20h4.3"
+    />
   ),
   // A four-point star with a small one beside it.
   sparkle: (c) => (

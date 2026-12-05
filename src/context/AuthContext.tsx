@@ -16,6 +16,7 @@ import { profileAction } from '@/content/account/gate';
 import { checkName } from '@/content/account/validation';
 import { deleteAccountOnServer } from '@/services/accountDelete';
 import { clearCachedName, loadCachedName, saveCachedName } from '@/services/profileCache';
+import { clearSavedReactions } from '@/services/reactionsCache';
 import { forgetStreakSession, streakBeforeLogOut, syncStreak } from '@/services/streakSync';
 import { isSupabaseConfigured, supabase } from '@/services/supabase';
 
@@ -293,6 +294,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       wasSignedIn.current = false;
       clearCachedName();
     }
+    // Signed out for any reason (Log out, Delete account, the session ended,
+    // or a launch without a session): no account's reactions stay on the phone.
+    if (status === 'signedOut') clearSavedReactions();
   }, [status]);
 
   const signUp = useCallback<AuthContextValue['signUp']>(async ({ firstName: name, email, password }) => {

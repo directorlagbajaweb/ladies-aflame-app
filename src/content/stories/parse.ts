@@ -1,4 +1,5 @@
 import { dateKeyToUtc } from './schedule';
+import { mergeCounts, type ReactionCounts } from './reactions';
 import type { Story, StoryPassage, StoryRef, StorySummary, StoryTeaser } from './types';
 
 // Turns rows from Supabase (snake_case) and values read back from the phone's
@@ -93,6 +94,8 @@ export type StoriesIndex = {
   next: StoryTeaser | null;
   /** The version of each story whose text is saved on the phone. */
   saved: Record<string, number>;
+  /** Reaction counts by slug, from story_stats (missing: none yet, or not loaded). */
+  counts: Record<string, ReactionCounts>;
 };
 
 export function parseIndex(v: unknown): StoriesIndex | null {
@@ -103,5 +106,9 @@ export function parseIndex(v: unknown): StoriesIndex | null {
   if (isRow(v.saved)) {
     for (const [slug, version] of Object.entries(v.saved)) if (int(version)) saved[slug] = version;
   }
-  return { refreshedAt: v.refreshedAt, stories, next, saved };
+  const counts: Record<string, ReactionCounts> = {};
+  if (isRow(v.counts)) {
+    for (const [slug, c] of Object.entries(v.counts)) if (isRow(c)) counts[slug] = mergeCounts(c);
+  }
+  return { refreshedAt: v.refreshedAt, stories, next, saved, counts };
 }

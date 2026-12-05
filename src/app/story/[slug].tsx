@@ -19,6 +19,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { PassageText } from '@/components/PassageText';
 import { PillButton } from '@/components/PillButton';
+import { ReactionBar } from '@/components/ReactionBar';
 import { Reveal } from '@/components/Reveal';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { StoryArt } from '@/components/StoryArt';
@@ -307,7 +308,9 @@ function EndCard({ story, mode, active, scroll }: CardProps) {
             <PillButton key={`${ref.book}-${ref.chapter}-${ref.verse}`} label={readLabel(ref)} onPress={() => router.push(bibleHref(ref))} />
           ))}
         </Reveal>
-        {/* Step 25d: the reactions (heart, praying hands, flame) go here, below the references. */}
+        <Reveal timing={t.footer} mode={mode} active={active}>
+          <ReactionBar story={story} />
+        </Reveal>
       </CardScroll>
     </WhiteCard>
   );

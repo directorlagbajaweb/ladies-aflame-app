@@ -13,6 +13,7 @@ import { COLORS, SPACE, STORIES, TYPE_ROLES } from '@/constants/theme';
 import { revealMode, type RevealMode } from '@/content/onboarding';
 import { listRevealTiming } from '@/content/stories/reader';
 import { formatStoryDate, LAUNCH_DATE, localDateKey, nextReleaseDate, SCHEDULE_LINE } from '@/content/stories/schedule';
+import type { ReactionCounts } from '@/content/stories/reactions';
 import type { StorySummary } from '@/content/stories/types';
 import { storiesForList, teaserState } from '@/content/stories/visibility';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
@@ -91,6 +92,7 @@ export default function StoriesScreen() {
         <Item
           story={item}
           date={formatStoryDate(item.releaseDate, todayKey)}
+          counts={index?.counts[item.slug]}
           mode={mode}
           position={i}
           shown={shown.current}
@@ -104,6 +106,7 @@ export default function StoriesScreen() {
 function Item({
   story,
   date,
+  counts,
   mode,
   position,
   shown,
@@ -111,6 +114,7 @@ function Item({
 }: {
   story: StorySummary;
   date: string;
+  counts?: ReactionCounts;
   mode: RevealMode;
   position: number;
   shown: Set<string>;
@@ -123,7 +127,7 @@ function Item({
   }, [shown, story.slug]);
   return (
     <Reveal timing={listRevealTiming(position + 1)} mode={firstTime ? mode : 'none'} style={styles.item}>
-      <StoryCard story={story} date={date} onPress={onPress} />
+      <StoryCard story={story} date={date} counts={counts} onPress={onPress} />
     </Reveal>
   );
 }

@@ -2,8 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { summary } from '@/content/stories/testFixtures';
 import type { Story, StoryTeaser } from '@/content/stories/types';
-import { fetchNext, fetchReleased, fetchStories } from '@/services/storiesApi';
-import { loadIndex, loadSavedStory, refreshStories, saveStory } from '@/services/storiesCache';
+import { fetchNext, fetchReleased, fetchStats, fetchStories } from '@/services/storiesApi';
+import { loadIndex, loadSavedStory, refreshStories, saveCounts, saveStory } from '@/services/storiesCache';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
@@ -12,11 +12,13 @@ jest.mock('@/services/storiesApi', () => ({
   fetchReleased: jest.fn(),
   fetchNext: jest.fn(),
   fetchStories: jest.fn(),
+  fetchStats: jest.fn(),
 }));
 
 const released = jest.mocked(fetchReleased);
 const next = jest.mocked(fetchNext);
 const full = jest.mocked(fetchStories);
+const stats = jest.mocked(fetchStats);
 
 const story = (slug: string, version = 1): Story => ({
   ...summary(slug, Date.parse('2026-12-04T04:00:00Z'), version),
@@ -34,6 +36,7 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   jest.clearAllMocks();
   full.mockImplementation(async (slugs) => slugs.map((s) => story(s, s === 'b' ? 2 : 1)));
+  stats.mockResolvedValue({});
 });
 
 describe('refreshStories', () => {
@@ -113,5 +116,37 @@ describe('errors', () => {
     // Logged in development, with the code and message only.
     expect(warn).toHaveBeenCalledWith('Stories: list: HTTP 401 · 42501 · permission denied for table stories');
     warn.mockRestore();
+  });
+});
+
+describe('reaction counts', () => {
+  it('saves the counts with the list, by slug', async () => {
+    released.mockResolvedValue([summary('a', 2)]);
+    next.mockResolvedValue(null);
+    stats.mockResolvedValue({ 'id-a': { hearts: 3, prayers: 0, flames: 1 }, 'id-gone': { hearts: 9, prayers: 9, flames: 9 } });
+    const index = await refreshStories();
+    expect(index.counts).toEqual({ a: { hearts: 3, prayers: 0, flames: 1 } });
+  });
+
+  it('keeps the last counts if story_stats fails, and still refreshes the list', async () => {
+    released.mockResolvedValue([summary('a', 2)]);
+    next.mockResolvedValue(null);
+    stats.mockResolvedValue({ 'id-a': { hearts: 3, prayers: 0, flames: 1 } });
+    await refreshStories();
+    stats.mockRejectedValue(new Error('denied'));
+    const index = await refreshStories(() => 99);
+    expect(index.refreshedAt).toBe(99);
+    expect(index.counts.a).toEqual({ hearts: 3, prayers: 0, flames: 1 });
+  });
+
+  it('keeps counts changed in the reader', async () => {
+    released.mockResolvedValue([summary('a', 2)]);
+    next.mockResolvedValue(null);
+    await refreshStories();
+    await saveCounts('a', { hearts: 1, prayers: 0, flames: 0 });
+    expect((await loadIndex())?.counts.a).toEqual({ hearts: 1, prayers: 0, flames: 0 });
+    // Not for a story that isn't in the list.
+    await saveCounts('unknown', { hearts: 1, prayers: 0, flames: 0 });
+    expect((await loadIndex())?.counts.unknown).toBeUndefined();
   });
 });

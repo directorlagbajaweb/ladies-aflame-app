@@ -2,8 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { planDownloads } from '@/content/stories/cache';
 import { parseIndex, parseStory, type StoriesIndex } from '@/content/stories/parse';
+import type { ReactionCounts } from '@/content/stories/reactions';
 import type { Story } from '@/content/stories/types';
-import { fetchNext, fetchReleased, fetchStories } from '@/services/storiesApi';
+import { fetchNext, fetchReleased, fetchStats, fetchStories } from '@/services/storiesApi';
 
 /*
  * The Stories tab on the phone, so it works offline: the list (released
@@ -65,7 +66,12 @@ export function refreshStories(now: () => number = Date.now): Promise<StoriesInd
 }
 
 async function doRefresh(now: () => number): Promise<StoriesIndex> {
-  const [released, next] = await Promise.all([fetchReleased(), fetchNext()]);
+  const [released, next, stats] = await Promise.all([
+    fetchReleased(),
+    fetchNext(),
+    // The counts are extra: if they fail, the list still refreshes and keeps the last counts.
+    fetchStats().catch(() => null),
+  ]);
   const previous = await loadIndex();
   const saved = { ...(previous?.saved ?? {}) };
   const plan = planDownloads(released, saved);
@@ -80,7 +86,23 @@ async function doRefresh(now: () => number): Promise<StoriesIndex> {
     for (const slug of plan.remove) delete saved[slug];
   }
 
-  const index: StoriesIndex = { refreshedAt: now(), stories: released, next, saved };
+  const counts: Record<string, ReactionCounts> = {};
+  for (const s of released) {
+    const c = stats ? stats[s.id] : previous?.counts[s.slug];
+    if (c) counts[s.slug] = c;
+  }
+  const index: StoriesIndex = { refreshedAt: now(), stories: released, next, saved, counts };
   await AsyncStorage.setItem(INDEX_KEY, JSON.stringify(index));
   return index;
+}
+
+/** One story's counts changed (a reaction, or the reader read them): keep them for the list and offline. */
+export async function saveCounts(slug: string, counts: ReactionCounts): Promise<void> {
+  try {
+    const index = await loadIndex();
+    if (!index || !index.stories.some((s) => s.slug === slug)) return;
+    await AsyncStorage.setItem(INDEX_KEY, JSON.stringify({ ...index, counts: { ...index.counts, [slug]: counts } } satisfies StoriesIndex));
+  } catch {
+    // Only a cache.
+  }
 }

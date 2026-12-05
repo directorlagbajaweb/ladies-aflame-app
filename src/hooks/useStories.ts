@@ -96,7 +96,16 @@ export function useStories(): StoriesState {
     useCallback(() => {
       setFocused(true);
       setNow(Date.now());
-      if (loaded) run('open');
+      if (loaded) {
+        // Counts changed by reacting in the reader are saved: show them now.
+        loadIndex().then((saved) => {
+          if (saved && mounted.current && saved.refreshedAt >= (indexRef.current?.refreshedAt ?? 0)) {
+            indexRef.current = saved;
+            setIndex(saved);
+          }
+        });
+        run('open');
+      }
       return () => setFocused(false);
     }, [loaded, run])
   );

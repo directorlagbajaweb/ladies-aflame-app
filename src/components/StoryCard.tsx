@@ -1,7 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Icon, type IconName } from '@/components/Icon';
 import { StoryArt } from '@/components/StoryArt';
 import { COLORS, RADIUS, STORIES, TYPE_ROLES, WHITE_CARD } from '@/constants/theme';
+import { NO_COUNTS, totalsA11y, visibleTotals, type ReactionCounts, type ReactionKind } from '@/content/stories/reactions';
 import type { StorySummary } from '@/content/stories/types';
 import { storyCardA11yLabel } from '@/content/stories/visibility';
 import { storyArt } from '@/services/storyArt';
@@ -10,15 +12,21 @@ type Props = {
   story: StorySummary;
   /** The card's date, "Monday 4 January". */
   date: string;
+  /** Reaction counts (zero ones are hidden). */
+  counts?: ReactionCounts;
   onPress: () => void;
 };
 
 /** A released story in the list: its cover, reference, title and date, on a white card. Opens the reader. */
-export function StoryCard({ story, date, onPress }: Props) {
+const ICON: Record<ReactionKind, IconName> = { heart: 'heart', pray: 'prayingHands', flame: 'flame' };
+
+export function StoryCard({ story, date, counts = NO_COUNTS, onPress }: Props) {
+  const totals = visibleTotals(counts);
+  const spoken = totalsA11y(counts);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={storyCardA11yLabel(story, date)}
+      accessibilityLabel={storyCardA11yLabel(story, date) + (spoken ? `, ${spoken}` : '')}
       accessibilityHint="Opens the story"
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
@@ -28,6 +36,16 @@ export function StoryCard({ story, date, onPress }: Props) {
         <Text style={styles.reference}>{story.referenceLabel}</Text>
         <Text style={styles.title}>{story.title}</Text>
         <Text style={styles.date}>{date}</Text>
+        {totals.length > 0 && (
+          <View style={styles.totals}>
+            {totals.map(({ kind, count }) => (
+              <View key={kind} style={styles.total}>
+                <Icon name={ICON[kind]} size={STORIES.totalsIconSize} color={COLORS.inkMuted} />
+                <Text style={styles.totalText}>{count}</Text>
+              </View>
+            ))}
+          </View>
+        )}
       </View>
     </Pressable>
   );
@@ -60,6 +78,21 @@ const styles = StyleSheet.create({
   },
   date: {
     ...TYPE_ROLES.bodySmall,
+    color: COLORS.inkMuted,
+  },
+  totals: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: STORIES.totalsGap,
+    marginTop: STORIES.cardTextGap,
+  },
+  total: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: STORIES.totalsIconGap,
+  },
+  totalText: {
+    ...TYPE_ROLES.caption,
     color: COLORS.inkMuted,
   },
 });

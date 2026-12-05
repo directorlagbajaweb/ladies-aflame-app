@@ -417,4 +417,20 @@ export const STORIES = {
   stepMarginTop: 16,
   // The final card: between the reference buttons.
   refGap: 12,
+  // Reactions on the final card: pills at least TAP_TARGET tall, wrapping
+  // onto more lines with large text.
+  reactionsTop: 8,
+  reactionGap: 8,
+  reactionPadX: 16,
+  reactionIconSize: 20,
+  reactionIconGap: 6,
+  reactionBorder: 1.5,
+  // The tap's pop: up to this scale and back.
+  reactionPopScale: 1.25,
+  reactionPopUpMs: 110,
+  reactionPopDownMs: 170,
+  // The list card's small totals.
+  totalsIconSize: 14,
+  totalsGap: 12,
+  totalsIconGap: 4,
 };
