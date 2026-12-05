@@ -1,7 +1,9 @@
 import {
+  ActivityIndicator,
   Pressable,
   StyleSheet,
   Text,
+  View,
   type PressableProps,
   type StyleProp,
   type ViewStyle,
@@ -23,6 +25,11 @@ type Props = Omit<PressableProps, 'style' | 'children'> & {
   variant?: 'primary' | 'secondary';
   /** Development gallery only: shows the pressed look. */
   showPressed?: boolean;
+  /**
+   * Working (sending, checking): a spinner in place of the label, at the same
+   * size, and no second tap. Screen readers hear the label and "busy".
+   */
+  loading?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -36,16 +43,23 @@ export function PillButton({
   variant = 'primary',
   disabled,
   showPressed,
+  loading = false,
   style,
+  accessibilityState,
   ...pressable
 }: Props) {
   const primary = variant === 'primary';
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!disabled }}
+      accessibilityLabel={label}
       {...pressable}
-      disabled={disabled}
+      accessibilityState={{
+        ...accessibilityState,
+        disabled: !!disabled,
+        busy: loading || !!accessibilityState?.busy,
+      }}
+      disabled={disabled || loading}
       style={({ pressed }) => [
         styles.button,
         primary ? styles.primary : styles.secondary,
@@ -54,9 +68,17 @@ export function PillButton({
         style,
       ]}
     >
-      <Text style={[styles.label, primary ? styles.primaryLabel : styles.secondaryLabel]}>
+      {/* The label stays (hidden) while loading, so the button keeps its size. */}
+      <Text
+        style={[styles.label, primary ? styles.primaryLabel : styles.secondaryLabel, loading && styles.hidden]}
+      >
         {label}
       </Text>
+      {loading && (
+        <View style={styles.spinner} pointerEvents="none">
+          <ActivityIndicator color={primary ? COLORS.onAccent : COLORS.text} />
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -94,6 +116,14 @@ const styles = StyleSheet.create({
     ...TYPE_ROLES.label,
     // Labels that wrap with large text stay centred.
     textAlign: 'center',
+  },
+  hidden: {
+    opacity: 0,
+  },
+  spinner: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   primaryLabel: {
     color: COLORS.onAccent,

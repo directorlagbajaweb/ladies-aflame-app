@@ -92,6 +92,14 @@ Setup steps are in `supabase/SETUP.md`.
       email rate limit, 30-second resend gap), then test with an address
       outside the team. Move to a paid Resend plan if more than about 100
       code emails a day are expected.
+- [ ] **Turn Confirm email back on once custom SMTP works.** It is off for
+      now (Authentication → Sign In / Providers → **Confirm email**), because
+      Supabase's built-in email can't be customised, so signing up opens the
+      app with no code. Once custom SMTP sends the code email, turn it on and
+      test that sign-up shows the 6-digit code screen. If Supabase lets the
+      minimum gap between emails go down to 30 seconds, also set
+      `RESEND_GAP_SECONDS` in `src/content/account/resendTimer.ts` to 30
+      (it is 60 for now).
 - [ ] **Move Supabase to Pro.** Free projects pause after a week without use.
       After moving, turn on "Prevent use of leaked passwords" (Authentication →
       Sign In / Providers → Email).

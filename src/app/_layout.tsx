@@ -13,7 +13,9 @@ import { Poppins_500Medium } from "@expo-google-fonts/poppins/500Medium";
 import { Poppins_600SemiBold } from "@expo-google-fonts/poppins/600SemiBold";
 import { Poppins_400Regular_Italic } from "@expo-google-fonts/poppins/400Regular_Italic";
 
+import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { ONBOARDED_KEY, OnboardingContext } from "@/context/OnboardingContext";
+import { routeFor, SECTION_HOME } from "@/content/account/gate";
 import { useNotificationTaps } from "@/hooks/useNotificationTaps";
 import { useReminderSync } from "@/hooks/useReminderSync";
 import { setUpNotificationDisplay } from "@/services/notifications";
@@ -60,6 +62,15 @@ export const unstable_settings = {
 };
 
 export default function RootLayout() {
+  return (
+    <AuthProvider>
+      <Root />
+    </AuthProvider>
+  );
+}
+
+function Root() {
+  const auth = useAuth();
   const [ready, setReady] = useState(false);
   const [onboarded, setOnboarded] = useState(false);
   // Light your flame's ending: the fire or glow, faded away over Home.
@@ -75,13 +86,23 @@ export default function RootLayout() {
       .finally(() => setReady(true));
   }, []);
 
+  // Which part of the app the guards allow: onboarding, then Sign up (unless
+  // signed in or "Maybe later"), then Welcome once after signing up, then the app.
+  const section = routeFor({
+    onboarded,
+    signedIn: auth.status === "signedIn",
+    guest: auth.guest,
+    welcomePending: auth.welcomePending,
+  });
+  const loaded = ready && fontsDone && auth.loaded;
+
   useEffect(() => {
-    if (ready && fontsDone) SplashScreen.hideAsync().catch(() => {});
-  }, [ready, fontsDone]);
+    if (loaded) SplashScreen.hideAsync().catch(() => {});
+  }, [loaded]);
 
   // Reminders: keep the next 30 days planned, and open Read from a tap. Only
-  // once onboarded (the Reminders screen is behind onboarding) and on screen.
-  const appShown = ready && fontsDone && onboarded;
+  // in the app itself (the Reminders screen and Read are there) and on screen.
+  const appShown = loaded && section === "app";
   useReminderSync(appShown);
   useNotificationTaps(appShown);
 
@@ -114,20 +135,24 @@ export default function RootLayout() {
     [completeOnboarding, resetOnboarding]
   );
 
-  if (!ready || !fontsDone) return null;
+  if (!loaded) return null;
+
+  const home = SECTION_HOME[section];
 
   return (
     <OnboardingContext.Provider value={onboardingContext}>
       <View style={styles.root}>
       {/*
         SDK 58: a failing guard redirects instead of removing the screen, and
-        when a guard flips off, that screen's history is dropped. So finishing
-        onboarding lands on the tabs with nothing to swipe back to.
+        when a guard flips off, that screen's history is dropped. So each step
+        (onboarding, Sign up, Welcome) leaves nothing to swipe back to. One
+        group per section; a screen outside its section goes to the section's
+        first screen.
       */}
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: COLORS.background } }}
       >
-        <Stack.Protected guard={onboarded} redirectTo="/onboarding">
+        <Stack.Protected guard={section === "app"} redirectTo={home}>
           <Stack.Screen name="(tabs)" />
           {/* Outside the tabs, so the tab bar never shows on these. */}
           <Stack.Screen name="journal-entry" />
@@ -142,8 +167,17 @@ export default function RootLayout() {
           {/* TEMP DEV: the component gallery. Its screen is empty in release builds. */}
           <Stack.Screen name="dev-gallery" />
         </Stack.Protected>
-        <Stack.Protected guard={!onboarded} redirectTo="/">
+        <Stack.Protected guard={section === "onboarding"} redirectTo={home}>
           <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+        </Stack.Protected>
+        <Stack.Protected guard={section === "account"} redirectTo={home}>
+          {/* Nothing behind Sign up to swipe back to. */}
+          <Stack.Screen name="sign-up" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="verify-email" />
+          <Stack.Screen name="log-in" />
+        </Stack.Protected>
+        <Stack.Protected guard={section === "welcome"} redirectTo={home}>
+          <Stack.Screen name="welcome" options={{ gestureEnabled: false }} />
         </Stack.Protected>
       </Stack>
       {reveal && <FlameReveal {...reveal} ready={onboarded} onDone={endReveal} />}

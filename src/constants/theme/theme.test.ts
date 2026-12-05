@@ -79,6 +79,11 @@ const textPairs: [string, string, string[]][] = [
   ['ink on the white card, pressed', COLORS.ink, ON.whitePressed],
   ['muted ink on the white card, pressed', COLORS.inkMuted, ON.whitePressed],
   ['Read more / Show less on the white card, pressed', COLORS.accentOnLight, ON.whitePressed],
+  ['field error message on background', COLORS.error, ON.background],
+  ['error text on surface (banners)', COLORS.error, ON.surface],
+  ['error text on raised', COLORS.error, ON.raised],
+  ['text in an account field', COLORS.text, ON.field],
+  ['field placeholder and hint in an account field', COLORS.muted, ON.field],
 ];
 
 const shapePairs: [string, string, string[]][] = [
@@ -98,6 +103,14 @@ const shapePairs: [string, string, string[]][] = [
   ['done day (accent) in the week strip, on background', COLORS.accent, ON.background],
   ['accent quote mark on the white card', COLORS.accentOnLight, ON.white],
   ['accent quote mark on the white card, pressed', COLORS.accentOnLight, ON.whitePressed],
+  ['invalid field edge and error icon on background', COLORS.error, ON.background],
+  ['invalid field edge on the field', COLORS.error, ON.field],
+  ['focused field edge (accent) on background', COLORS.accent, ON.background],
+  ['focused field edge (accent) on the field', COLORS.accent, ON.field],
+  ['valid check on the field', COLORS.success, ON.field],
+  ['error banner edge and icon on surface', COLORS.error, ON.surface],
+  ['success banner edge and icon on surface', COLORS.success, ON.surface],
+  ['code box edge (muted) on the field', COLORS.muted, ON.field],
 ];
 
 describe('theme contrast', () => {

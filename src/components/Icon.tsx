@@ -24,6 +24,11 @@ export const ICON_NAMES = [
   'quote',
   'stories',
   'sparkle',
+  'eye',
+  'eyeOff',
+  'alert',
+  'mail',
+  'wifiOff',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
@@ -180,6 +185,59 @@ const ICONS: Record<IconName, Draw> = {
       />
       <Path stroke={c} strokeWidth={w} strokeLinecap="round" d="M5 20.5a3 3 0 0 1 3-3h11v3" />
       <Path stroke={c} strokeWidth={w} strokeLinejoin="round" d="M10 3.5v6.5l2-1.5 2 1.5V3.5" />
+    </>
+  ),
+  // Show password.
+  eye: (c, w) => (
+    <>
+      <Path
+        stroke={c}
+        strokeWidth={w}
+        strokeLinejoin="round"
+        d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"
+      />
+      <Circle stroke={c} strokeWidth={w} cx={12} cy={12} r={3} />
+    </>
+  ),
+  // Hide password: the eye, struck through.
+  eyeOff: (c, w) => (
+    <>
+      <Path
+        stroke={c}
+        strokeWidth={w}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M9.9 5.8c.7-.2 1.4-.3 2.1-.3 6 0 9.5 6.5 9.5 6.5s-.9 1.7-2.6 3.4M6.6 7.1C4 8.9 2.5 12 2.5 12S6 18.5 12 18.5c1.8 0 3.3-.6 4.6-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2"
+      />
+      <Path stroke={c} strokeWidth={w} strokeLinecap="round" d="m4 4 16 16" />
+    </>
+  ),
+  // A problem: a circle with an exclamation mark (error messages and banners).
+  alert: (c, w) => (
+    <>
+      <Circle stroke={c} strokeWidth={w} cx={12} cy={12} r={9} />
+      <Path stroke={c} strokeWidth={w} strokeLinecap="round" d="M12 7.5v5.5" />
+      <Circle fill={c} cx={12} cy={16.4} r={1.1} />
+    </>
+  ),
+  // An envelope (the code screen).
+  mail: (c, w) => (
+    <>
+      <Rect stroke={c} strokeWidth={w} x={3} y={5.5} width={18} height={13} rx={2.5} />
+      <Path stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" d="m4 7.5 8 6 8-6" />
+    </>
+  ),
+  // Offline: a Wi-Fi fan, struck through.
+  wifiOff: (c, w) => (
+    <>
+      <Path
+        stroke={c}
+        strokeWidth={w}
+        strokeLinecap="round"
+        d="M2.5 9a14 14 0 0 1 19 0M5.5 12.3a9.5 9.5 0 0 1 13 0M8.6 15.5a5 5 0 0 1 6.8 0"
+      />
+      <Circle fill={c} cx={12} cy={18.8} r={1.2} />
+      <Path stroke={c} strokeWidth={w} strokeLinecap="round" d="m4 4 16 16" />
     </>
   ),
   // A four-point star with a small one beside it.

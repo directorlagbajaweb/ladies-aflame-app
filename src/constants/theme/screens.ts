@@ -206,6 +206,42 @@ export const EARLIER_DAYS = {
   chevronSize: 16,
 };
 
+// Account screens (Step 23): Sign up, the code, Welcome, and their parts
+// (TextField, CodeInput, Banner). Heights that hold text are minimums.
+export const ACCOUNT = {
+  // Above the title when there is no back button (Sign up, Welcome).
+  headerTop: 24,
+  // Under the title band, and between the form's parts.
+  formTop: 20,
+  fieldGap: 18,
+  // A field: its label, the box, then its hint or error.
+  labelGap: 6,
+  fieldHeight: 52,
+  fieldPaddingX: 16,
+  fieldBorder: 1,
+  fieldBorderFocused: 2,
+  fieldIconSize: 20,
+  messageGap: 6,
+  messageIconSize: 16,
+  // The consent line, the main button, and the links under it.
+  consentTop: 20,
+  buttonTop: 20,
+  linksTop: 12,
+  linkPaddingX: 8,
+  // Banners: errors, offline, info.
+  bannerPadding: 14,
+  bannerGap: 10,
+  bannerIconSize: 20,
+  bannerBorder: 1,
+  // The six code boxes.
+  codeTop: 24,
+  codeBoxGap: 8,
+  codeBoxHeight: 60,
+  // Welcome.
+  welcomeAvatar: 96,
+  welcomeGap: 16,
+};
+
 // Not-found and error screens.
 export const MESSAGE = {
   titleMarginTop: 24,

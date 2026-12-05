@@ -44,6 +44,11 @@ export const COLORS = {
   ink: '#2A0F20',
   inkMuted: '#6B5664',
   tabBar: '#14070F',
+  // Account screens: field errors and error banners (text and edges), and
+  // the check on a valid field. Never the only sign: an icon and words go
+  // with them.
+  error: '#FF8A8A',
+  success: '#7EDDA6',
   // Non-text shapes that show a state need 3:1 against what is behind them.
   // Each is the darkest neutral grey that reaches it (see theme.test.ts).
   // Off switch track, on the Reminders card (surface).
