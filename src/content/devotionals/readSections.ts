@@ -21,6 +21,7 @@ export const READ_HEADINGS = {
   reading: "Today's reading",
   reflection: 'Devotional Reflection',
   selfReflection: 'Practical Self-Reflection',
+  prayer: 'Prayer',
   weeklyTheme: 'Weekly theme',
   journal: 'Write in your journal',
 } as const;
@@ -33,6 +34,7 @@ export type ReadSection =
   | { kind: 'reading'; heading: string; rows: ReadingRow[] }
   | { kind: 'reflection'; heading: string; paragraphs: string[] }
   | { kind: 'selfReflection'; heading: string; questions: string[] }
+  | { kind: 'prayer'; heading: string; paragraphs: string[] }
   | { kind: 'journal'; label: string };
 
 export type ReadSectionKind = ReadSection['kind'];
@@ -110,6 +112,10 @@ export function buildReadSections(d: Devotional): ReadSection[] {
       heading: READ_HEADINGS.selfReflection,
       questions: d.selfReflection,
     });
+  }
+  // After the questions and before the journal button, so the button stays last.
+  if (d.prayer.length > 0) {
+    sections.push({ kind: 'prayer', heading: READ_HEADINGS.prayer, paragraphs: d.prayer });
   }
   sections.push({ kind: 'journal', label: READ_HEADINGS.journal });
   return sections;

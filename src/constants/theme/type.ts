@@ -55,7 +55,6 @@ export const TYPE = {
   sectionHeading: { ...FACE.heading, ...size(17) },
   dayLabel: { ...FACE.label, ...size(11) },
   badge: { ...FACE.label, ...size(12) },
-  // homeVerseStyle scales the size, line height and letter spacing together.
   verse: { ...FACE.label, ...size(23), letterSpacing: 0 },
   reference: { ...FACE.label, ...size(13) },
   subtitle: { ...FACE.label, ...size(13) },

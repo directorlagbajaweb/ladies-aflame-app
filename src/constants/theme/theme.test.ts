@@ -48,6 +48,8 @@ const ON = {
   tabBar: [COLORS.tabBar],
   // The darkest part of the glow, behind header text.
   glowTop: [COLORS.glowTop],
+  // The lightest part of a glow without its warm spot (Read's title band, Prayer's hero).
+  glowDeep: [COLORS.glowDeep],
   accent: [COLORS.accent],
   accentPressed: [COLORS.accentPressed],
   white: [COLORS.white],
@@ -60,6 +62,7 @@ const textPairs: [string, string, string[]][] = [
   ['text on raised', COLORS.text, ON.raised],
   ['text on glass', COLORS.text, ON.glass],
   ['text on the glow behind the header', COLORS.text, ON.glowTop],
+  ['text anywhere on a glow without its warm spot', COLORS.text, ON.glowDeep],
   ['text on the tab bar', COLORS.text, ON.tabBar],
   ['soft reading text on background', COLORS.textSoft, ON.background],
   ['muted on background', COLORS.muted, ON.background],

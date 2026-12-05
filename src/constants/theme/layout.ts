@@ -21,6 +21,10 @@ export const LARGE_TEXT = {
   // Tab labels and the avatar's initial grow no more than this. Each tab keeps
   // its full name for screen readers.
   tabLabelMaxScale: 1.3,
+  // Screen titles (Read, Prayer) never grow past this size in points, so the
+  // widest word in any day's title ("Discouragement") fits a 375pt screen
+  // without breaking. See titleStyle and titleStyle.test.ts.
+  titleMaxSize: 38,
 };
 
 // Screens outside the tabs: the back button, then the title this far below it.

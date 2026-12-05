@@ -1,31 +1,26 @@
-import { Fragment } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Fragment, type ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { BackButton } from '@/components/BackButton';
+import { GlowHero } from '@/components/GlowHero';
 import { Icon } from '@/components/Icon';
-import {
-  BUTTON,
-  COLORS,
-  RADIUS,
-  READ,
-  SPACING,
-  STACK_SCREEN,
-  TYPE,
-  WHITE_ALPHA,
-} from '@/constants/theme';
+import { PillButton } from '@/components/PillButton';
+import { SectionHeader } from '@/components/SectionHeader';
+import { COLORS, READ, RADIUS, SPACE, STACK_SCREEN, TYPE_ROLES } from '@/constants/theme';
+import { getDevotional } from '@/content/devotionals';
+import { carouselDays } from '@/content/devotionals/carousel';
 import {
   buildReadSections,
   type ReadingRow,
   type ReadSection,
 } from '@/content/devotionals/readSections';
-import { getDevotional } from '@/content/devotionals';
-import { carouselDays } from '@/content/devotionals/carousel';
 import { readDay } from '@/content/devotionals/readDay';
 import { useCountToday } from '@/hooks/useCountToday';
 import { useToday } from '@/hooks/useToday';
-import { homeVerseStyle } from '@/utils/homeLayout';
+import { cardVerseStyle } from '@/utils/homeLayout';
+import { titleStyle } from '@/utils/titleStyle';
 
 // The day's devotional in full, opened from Home's verse card. The whole
 // screen scrolls and no text has a line limit. Follows the development preview
@@ -40,19 +35,37 @@ export default function ReadScreen() {
   const day = readDay(dayParam, today.day, yesterday?.day ?? null);
   const devotional = getDevotional(day) ?? today.devotional;
   useCountToday();
+  const { fontScale } = useWindowDimensions();
+  // Steps down and stops growing at large text, so no word breaks mid-word.
+  const heading = titleStyle(fontScale);
+
+  const [title, ...sections] = buildReadSections(devotional);
 
   return (
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top, paddingBottom: insets.bottom + STACK_SCREEN.bottomGap },
-      ]}
+      contentContainerStyle={{ paddingBottom: insets.bottom + STACK_SCREEN.bottomGap }}
     >
-      <BackButton fallback="/" />
-      {buildReadSections(devotional).map((section) => (
-        <Section key={section.kind} section={section} />
-      ))}
+      {/* A small glow band with no warm spot, so the title is readable on all of it. */}
+      <GlowHero warm={false} minHeight={0}>
+        <View style={[styles.band, { paddingTop: insets.top }]}>
+          <BackButton fallback="/" />
+          {title.kind === 'title' && (
+            <Text
+              style={[heading.style, styles.title]}
+              accessibilityRole="header"
+              maxFontSizeMultiplier={heading.maxFontSizeMultiplier}
+            >
+              {title.text}
+            </Text>
+          )}
+        </View>
+      </GlowHero>
+      <View style={styles.body}>
+        {sections.map((section) => (
+          <Section key={section.kind} section={section} />
+        ))}
+      </View>
     </ScrollView>
   );
 }
@@ -62,36 +75,29 @@ function Section({ section }: { section: ReadSection }) {
 
   switch (section.kind) {
     case 'title':
-      return (
-        <Text style={styles.title} accessibilityRole="header">
-          {section.text}
-        </Text>
-      );
+      return null;
     case 'verseLabel':
       return <Text style={styles.verseLabel}>{section.text}</Text>;
     case 'verse':
       return (
         <View style={styles.verseCard}>
-          <Text selectable style={[styles.verse, homeVerseStyle(section.text)]}>
+          <Icon name="quote" size={READ.quoteSize} color={COLORS.blush} />
+          <Text selectable style={[styles.verse, cardVerseStyle(section.text)]}>
             {section.text}
           </Text>
-          <View style={styles.reference}>
-            <Icon name="book" size={READ.referenceIconSize} color={COLORS.muted} />
-            <Text style={styles.referenceText}>{section.reference}</Text>
-          </View>
+          <Text style={styles.reference}>{section.reference}</Text>
         </View>
       );
     case 'weeklyTheme':
       return (
-        <Text style={styles.theme}>
-          <Text style={styles.themeLabel}>{section.label}: </Text>
-          {section.text}
-        </Text>
+        <View style={styles.theme}>
+          <Text style={styles.themeLabel}>{section.label}</Text>
+          <Text style={styles.themeText}>{section.text}</Text>
+        </View>
       );
     case 'reading':
       return (
-        <View style={styles.section}>
-          <Heading text={section.heading} />
+        <Block heading={section.heading}>
           <View style={styles.rows}>
             {section.rows.map((row, i) => (
               <Fragment key={`${row.label}-${i}`}>
@@ -105,41 +111,40 @@ function Section({ section }: { section: ReadSection }) {
               </Fragment>
             ))}
           </View>
-        </View>
+        </Block>
       );
     case 'reflection':
+    case 'prayer':
       return (
-        <View style={styles.section}>
-          <Heading text={section.heading} />
+        <Block heading={section.heading}>
           <Paragraphs items={section.paragraphs} />
-        </View>
+        </Block>
       );
     case 'selfReflection':
       return (
-        <View style={styles.section}>
-          <Heading text={section.heading} />
+        <Block heading={section.heading}>
           <Paragraphs items={section.questions} />
-        </View>
+        </Block>
       );
     case 'journal':
       return (
-        <Pressable
-          accessibilityRole="button"
+        <PillButton
+          label={section.label}
           // Pushed over Read, so Save or Back returns here.
           onPress={() => router.push('/journal-entry')}
           style={styles.journalButton}
-        >
-          <Text style={styles.journalText}>{section.label}</Text>
-        </Pressable>
+        />
       );
   }
 }
 
-function Heading({ text }: { text: string }) {
+/** A section: its heading (a header for screen readers), then its content. */
+function Block({ heading, children }: { heading: string; children: ReactNode }) {
   return (
-    <Text style={styles.heading} accessibilityRole="header">
-      {text}
-    </Text>
+    <View style={styles.section}>
+      <SectionHeader title={heading} />
+      <View style={styles.sectionBody}>{children}</View>
+    </View>
   );
 }
 
@@ -162,7 +167,7 @@ function PassageRow({ row, onPress }: { row: ReadingRow; onPress: () => void }) 
       accessibilityRole="button"
       accessibilityLabel={row.accessibilityLabel}
       onPress={onPress}
-      style={styles.row}
+      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
     >
       <Icon name="book" size={READ.rowIconSize} color={COLORS.blush} />
       <Text style={styles.rowText}>{row.label}</Text>
@@ -176,66 +181,62 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  content: {
-    paddingHorizontal: SPACING.screenX,
+  band: {
+    paddingHorizontal: SPACE.screen,
+    paddingBottom: READ.bandPaddingBottom,
   },
   title: {
-    ...TYPE.title,
     marginTop: STACK_SCREEN.titleGap,
     color: COLORS.text,
   },
+  body: {
+    paddingTop: SPACE.sm,
+    paddingHorizontal: SPACE.screen,
+  },
   verseLabel: {
-    ...TYPE.caption,
-    marginTop: READ.cardMarginTop,
-    marginBottom: READ.labelGap - READ.cardMarginTop,
+    ...TYPE_ROLES.overline,
+    marginBottom: READ.labelGap,
     color: COLORS.blush,
   },
-  // The Home card's surface.
   verseCard: {
-    marginTop: READ.cardMarginTop,
-    padding: READ.cardPadding,
-    borderRadius: RADIUS.card,
+    padding: READ.verseCardPadding,
+    gap: READ.verseGap,
+    borderRadius: RADIUS.tile,
     borderWidth: 1,
-    borderColor: WHITE_ALPHA.cardBorder,
+    borderColor: COLORS.border,
     backgroundColor: COLORS.surface,
   },
   verse: {
-    ...TYPE.verse,
+    ...TYPE_ROLES.verse,
     color: COLORS.text,
   },
   reference: {
-    marginTop: READ.referenceGap,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: READ.referenceIconGap,
-  },
-  referenceText: {
-    ...TYPE.reference,
-    flexShrink: 1,
+    ...TYPE_ROLES.label,
     color: COLORS.muted,
   },
   theme: {
-    ...TYPE.subtitle,
-    marginTop: READ.themeMarginTop,
-    color: COLORS.text,
+    marginTop: READ.headingGap,
   },
   themeLabel: {
+    ...TYPE_ROLES.overline,
     color: COLORS.blush,
   },
-  section: {
-    marginTop: READ.sectionMarginTop,
-  },
-  heading: {
-    ...TYPE.sectionHeading,
-    marginBottom: READ.headingGap,
+  themeText: {
+    ...TYPE_ROLES.body,
     color: COLORS.text,
   },
+  section: {
+    marginTop: READ.sectionGap,
+  },
+  sectionBody: {
+    marginTop: READ.headingGap,
+  },
   rows: {
-    borderRadius: RADIUS.card,
-    borderWidth: 1,
-    borderColor: WHITE_ALPHA.cardBorder,
-    backgroundColor: COLORS.surface,
     overflow: 'hidden',
+    borderRadius: RADIUS.tile,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
   },
   row: {
     minHeight: READ.rowHeight,
@@ -245,13 +246,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: READ.rowGap,
   },
+  rowPressed: {
+    backgroundColor: COLORS.raised,
+  },
   rowText: {
-    ...TYPE.bookName,
+    ...TYPE_ROLES.label,
     flex: 1,
     color: COLORS.text,
   },
   divider: {
-    height: READ.divider,
+    height: StyleSheet.hairlineWidth,
     marginLeft: READ.rowPaddingX,
     backgroundColor: COLORS.border,
   },
@@ -259,21 +263,10 @@ const styles = StyleSheet.create({
     gap: READ.paragraphGap,
   },
   paragraph: {
-    ...TYPE.readBody,
+    ...TYPE_ROLES.body,
     color: COLORS.textSoft,
   },
   journalButton: {
-    minHeight: BUTTON.height,
-    paddingVertical: BUTTON.paddingY,
-    paddingHorizontal: SPACING.screenX,
     marginTop: READ.journalMarginTop,
-    borderRadius: RADIUS.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.accent,
-  },
-  journalText: {
-    ...TYPE.button,
-    color: COLORS.onAccent,
   },
 });

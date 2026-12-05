@@ -1,24 +1,23 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/BackButton';
+import { GlowHero } from '@/components/GlowHero';
 import { Icon } from '@/components/Icon';
 import {
   COLORS,
   DISABLED_OPACITY,
-  GLASS,
   PRAYER,
   RADIUS,
-  SHADOW,
-  SPACING,
+  SPACE,
   STACK_SCREEN,
-  TYPE,
-  WHITE_ALPHA,
+  TYPE_ROLES,
 } from '@/constants/theme';
 import { fromDateKey } from '@/content/devotionals/today';
 import { useCountToday } from '@/hooks/useCountToday';
 import { useToday } from '@/hooks/useToday';
 import { formatDuration, formatLongDate } from '@/utils/date';
+import { titleStyle } from '@/utils/titleStyle';
 
 // Shown instead of a length while the day has no audio.
 const NO_LENGTH = '–:––';
@@ -34,72 +33,74 @@ export default function PrayerScreen() {
 
   // Opening Prayer counts today for the streak.
   useCountToday();
+  const { fontScale } = useWindowDimensions();
+  // Steps down and stops growing at large text, so no word breaks mid-word.
+  const heading = titleStyle(fontScale);
 
   return (
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={[
-        styles.content,
-        {
-          paddingTop: insets.top,
-          paddingBottom: insets.bottom + STACK_SCREEN.bottomGap,
-        },
-      ]}
+      contentContainerStyle={{ paddingBottom: insets.bottom + STACK_SCREEN.bottomGap }}
     >
-      <View>
-        <BackButton fallback="/" />
-        <Text style={styles.title} accessibilityRole="header">
-          Today&apos;s Prayer
-        </Text>
-        <Text style={styles.subtitle}>
-          Day {day} · {formatLongDate(fromDateKey(dateKey).getTime())}
-        </Text>
-      </View>
-
-      <View style={styles.orb}>
-        <View style={styles.orbRing} />
-        <View style={styles.orbInner}>
-          <Icon name="flame" size={PRAYER.flameSize} color={COLORS.blush} />
-        </View>
-      </View>
-
-      <Text style={styles.prayerTitle}>{devotional.title}</Text>
-
-      {/* No audio exists yet: the player is shown disabled, with no progress
-          and no length. Playing audio is for a later step. */}
-      <View style={styles.player}>
-        <Pressable
-          disabled
-          accessibilityRole="button"
-          accessibilityLabel="Audio not available yet"
-          accessibilityState={{ disabled: true }}
-          style={styles.playButton}
-        >
-          <Icon name="play" size={PRAYER.playIconSize} color={COLORS.onAccent} />
-        </Pressable>
-        <View style={styles.trackWrap}>
-          <View style={styles.track} />
-          <View
-            style={styles.times}
-            accessible
-            accessibilityLabel={
-              audio ? `Length ${formatDuration(audio.seconds)}` : 'Audio length not available'
-            }
+      {/* No warm spot, so the text is readable on all of the glow. Static:
+          nothing moves, so Reduce Motion needs no change. */}
+      <GlowHero warm={false}>
+        <View style={[styles.hero, { paddingTop: insets.top }]}>
+          <BackButton fallback="/" />
+          <Text style={styles.overline}>Today&apos;s prayer</Text>
+          <Text
+            style={[heading.style, styles.title]}
+            accessibilityRole="header"
+            maxFontSizeMultiplier={heading.maxFontSizeMultiplier}
           >
-            <Text style={styles.time}>0:00</Text>
-            <Text style={styles.time}>{audio ? formatDuration(audio.seconds) : NO_LENGTH}</Text>
+            {devotional.title}
+          </Text>
+          <Text style={styles.date}>
+            Day {day} · {formatLongDate(fromDateKey(dateKey).getTime())}
+          </Text>
+        </View>
+      </GlowHero>
+
+      <View style={styles.body}>
+        {/* No audio exists yet: the player is shown disabled, with no progress
+            and no length. Playing audio is for a later step. */}
+        <View style={styles.player}>
+          <Pressable
+            disabled
+            accessibilityRole="button"
+            accessibilityLabel="Play, audio not available yet"
+            accessibilityState={{ disabled: true }}
+            style={styles.playButton}
+          >
+            <Icon name="play" size={PRAYER.playIconSize} color={COLORS.onAccent} />
+          </Pressable>
+          <View style={styles.playerText}>
+            <Text style={styles.playerLabel}>
+              {audio ? 'Listen to the prayer' : 'Audio not available yet'}
+            </Text>
+            <View style={styles.track} />
+            <View
+              style={styles.times}
+              accessible
+              accessibilityLabel={
+                audio ? `Length ${formatDuration(audio.seconds)}` : 'Audio length not available'
+              }
+            >
+              <Text style={styles.time}>0:00</Text>
+              <Text style={styles.time}>{audio ? formatDuration(audio.seconds) : NO_LENGTH}</Text>
+            </View>
           </View>
         </View>
-      </View>
 
-      {/* Never cut off: no line limit, and the whole screen scrolls. Paragraph
-          spacing comes from the gap, never from blank lines. */}
-      <View style={styles.prayer}>
-        {devotional.prayer.map((paragraph, i) => (
-          <Text key={i} selectable style={styles.prayerText}>
-            {paragraph}
-          </Text>
-        ))}
+        {/* Never cut off: no line limit, and the whole screen scrolls. Paragraph
+            spacing comes from the gap, never from blank lines. */}
+        <View style={styles.prayer}>
+          {devotional.prayer.map((paragraph, i) => (
+            <Text key={i} selectable style={styles.prayerText}>
+              {paragraph}
+            </Text>
+          ))}
+        </View>
       </View>
     </ScrollView>
   );
@@ -110,61 +111,36 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  content: {
-    paddingHorizontal: SPACING.screenX,
+  hero: {
+    paddingHorizontal: SPACE.screen,
+    paddingBottom: PRAYER.heroPaddingBottom,
+    gap: PRAYER.heroLineGap,
   },
-  title: {
-    ...TYPE.title,
+  overline: {
+    ...TYPE_ROLES.overline,
     marginTop: STACK_SCREEN.titleGap,
     color: COLORS.text,
   },
-  subtitle: {
-    ...TYPE.subtitle,
-    marginTop: PRAYER.subtitleGap,
-    color: COLORS.blush,
-  },
-  orb: {
-    alignSelf: 'center',
-    width: PRAYER.orbSize,
-    height: PRAYER.orbSize,
-    marginTop: PRAYER.orbMarginTop,
-    padding: PRAYER.orbPadding,
-    borderRadius: PRAYER.orbSize / 2,
-    borderWidth: 1,
-    borderColor: GLASS.border,
-    backgroundColor: WHITE_ALPHA.orbFill,
-    boxShadow: PRAYER.orbShadow,
-  },
-  orbRing: {
-    position: 'absolute',
-    top: PRAYER.orbRingInset,
-    right: PRAYER.orbRingInset,
-    bottom: PRAYER.orbRingInset,
-    left: PRAYER.orbRingInset,
-    borderRadius: PRAYER.orbSize / 2,
-    borderWidth: 1,
-    borderColor: WHITE_ALPHA.orbRing,
-  },
-  orbInner: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: PRAYER.orbSize / 2,
-    borderWidth: 1,
-    borderColor: WHITE_ALPHA.orbRing,
-    backgroundColor: WHITE_ALPHA.orbInnerFill,
-  },
-  prayerTitle: {
-    ...TYPE.prayerTitle,
-    marginTop: PRAYER.titleMarginTop,
+  title: {
     color: COLORS.text,
-    textAlign: 'center',
+  },
+  date: {
+    ...TYPE_ROLES.bodySmall,
+    color: COLORS.text,
+  },
+  body: {
+    paddingTop: SPACE.sm,
+    paddingHorizontal: SPACE.screen,
   },
   player: {
-    marginTop: PRAYER.playerMarginTop,
+    padding: PRAYER.playerPadding,
     flexDirection: 'row',
     alignItems: 'center',
     gap: PRAYER.playerGap,
+    borderRadius: RADIUS.tile,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
   },
   playButton: {
     width: PRAYER.playButton,
@@ -174,13 +150,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: COLORS.accent,
     opacity: DISABLED_OPACITY,
-    ...SHADOW.mainButton,
   },
-  trackWrap: {
+  playerText: {
     flex: 1,
+  },
+  playerLabel: {
+    ...TYPE_ROLES.label,
+    color: COLORS.text,
   },
   track: {
     height: PRAYER.trackHeight,
+    marginTop: PRAYER.trackMarginTop,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.border,
   },
@@ -190,16 +170,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   time: {
-    ...TYPE.time,
+    ...TYPE_ROLES.caption,
     color: COLORS.muted,
   },
   prayer: {
-    marginTop: PRAYER.prayerMarginTop,
+    marginTop: PRAYER.sectionGap,
     gap: PRAYER.paragraphGap,
   },
   prayerText: {
-    ...TYPE.prayerText,
+    ...TYPE_ROLES.body,
     color: COLORS.textSoft,
-    textAlign: 'center',
   },
 });

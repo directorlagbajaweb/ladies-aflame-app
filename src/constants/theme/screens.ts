@@ -2,24 +2,26 @@
 
 // Prayer screen measurements, from the design.
 export const PRAYER = {
-  subtitleGap: 4,
-  orbSize: 200,
-  orbMarginTop: 28,
-  orbPadding: 13,
-  orbRingInset: 25,
-  flameSize: 70,
-  // Top highlight and drop shadow around the orb.
-  orbShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), 0 20px 52px rgba(0,0,0,0.26)',
-  titleMarginTop: 20,
-  playerMarginTop: 19,
+  // The glow at the top holds the back button, "Today's prayer", the title
+  // and the date. No warm spot, so white text can sit anywhere on it.
+  heroPaddingBottom: 20,
+  heroLineGap: 4,
+  // The player card. The play button stays disabled until audio exists.
+  sectionGap: 24,
+  playerPadding: 16,
   playerGap: 16,
-  playButton: 62,
-  playIconSize: 25,
-  trackHeight: 3,
-  timesMarginTop: 8,
-  prayerMarginTop: 22,
+  playButton: 64,
+  playIconSize: 26,
+  trackHeight: 4,
+  trackMarginTop: 10,
+  timesMarginTop: 6,
   // Between the prayer's paragraphs.
   paragraphGap: 16,
+  // The onboarding orb (onboarding.tsx) until onboarding is restyled.
+  orbPadding: 13,
+  orbRingInset: 25,
+  // Top highlight and drop shadow around the orb.
+  orbShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), 0 20px 52px rgba(0,0,0,0.26)',
 };
 
 // Journal list measurements, from the design.
@@ -175,17 +177,17 @@ export const READER = {
 // Read screen (/today): the day's devotional in full. Not in the design;
 // built from the same parts as Home and the reader.
 export const READ = {
-  // Verse card, the Home card's surface.
-  cardMarginTop: 16,
-  cardPadding: 17,
-  labelGap: 6,
-  referenceGap: 10,
-  referenceIconGap: 7,
-  referenceIconSize: 16,
-  themeMarginTop: 14,
-  // Between sections, and from a section heading to its content.
-  sectionMarginTop: 28,
-  headingGap: 10,
+  // The title band at the top: a glow with the curved edge, no image and no
+  // warm spot, holding the back button and the day's title.
+  bandPaddingBottom: 16,
+  // Between sections, and from a heading to its content.
+  sectionGap: 32,
+  headingGap: 12,
+  // The verse card.
+  verseCardPadding: 20,
+  verseGap: 10,
+  quoteSize: 24,
+  labelGap: 8,
   // Between paragraphs, and between questions.
   paragraphGap: 14,
   // Reading rows (minimum height: they grow with large text).
@@ -195,8 +197,7 @@ export const READ = {
   rowGap: 12,
   rowIconSize: 18,
   chevronSize: 16,
-  divider: 1,
-  journalMarginTop: 32,
+  journalMarginTop: 40,
 };
 
 // Not-found and error screens.
@@ -289,9 +290,9 @@ export const HOME = {
   lockIconSize: 22,
   listenIconSize: 16,
   listenPaddingX: 14,
-  // Verse size on the card, by length: up to verseShortMax characters at
-  // TYPE_ROLES.verse, up to verseMediumMax at cardVerseMedium, longer at
-  // cardVerseLong.
+  // Verse size by length, on this card and on Read: up to verseShortMax
+  // characters at TYPE_ROLES.verse, up to verseMediumMax at cardVerseMedium,
+  // longer at cardVerseLong.
   cardVerseMedium: { fontSize: 16, lineHeight: 26 },
   cardVerseLong: { fontSize: 15, lineHeight: 24 },
   // The sections below the carousel.
@@ -307,12 +308,7 @@ export const HOME = {
   // The two info cards sit side by side from this width (and below 1.5x text).
   infoCardsSideBySideFrom: 360,
   bottomGap: 24,
-  // Read's verse size by length (see homeVerseStyle): up to verseShortMax
-  // characters at TYPE.verse; up to verseMediumMax at verseMediumScale; longer
-  // at verseLongScale. Never below verseMinFontSize.
+  // Verse size by length, on Home's card and on Read (see cardVerseStyle).
   verseShortMax: 140,
   verseMediumMax: 260,
-  verseMediumScale: 0.8,
-  verseLongScale: 0.65,
-  verseMinFontSize: 20,
 };

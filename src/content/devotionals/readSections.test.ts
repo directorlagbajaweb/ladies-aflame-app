@@ -16,7 +16,7 @@ const find = <K extends ReadSection['kind']>(n: number, kind: K) =>
 
 describe('buildReadSections', () => {
   it('lists Day 1 in order, without the optional sections', () => {
-    expect(kinds(1)).toEqual(['title', 'verse', 'reading', 'reflection', 'journal']);
+    expect(kinds(1)).toEqual(['title', 'verse', 'reading', 'reflection', 'prayer', 'journal']);
     expect(find(1, 'title')?.text).toBe('God Is Still Working');
     expect(find(1, 'verse')?.reference).toBe('Isaiah 43:2');
   });
@@ -29,6 +29,7 @@ describe('buildReadSections', () => {
       'reading',
       'reflection',
       'selfReflection',
+      'prayer',
       'journal',
     ]);
     expect(find(220, 'verseLabel')?.text).toBe('Memory Verse');
@@ -47,7 +48,7 @@ describe('buildReadSections', () => {
   it('has no reading section on Day 63', () => {
     expect(day(63).reading).toBeNull();
     expect(kinds(63)).not.toContain('reading');
-    expect(kinds(63)).toEqual(['title', 'verse', 'reflection', 'selfReflection', 'journal']);
+    expect(kinds(63)).toEqual(['title', 'verse', 'reflection', 'selfReflection', 'prayer', 'journal']);
   });
 
   it('has no self-reflection section on Days 1 to 5, and has one from Day 6', () => {
@@ -74,6 +75,21 @@ describe('buildReadSections', () => {
     expect(find(251, 'reflection')?.paragraphs).toEqual(day(251).reflection);
     expect(find(251, 'reflection')?.paragraphs).toHaveLength(10);
     expect(find(252, 'selfReflection')?.questions).toEqual(day(252).selfReflection);
+  });
+
+  it('shows the prayer, whole, after self-reflection and before the journal button', () => {
+    expect(find(25, 'prayer')).toEqual({ kind: 'prayer', heading: 'Prayer', paragraphs: day(25).prayer });
+    expect(find(13, 'prayer')?.paragraphs).toHaveLength(5);
+    for (const d of DEVOTIONALS) {
+      const k = buildReadSections(d).map((s) => s.kind);
+      expect(k.slice(-2)).toEqual(['prayer', 'journal']);
+      if (k.includes('selfReflection')) expect(k.indexOf('prayer')).toBe(k.indexOf('selfReflection') + 1);
+      else expect(k.indexOf('prayer')).toBe(k.indexOf('reflection') + 1);
+    }
+  });
+
+  it('leaves the prayer out for a day without one', () => {
+    expect(buildReadSections({ ...day(1), prayer: [] }).map((s) => s.kind)).not.toContain('prayer');
   });
 
   it('always starts with the title and ends with the journal button', () => {

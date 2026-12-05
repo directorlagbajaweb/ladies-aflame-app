@@ -22,10 +22,18 @@ type Props = {
   edge?: CurveEdge;
   /** An image in the warm glow; its placeholder until the file arrives. */
   image?: ImageSlotName;
+  /**
+   * The warm blush and peach spot. Without it the glow is only dark berry,
+   * so white text can sit anywhere on it (a title band).
+   */
+  warm?: boolean;
   /** Defaults to heroHeight() for the window. The hero grows if its children need more. */
   minHeight?: number;
   style?: StyleProp<ViewStyle>;
-  /** Laid out over the glow, kept clear of the curve. Text here must sit on the dark part only. */
+  /**
+   * Laid out over the glow, kept clear of the curve. With the warm spot, text
+   * must sit on the dark part only; without it, white text can sit anywhere.
+   */
   children?: ReactNode;
 };
 
@@ -36,7 +44,14 @@ const pct = (share: number) => `${Math.round(share * 100)}%`;
  * warm blush and peach spot behind the image, and a convex curved edge into
  * the dark base. Static (nothing moves), so Reduce Motion needs no change.
  */
-export function GlowHero({ edge = 'bottom', image, minHeight, style, children }: Props) {
+export function GlowHero({
+  edge = 'bottom',
+  image,
+  warm = true,
+  minHeight,
+  style,
+  children,
+}: Props) {
   const window = useWindowDimensions();
   const min = minHeight ?? heroHeight(window.height);
   const [size, setSize] = useState({ width: window.width, height: min });
@@ -78,7 +93,7 @@ export function GlowHero({ edge = 'bottom', image, minHeight, style, children }:
             </RadialGradient>
           </Defs>
           <Rect width={size.width} height={size.height} fill={`url(#${baseId})`} />
-          <Rect width={size.width} height={size.height} fill={`url(#${warmId})`} />
+          {warm && <Rect width={size.width} height={size.height} fill={`url(#${warmId})`} />}
         </Svg>
         {image && <ImageSlot slot={image} style={StyleSheet.absoluteFill} />}
         <CurvedEdge edge={edge} width={size.width} height={size.height} />

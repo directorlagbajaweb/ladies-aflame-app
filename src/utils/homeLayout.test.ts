@@ -1,5 +1,5 @@
-import { HOME, MIN_LINE_HEIGHT_RATIO, TYPE, TYPE_ROLES } from '@/constants/theme';
-import { cardVerseStyle, homeVerseStyle, infoCardsSideBySide } from '@/utils/homeLayout';
+import { HOME, MIN_LINE_HEIGHT_RATIO, TYPE_ROLES } from '@/constants/theme';
+import { cardVerseStyle, infoCardsSideBySide } from '@/utils/homeLayout';
 
 describe('cardVerseStyle', () => {
   const verse = (length: number) => 'x'.repeat(length);
@@ -31,35 +31,5 @@ describe('infoCardsSideBySide', () => {
     expect(infoCardsSideBySide(360, 1.49, 1.5)).toBe(true);
     expect(infoCardsSideBySide(359, 1, 1.5)).toBe(false);
     expect(infoCardsSideBySide(440, 1.5, 1.5)).toBe(false);
-  });
-});
-
-describe('homeVerseStyle', () => {
-  const verse = (length: number) => 'x'.repeat(length);
-
-  it('uses the headline size up to 140 characters', () => {
-    for (const n of [1, 78, 140]) {
-      expect(homeVerseStyle(verse(n))).toEqual({
-        fontSize: TYPE.verse.fontSize,
-        lineHeight: TYPE.verse.lineHeight,
-        letterSpacing: TYPE.verse.letterSpacing,
-      });
-    }
-  });
-
-  it('steps down for longer verses, never below 20px', () => {
-    const medium = homeVerseStyle(verse(141));
-    const long = homeVerseStyle(verse(261));
-    expect(medium.fontSize).toBeLessThan(TYPE.verse.fontSize);
-    expect(long.fontSize).toBeLessThanOrEqual(medium.fontSize);
-    expect(homeVerseStyle(verse(260))).toEqual(medium);
-    expect(homeVerseStyle(verse(499))).toEqual(long);
-    for (const s of [medium, long]) {
-      expect(s.fontSize).toBeGreaterThanOrEqual(HOME.verseMinFontSize);
-      // Line height keeps the headline's proportion.
-      expect(s.lineHeight / s.fontSize).toBeCloseTo(TYPE.verse.lineHeight / TYPE.verse.fontSize, 1);
-      // And never drops below the theme's minimum (Poppins clips when tight).
-      expect(s.lineHeight).toBeGreaterThanOrEqual(MIN_LINE_HEIGHT_RATIO * s.fontSize);
-    }
   });
 });
