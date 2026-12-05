@@ -12,10 +12,10 @@ import {
 } from '@/constants/theme';
 import { DAYS_IN_YEAR, type Devotional } from '@/content/devotionals';
 import {
+  PAST_CARD_HINT,
+  pastCardLabel,
   TODAY_CARD_HINT,
   todayCardLabel,
-  YESTERDAY_CARD_HINT,
-  yesterdayCardLabel,
 } from '@/content/devotionals/carousel';
 import { formatDuration } from '@/utils/date';
 import { cardVerseStyle } from '@/utils/homeLayout';
@@ -76,27 +76,31 @@ export function TodayCard({ devotional, isPreview, onPress, onListen, style }: T
   );
 }
 
-type YesterdayProps = {
+type PastProps = {
   devotional: Devotional;
+  /** The day before today: labelled "Yesterday"; earlier days show their date. */
+  yesterday: boolean;
+  /** "12 January", for days before yesterday. */
+  date: string;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
 };
 
-/** Yesterday's devotional, short: its title and reference. Opens Read for that day. */
-export function YesterdayCard({ devotional, onPress, style }: YesterdayProps) {
+/** A past day's devotional, short: its title and reference. Opens Read for that day. */
+export function PastCard({ devotional, yesterday, date, onPress, style }: PastProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={yesterdayCardLabel(devotional)}
-      accessibilityHint={YESTERDAY_CARD_HINT}
+      accessibilityLabel={pastCardLabel(devotional, yesterday)}
+      accessibilityHint={PAST_CARD_HINT}
       onPress={onPress}
       style={({ pressed }) => [styles.card, styles.main, pressed && styles.pressed, style]}
     >
       <View style={styles.labelRow}>
-        <Text style={styles.overline}>Yesterday</Text>
+        <Text style={styles.overline}>{yesterday ? 'Yesterday' : date}</Text>
         <Text style={styles.dayText}>Day {devotional.day}</Text>
       </View>
-      <Text style={styles.yesterdayTitle}>{devotional.title}</Text>
+      <Text style={styles.pastTitle}>{devotional.title}</Text>
       <Text style={styles.reference}>{devotional.verse.reference}</Text>
     </Pressable>
   );
@@ -137,7 +141,7 @@ const styles = StyleSheet.create({
     ...TYPE_ROLES.h2,
     color: COLORS.ink,
   },
-  yesterdayTitle: {
+  pastTitle: {
     ...TYPE_ROLES.h3,
     color: COLORS.ink,
   },

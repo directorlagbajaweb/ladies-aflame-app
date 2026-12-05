@@ -12,7 +12,7 @@ import { SectionHeader } from '@/components/SectionHeader';
 import { WhiteCard } from '@/components/WhiteCard';
 import { COLORS, READ, RADIUS, SPACE, STACK_SCREEN, TYPE_ROLES } from '@/constants/theme';
 import { getDevotional } from '@/content/devotionals';
-import { carouselDays } from '@/content/devotionals/carousel';
+import { carouselDays, pastDayNumbers } from '@/content/devotionals/carousel';
 import {
   buildReadSections,
   type ReadingRow,
@@ -26,15 +26,15 @@ import { titleStyle } from '@/utils/titleStyle';
 
 // The day's devotional in full, opened from Home's verse card. The whole
 // screen scrolls and no text has a line limit. Follows the development preview
-// day (useToday). `?day=N` opens an earlier day (Home's yesterday card); see
-// readDay for which days are allowed. Opening it counts today for the streak
-// (real date only), whichever day it shows.
+// day (useToday). `?day=N` opens a past day of the cycle (Home's past cards and
+// Earlier days); see readDay for which days are allowed. Opening it counts
+// today for the streak (real date only), whichever day it shows.
 export default function ReadScreen() {
   const insets = useSafeAreaInsets();
   const today = useToday();
   const { day: dayParam } = useLocalSearchParams<{ day?: string }>();
-  const yesterday = carouselDays(today.dateKey, today.previewDay).yesterday;
-  const day = readDay(dayParam, today.day, yesterday?.day ?? null);
+  const pastDays = pastDayNumbers(carouselDays(today.dateKey, today.previewDay));
+  const day = readDay(dayParam, today.day, pastDays);
   const devotional = getDevotional(day) ?? today.devotional;
   useCountToday();
   const { fontScale } = useWindowDimensions();

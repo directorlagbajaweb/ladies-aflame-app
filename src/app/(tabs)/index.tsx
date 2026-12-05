@@ -49,10 +49,14 @@ export default function HomeScreen() {
         <WeekStrip />
       </View>
 
+      {/* Side by side, room above the glow for the Today pill's row, so the
+          pill never covers This week. */}
+      {!stacked && <View style={{ height: HOME.todayPillRow - HOME.cardsTopGap }} />}
       <GlowHero image="home-hero" minHeight={0}>
         <View style={{ height: HOME.glowBehindCards }} />
       </GlowHero>
-      <View style={{ marginTop: -cardsOverlap }}>
+      {/* Side by side, the carousel starts with the Today pill's row. */}
+      <View style={{ marginTop: -cardsOverlap - (stacked ? 0 : HOME.todayPillRow) }}>
         <VerseCarousel stacked={stacked} />
       </View>
 

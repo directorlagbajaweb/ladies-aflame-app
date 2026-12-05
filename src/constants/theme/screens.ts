@@ -198,6 +198,14 @@ export const READ_MORE = {
   buttonPaddingX: 8,
 };
 
+// Earlier days: every past day of the cycle, newest first, as dark cards.
+export const EARLIER_DAYS = {
+  rowGap: 10,
+  rowPadding: 16,
+  rowTextGap: 4,
+  chevronSize: 16,
+};
+
 // Not-found and error screens.
 export const MESSAGE = {
   titleMarginTop: 24,
@@ -271,6 +279,10 @@ export const HOME = {
   // cards either side peek in. They snap one card at a time.
   cardWidthShare: 0.78,
   cardGap: 12,
+  // Above the cards: the "Today" pill, shown when another day is centred.
+  // The row keeps its height either way, so the cards never move.
+  todayPillRow: 52,
+  todayPillPaddingX: 18,
   cardPadding: 20,
   cardRowGap: 10,
   // The cards either side, at rest (none of this with Reduce Motion). The
