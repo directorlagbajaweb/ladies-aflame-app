@@ -15,13 +15,14 @@ import { toDateKey, type DateKey } from '@/services/streak';
  *
  * `dateKey` is always the real local date. `day` and `devotional` follow it,
  * except while a development preview day is chosen (TEMP DEV, About screen):
- * then they are that day's, and `isPreview` is true.
+ * then they are that day's, `previewDay` is that day and `isPreview` is true.
  */
 export function useToday(): {
   dateKey: DateKey;
   day: number;
   devotional: Devotional;
   isPreview: boolean;
+  previewDay: number | null;
 } {
   const [dateKey, setDateKey] = useState<DateKey>(() => toDateKey(new Date()));
   const firstKey = useRef(dateKey);
@@ -52,5 +53,5 @@ export function useToday(): {
   // dayNumberFor always gives 1 to 365; Day 1 is only a safety net.
   const devotional = getDevotional(day) ?? DEVOTIONALS[0];
 
-  return { dateKey, day: devotional.day, devotional, isPreview: previewDay !== null };
+  return { dateKey, day: devotional.day, devotional, isPreview: previewDay !== null, previewDay };
 }

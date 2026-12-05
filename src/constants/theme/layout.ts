@@ -80,7 +80,7 @@ export const SHADOW = {
     shadowOffset: { width: 0, height: 7 },
     elevation: 6,
   },
-  // Accent main buttons: Home's Read button, the Prayer play button.
+  // Accent main buttons, such as the Prayer play button.
   mainButton: {
     shadowColor: '#000',
     shadowOpacity: 0.28,

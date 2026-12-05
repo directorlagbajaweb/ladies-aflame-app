@@ -24,6 +24,7 @@ import {
   RADIUS,
   REMINDERS,
   SEARCH,
+  SPACE,
   SPACING,
   STACK_SCREEN,
   TYPE,
@@ -71,7 +72,10 @@ export default function AboutScreen() {
 
       <View style={styles.privacy}>
         <Icon name="lock" size={ABOUT.lockIconSize} color={COLORS.muted} />
-        <Text style={styles.muted}>Your journal is saved only on this phone.</Text>
+        <View style={styles.privacyText}>
+          <Text style={styles.muted}>Your journal is saved only on this phone.</Text>
+          <Text style={styles.muted}>Your reading place and streak are saved on this phone.</Text>
+        </View>
       </View>
 
       {/* TEMP DEV: remove before release. __DEV__ is false in release builds,
@@ -360,5 +364,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: ABOUT.footerGap,
+  },
+  privacyText: {
+    flexShrink: 1,
+    gap: SPACE.xs,
   },
 });

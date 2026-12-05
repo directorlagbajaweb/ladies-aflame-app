@@ -15,6 +15,7 @@ import {
   FIELD,
   FONT_FAMILY,
   GLASS,
+  HOME,
   MIN_LINE_HEIGHT_RATIO,
   NAV_GLASS,
   NO_LINE_HEIGHT,
@@ -22,7 +23,7 @@ import {
   TYPE_ROLES,
   WHITE_ALPHA,
 } from '@/constants/theme';
-import { contrastRatio } from '@/utils/contrast';
+import { composite, contrastRatio } from '@/utils/contrast';
 
 // WCAG 2.2: text 4.5:1 (1.4.3); icons and shapes that show a state 3:1 (1.4.11).
 const TEXT = 4.5;
@@ -50,6 +51,7 @@ const ON = {
   accent: [COLORS.accent],
   accentPressed: [COLORS.accentPressed],
   white: [COLORS.white],
+  whitePressed: [COLORS.whitePressed],
 };
 
 const textPairs: [string, string, string[]][] = [
@@ -83,6 +85,8 @@ const textPairs: [string, string, string[]][] = [
   ['ink on the white card', COLORS.ink, ON.white],
   ['muted ink on the white card', COLORS.inkMuted, ON.white],
   ['accent label on the white card', COLORS.accentOnLight, ON.white],
+  ['ink on the white card, pressed', COLORS.ink, ON.whitePressed],
+  ['muted ink on the white card, pressed', COLORS.inkMuted, ON.whitePressed],
   ['pill text on glass', WHITE_ALPHA.tagText, ON.glass],
   ['Home card tag text on its chip', WHITE_ALPHA.tagText, ON.chipOnSurface],
 ];
@@ -99,7 +103,9 @@ const shapePairs: [string, string, string[]][] = [
   ['white arrow on the round accent button', COLORS.white, ON.accent],
   ['white arrow on the round button, pressed', COLORS.white, ON.accentPressed],
   ['inactive tab icon (muted) on the docked tab bar', COLORS.muted, ON.tabBar],
-  ["Home's accent Read button on the card surface", COLORS.accent, ON.surface],
+  ['accent shapes on the surface', COLORS.accent, ON.surface],
+  ['accent quote mark on the white card, pressed', COLORS.accentOnLight, ON.whitePressed],
+  ['done day (accent) in the week strip, on background', COLORS.accent, ON.background],
   ['accent on background', COLORS.accent, ON.background],
   ['blush flame on the orb', COLORS.blush, ON.orb],
   ['accent quote mark on the white card', COLORS.accentOnLight, ON.white],
@@ -112,6 +118,26 @@ describe('theme contrast', () => {
 
   it.each(shapePairs)('%s reaches 3:1', (_name, fg, bg) => {
     expect(contrastRatio([fg], bg)).toBeGreaterThanOrEqual(NON_TEXT);
+  });
+
+  // Home's side cards fade to HOME.sideCardOpacity over whatever is behind
+  // them: the dark base, the glow's deepest berry, or its warm centre. The
+  // whole card fades, so its text and its white are both mixed with that.
+  const rgb = ({ r, g, b }: { r: number; g: number; b: number }) =>
+    `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
+  const faded = (color: string, behind: string) => {
+    const n = parseInt(color.slice(1), 16);
+    const a = HOME.sideCardOpacity;
+    return rgb(composite(behind, `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`));
+  };
+  it.each(
+    [COLORS.background, COLORS.glowDeep, COLORS.peach, COLORS.blush, COLORS.rose].flatMap((behind) =>
+      [COLORS.ink, COLORS.inkMuted, COLORS.accentOnLight].map((fg) => [fg, behind] as const)
+    )
+  )("%s on Home's faded side card over %s reaches 4.5:1", (fg, behind) => {
+    expect(contrastRatio([faded(fg, behind)], [faded(COLORS.white, behind)])).toBeGreaterThanOrEqual(
+      TEXT
+    );
   });
 
   // The state greys are the darkest neutral greys that still reach 3:1.

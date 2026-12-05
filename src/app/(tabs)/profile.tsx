@@ -82,6 +82,16 @@ export default function ProfileScreen() {
       <View style={styles.list}>
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Daily reminder"
+          style={styles.row}
+          onPress={() => router.push('/reminders')}
+        >
+          <Text style={styles.rowText}>Daily reminder</Text>
+          <Icon name="chevron" size={PROFILE.chevronSize} color={COLORS.muted} />
+        </Pressable>
+        <View style={styles.divider} />
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel="About Ladies Aflame"
           style={styles.row}
           onPress={() => router.push('/about')}
@@ -182,6 +192,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: PROFILE.streakGap,
+  },
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: PROFILE.rowPaddingX,
+    backgroundColor: COLORS.border,
   },
   rowText: {
     ...TYPE.profileRow,

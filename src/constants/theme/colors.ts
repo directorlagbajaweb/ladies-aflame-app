@@ -37,6 +37,8 @@ export const COLORS = {
   accentOnLight: '#C3126C',
   // The floating white card, and its text.
   white: '#FFFFFF',
+  // The white card while pressed.
+  whitePressed: '#F3E6EE',
   ink: '#2A0F20',
   inkMuted: '#6B5664',
   tabBar: '#14070F',

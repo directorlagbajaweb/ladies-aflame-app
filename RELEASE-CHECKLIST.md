@@ -56,13 +56,10 @@ they should still go before release.
 
 ## Remove or replace temporary content (TEMP)
 
-- [ ] **Home card photo**: `assets/images/home-card.jpg`, used by `CARD_PHOTO`
-      in `src/app/(tabs)/index.tsx`. Its source and licence are **unverified**:
-      it came from the Figma Make prototype
-      (`design-reference/src/assets/devotional-prayer.jpg`). Find the original
-      and confirm its licence allows use in a published app, or replace it with
-      a photo the ministry owns or has licensed. Then remove the TEMP comment
-      above `CARD_PHOTO` and the note in `README.md`.
+- [x] **Home card photo**: `assets/images/home-card.jpg` (source and licence
+      unverified) was removed in step 22d with the old Home card, along with
+      `CARD_PHOTO` and the note in `README.md`. Home's images now come from
+      `src/content/imageSlots.ts`.
 
 ## Permissions and legal
 

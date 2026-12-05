@@ -31,3 +31,13 @@ export function formatEntryDate(timestamp: number, day?: number): string {
   const date = formatLongDate(timestamp);
   return day === undefined ? date : `${date} · Day ${day}`;
 }
+
+/**
+ * "3 December", in the phone's local time, with the year added when it isn't
+ * the current year: "3 December 2026".
+ */
+export function formatDayMonth(timestamp: number, now: number = Date.now()): string {
+  const d = new Date(timestamp);
+  const short = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  return d.getFullYear() === new Date(now).getFullYear() ? short : `${short} ${d.getFullYear()}`;
+}

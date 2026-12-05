@@ -36,6 +36,7 @@ import {
   type ChapterRef,
   type VerseRange,
 } from '@/content/bible/navigation';
+import { saveLastChapter } from '@/services/lastChapter';
 
 type Load = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; book: BibleBook };
 
@@ -92,6 +93,15 @@ export default function ReadingScreen() {
       pathname: '/read/[book]/[chapter]',
       params: { book: to.book, chapter: String(to.chapter) },
     });
+
+  // Home's "Continue in the Bible" card opens the last chapter that opened.
+  const chapterNumber = ref?.chapter;
+  const opened = load.status === 'ready';
+  useEffect(() => {
+    if (opened && bookId && chapterNumber) {
+      saveLastChapter({ book: bookId, chapter: chapterNumber }).catch(() => {});
+    }
+  }, [opened, bookId, chapterNumber]);
 
   const previous = ref && previousChapter(ref);
   const next = ref && nextChapter(ref);

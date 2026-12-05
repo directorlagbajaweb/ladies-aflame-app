@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/Icon';
@@ -20,16 +20,25 @@ import {
   type ReadingRow,
   type ReadSection,
 } from '@/content/devotionals/readSections';
+import { getDevotional } from '@/content/devotionals';
+import { carouselDays } from '@/content/devotionals/carousel';
+import { readDay } from '@/content/devotionals/readDay';
 import { useCountToday } from '@/hooks/useCountToday';
 import { useToday } from '@/hooks/useToday';
 import { homeVerseStyle } from '@/utils/homeLayout';
 
-// The day's devotional in full, opened from Home's Read button. The whole
+// The day's devotional in full, opened from Home's verse card. The whole
 // screen scrolls and no text has a line limit. Follows the development preview
-// day (useToday); opening it counts today for the streak (real date only).
+// day (useToday). `?day=N` opens an earlier day (Home's yesterday card); see
+// readDay for which days are allowed. Opening it counts today for the streak
+// (real date only), whichever day it shows.
 export default function ReadScreen() {
   const insets = useSafeAreaInsets();
-  const { devotional } = useToday();
+  const today = useToday();
+  const { day: dayParam } = useLocalSearchParams<{ day?: string }>();
+  const yesterday = carouselDays(today.dateKey, today.previewDay).yesterday;
+  const day = readDay(dayParam, today.day, yesterday?.day ?? null);
+  const devotional = getDevotional(day) ?? today.devotional;
   useCountToday();
 
   return (

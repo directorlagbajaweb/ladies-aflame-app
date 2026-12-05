@@ -267,79 +267,51 @@ export const JOURNAL_ENTRY = {
 
 // Home screen measurements, from the design.
 export const HOME = {
-  // Header (minimum height; it grows with large text)
-  topBarHeight: 62,
-  topBarPaddingTop: 9,
-  topBarPaddingBottom: 7,
-  brandGap: 10,
-  headerButtonSize: 42,
-  headerButtonGap: 8,
-  headerIconSize: 19,
-  dotSize: 6,
-  dotInset: 8,
-  dotBorder: 1.5,
+  // Header, on the dark base above the glow: the avatar and "Welcome back".
+  headerPaddingTop: 12,
+  headerGap: 12,
+  // Glow below the header. The verse cards start headerToCards below the
+  // header and cover the rest of it, down past the curved edge.
+  glowBelowHeader: 170,
+  headerToCards: 16,
+  // Verse carousel: today's card is this share of the screen width, so the
+  // cards either side peek in. They snap one card at a time.
+  cardWidthShare: 0.78,
+  cardGap: 12,
+  cardPadding: 20,
+  cardRowGap: 10,
+  // The cards either side, at rest (none of this with Reduce Motion). The
+  // fade keeps their text at 4.5:1 (theme.test.ts checks).
+  sideCardScale: 0.92,
+  sideCardOpacity: 0.85,
+  quoteSize: 28,
+  lockIconSize: 22,
+  listenIconSize: 16,
+  listenPaddingX: 14,
+  // Verse size on the card, by length: up to verseShortMax characters at
+  // TYPE_ROLES.verse, up to verseMediumMax at cardVerseMedium, longer at
+  // cardVerseLong.
+  cardVerseMedium: { fontSize: 16, lineHeight: 26 },
+  cardVerseLong: { fontSize: 15, lineHeight: 24 },
+  // The sections below the carousel.
+  sectionGap: 28,
   // This week
-  weekPaddingTop: 13,
-  weekHeadingHeight: 26,
-  weekRowMarginTop: 10,
+  weekRowMarginTop: 12,
   dayGap: 7,
   daySize: 40,
   dayLabelGap: 4,
   dayRing: 1.5,
   todayRing: 2,
   checkSize: 17,
-  // Devotional card
-  cardInset: 12,
-  // Photo band at the top of the card: this share of the window height,
-  // within these limits. It keeps its height with large text. No text on the
-  // photo apart from the Day badge.
-  photoBandShare: 0.3,
-  photoBandMin: 200,
-  photoBandMax: 320,
-  // Crop: the point of the photo kept in view (the closed eyes, nose and
-  // praying hands, about 56% down the picture). With contentFit "cover" the
-  // band is always the photo's full width, so only the vertical position
-  // matters: 62% aligns that point with the middle of the band.
-  photoPosition: { top: '62%', left: '50%' } as const,
-  badgeInset: 15,
-  badgePaddingX: 11,
-  badgePaddingY: 7,
-  contentInset: 17,
-  // Space between the photo band and the date line.
-  bodyPaddingTop: 16,
-  // Date line, title and verse (on the card surface, below the photo).
-  dateTitleGap: 4,
-  titleVerseGap: 10,
-  // Verse size by length (see homeVerseStyle): up to verseShortMax characters
-  // at TYPE.verse; up to verseMediumMax at verseMediumScale; longer at
-  // verseLongScale. Never below verseMinFontSize.
+  // The two info cards sit side by side from this width (and below 1.5x text).
+  infoCardsSideBySideFrom: 360,
+  bottomGap: 24,
+  // Read's verse size by length (see homeVerseStyle): up to verseShortMax
+  // characters at TYPE.verse; up to verseMediumMax at verseMediumScale; longer
+  // at verseLongScale. Never below verseMinFontSize.
   verseShortMax: 140,
   verseMediumMax: 260,
   verseMediumScale: 0.8,
   verseLongScale: 0.65,
   verseMinFontSize: 20,
-  rowGap: 10,
-  referenceIconGap: 7,
-  referenceIconSize: 16,
-  tagGap: 5,
-  tagHeight: 25,
-  tagPaddingX: 9,
-  tagPaddingY: 4,
-  tagIconGap: 4,
-  tagIconPaddingLeft: 7,
-  tagIconPaddingRight: 8,
-  tagIconSize: 12,
-  // Gap between the verse block and the tallest action button.
-  contentAboveActions: 20,
-  // Gap between the action buttons and the top of the floating tab bar.
-  actionsAboveBar: 33,
-  actionGap: 17,
-  journalButton: 54,
-  journalIconSize: 23,
-  listenButton: 46,
-  listenIconSize: 21,
-  // Read: the accent button on the right.
-  readButton: 62,
-  readIconSize: 29,
-  readIconStroke: 1.65,
 };

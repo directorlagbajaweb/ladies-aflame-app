@@ -23,8 +23,9 @@ import { formatDuration, formatLongDate } from '@/utils/date';
 // Shown instead of a length while the day has no audio.
 const NO_LENGTH = '–:––';
 
-// The day's prayer, pushed over Home (from its Listen button) so Back returns
-// there. The audio player will live here.
+// The day's prayer, pushed over Home (from the Listen pill on today's verse
+// card, shown once the day has audio) so Back returns there. Until then it is
+// reached from the development gallery. The audio player will live here.
 export default function PrayerScreen() {
   const insets = useSafeAreaInsets();
   // The day follows the development preview; the date is always the real one.

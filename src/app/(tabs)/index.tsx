@@ -1,487 +1,172 @@
-import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 
+import { Avatar } from '@/components/Avatar';
+import { GlowHero } from '@/components/GlowHero';
+import { InfoCard } from '@/components/InfoCard';
+import { SearchPill } from '@/components/SearchPill';
+import { SectionHeader } from '@/components/SectionHeader';
 import { useTabBarSpace } from '@/components/TabBar';
-import { Icon } from '@/components/Icon';
-import { LogoMark } from '@/components/LogoMark';
-import {
-  CHIP_GLASS,
-  COLORS,
-  GLASS,
-  HOME,
-  LARGE_TEXT,
-  RADIUS,
-  SHADOW,
-  SPACING,
-  TYPE,
-  WHITE_ALPHA,
-} from '@/constants/theme';
-import { DAYS_IN_YEAR } from '@/content/devotionals';
-import { fromDateKey } from '@/content/devotionals/today';
-import { useStreak } from '@/hooks/useStreak';
-import { useToday } from '@/hooks/useToday';
-import { formatDuration, formatLongDate } from '@/utils/date';
-import { homePhotoBandHeight, homeVerseStyle } from '@/utils/homeLayout';
-
-// The design's pink dot on the bell means something new is waiting. Nothing
-// is yet, so it is hidden; set this to true to bring it back.
-const SHOW_BELL_DOT = false;
-
-// The same photo every day for now.
-// TEMP: source and licence unverified (from Figma Make). See RELEASE-CHECKLIST.md.
-const CARD_PHOTO = require('../../../assets/images/home-card.jpg');
-
-// Header buttons are 42px; this brings their tap area to 44px.
-const HEADER_HIT_SLOP = (44 - HOME.headerButtonSize) / 2;
+import { VerseCarousel } from '@/components/VerseCarousel';
+import { WeekStrip } from '@/components/WeekStrip';
+import { COLORS, HOME, LARGE_TEXT, SPACE, TYPE_ROLES } from '@/constants/theme';
+import { chapterTitle, type ChapterRef } from '@/content/bible/navigation';
+import { journalCardText } from '@/content/homeCards';
+import { greetingFor } from '@/content/profile';
+import { useProfileName } from '@/hooks/useProfileName';
+import { useScreenReader } from '@/hooks/useScreenReader';
+import { lastEntryDate } from '@/services/journalSummary';
+import { loadLastChapter } from '@/services/lastChapter';
+import { curveDepth } from '@/utils/curve';
+import { infoCardsSideBySide } from '@/utils/homeLayout';
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
-
-  // The card fills the rest of the screen. When its content is taller than
-  // that, the whole page scrolls instead of anything overlapping.
-  return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.page}
-        showsVerticalScrollIndicator={false}
-      >
-        <Header />
-        <Week />
-        <DevotionalCard />
-      </ScrollView>
-    </View>
-  );
-}
-
-function Header() {
   const router = useRouter();
+  const tabBarSpace = useTabBarSpace();
+  const { width, fontScale } = useWindowDimensions();
+  const screenReader = useScreenReader();
+  // Large text or a screen reader: the carousel becomes a vertical stack, so
+  // no card's text is cut off at the screen's edge and every card is in reading order.
+  const stacked = fontScale >= LARGE_TEXT.stackButtonsAt || screenReader;
+  // The cards start headerToCards below the header and cover the rest of the
+  // glow, down past the curved edge.
+  const cardsOverlap = HOME.glowBelowHeader - HOME.headerToCards + curveDepth(width);
+
   return (
-    <View style={styles.topBar}>
-      <View style={styles.brand}>
-        <LogoMark />
-        <Text
-          style={styles.brandText}
-          accessibilityRole="header"
-          maxFontSizeMultiplier={LARGE_TEXT.brandMaxScale}
-        >
-          Ladies Aflame
-        </Text>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={{ paddingBottom: tabBarSpace + HOME.bottomGap }}
+      showsVerticalScrollIndicator={false}
+    >
+      {/* On the dark base, where the glow starts: the warm part of the glow
+          sits lower, so the greeting stays readable at any text size. */}
+      <Header paddingTop={insets.top + HOME.headerPaddingTop} stacked={stacked} />
+      <GlowHero image="home-hero" minHeight={0}>
+        <View style={{ height: HOME.glowBelowHeader }} />
+      </GlowHero>
+
+      <View style={{ marginTop: -cardsOverlap }}>
+        <VerseCarousel stacked={stacked} />
       </View>
 
-      <View style={styles.headerActions}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Search the Bible"
-          hitSlop={HEADER_HIT_SLOP}
-          style={styles.headerButton}
-          onPress={() => router.push('/search')}
-        >
-          <Icon name="search" size={HOME.headerIconSize} color={COLORS.text} />
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Reminders"
-          hitSlop={HEADER_HIT_SLOP}
-          style={styles.headerButton}
-          onPress={() => router.push('/reminders')}
-        >
-          <Icon name="bell" size={HOME.headerIconSize} color={COLORS.text} />
-          {SHOW_BELL_DOT && <View style={styles.notificationDot} />}
-        </Pressable>
+      <View style={styles.sections}>
+        <SearchPill label="Search the Bible" onPress={() => router.push('/search')} />
+        <View>
+          <SectionHeader title="This week" />
+          <WeekStrip />
+        </View>
+        <InfoCards sideBySide={infoCardsSideBySide(width, fontScale, LARGE_TEXT.stackButtonsAt)} />
       </View>
+    </ScrollView>
+  );
+}
+
+function Header({ paddingTop, stacked }: { paddingTop: number; stacked: boolean }) {
+  const name = useProfileName();
+  // With large text the greeting goes under the avatar, so it has the full width.
+  return (
+    <View style={[styles.header, stacked && styles.headerStacked, { paddingTop }]}>
+      <Avatar name={name} />
+      <Text style={styles.greeting} accessibilityRole="header">
+        {greetingFor(name)}
+      </Text>
     </View>
   );
 }
 
-// The real week, Monday to Sunday. A day is done when Prayer or Read was opened that day.
-function Week() {
-  const { week } = useStreak();
-  const done = week.filter((d) => d.done).map((d) => d.name);
-  const summary = done.length
-    ? `This week, done on ${done.join(', ')}`
-    : 'This week, no day done yet';
+function InfoCards({ sideBySide }: { sideBySide: boolean }) {
+  const router = useRouter();
+  // Undefined until read, so neither card flashes "nothing yet" first.
+  const [chapter, setChapter] = useState<ChapterRef | null | undefined>(undefined);
+  const [lastEntry, setLastEntry] = useState<number | null | undefined>(undefined);
 
-  return (
-    <View style={styles.week}>
-      <View style={styles.weekHeading}>
-        <Text style={styles.weekTitle} accessibilityRole="header">
-          This week
-        </Text>
-      </View>
-      <View style={styles.weekRow} accessible accessibilityLabel={summary}>
-        {week.map((day) => (
-          <View key={day.key} style={styles.day}>
-            {/* Done: white ring and check. Today, not done yet: white ring only. */}
-            <View style={[styles.dayCircle, (day.done || day.isToday) && styles.dayDone]}>
-              {day.done && <Icon name="check" size={HOME.checkSize} color={COLORS.white} />}
-            </View>
-            <Text style={styles.dayLabel}>{day.letter}</Text>
-          </View>
-        ))}
-      </View>
-    </View>
+  // Re-read on every visit: a chapter or an entry may be new since.
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      loadLastChapter().then((ref) => active && setChapter(ref));
+      // Only the newest entry's date: nothing is decrypted.
+      if (Platform.OS !== 'web') lastEntryDate().then((at) => active && setLastEntry(at));
+      return () => {
+        active = false;
+      };
+    }, [])
   );
-}
 
-// The photo band at the top of the card. Nothing is drawn over the photo
-// apart from the Day badge. Cropped to keep the closed eyes, nose and praying
-// hands in view (HOME.photoPosition). The band's own surface colour shows while it
-// loads. Decorative, so it is hidden from screen readers (aria-hidden on web).
-function CardPhoto({ height, children }: { height: number; children: ReactNode }) {
+  const journal = journalCardText(Platform.OS === 'web' ? 'web' : lastEntry);
+  const cardStyle = sideBySide ? styles.halfCard : null;
+
   return (
-    <View style={[styles.photoBand, { height }]}>
-      <View
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        aria-hidden
-      >
-        <Image
-          source={CARD_PHOTO}
-          style={StyleSheet.absoluteFill}
-          contentFit="cover"
-          contentPosition={HOME.photoPosition}
-          accessible={false}
+    <View style={[styles.cards, sideBySide && styles.cardsSideBySide]}>
+      {chapter ? (
+        <InfoCard
+          caption="Bible"
+          title={chapterTitle(chapter)}
+          line="Pick up where you left off"
+          onPress={() =>
+            router.push({
+              pathname: '/read/[book]/[chapter]',
+              params: { book: chapter.book, chapter: String(chapter.chapter) },
+            })
+          }
+          style={cardStyle}
         />
-      </View>
-      {children}
+      ) : (
+        <InfoCard
+          caption="Bible"
+          title="Start with Genesis 1"
+          line="Open the Bible"
+          // Switching tabs this way updates the tab bar's highlight.
+          onPress={() => router.navigate('/bible')}
+          style={cardStyle}
+        />
+      )}
+      <InfoCard
+        caption="Journal"
+        title={journal.title}
+        line={journal.line}
+        onPress={() => router.navigate('/journal')}
+        style={cardStyle}
+      />
     </View>
   );
 }
-
-function DevotionalCard() {
-  const { dateKey, day, devotional, isPreview } = useToday();
-  // Switching tabs this way updates the tab state, so the tab bar
-  // highlights the tab that opens.
-  const router = useRouter();
-  const { height: windowHeight, fontScale } = useWindowDimensions();
-
-  // The card ends 12px above the screen bottom and runs behind the tab bar, so
-  // the buttons sit a fixed gap above the bar (which moves up on phones with a
-  // tall bottom inset) once the page is scrolled to the end.
-  const actionsBottom = useTabBarSpace() - HOME.cardInset + HOME.actionsAboveBar;
-  // With large text the round buttons stack, as side-by-side buttons do elsewhere.
-  const stacked = fontScale >= LARGE_TEXT.stackButtonsAt;
-
-  return (
-    <View style={styles.card}>
-      <CardPhoto height={homePhotoBandHeight(windowHeight)}>
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>
-            Day {day} of {DAYS_IN_YEAR}
-            {/* TEMP DEV: a day chosen with About > Preview a day. */}
-            {__DEV__ && isPreview && ' · Preview'}
-          </Text>
-        </View>
-      </CardPhoto>
-
-      {/* Everything below sits on the card surface, in normal flow: it never
-          overlaps, the verse is never cut off, and the page scrolls. */}
-      <View style={[styles.body, { paddingBottom: actionsBottom }]}>
-        <Text style={styles.cardDate}>{formatLongDate(fromDateKey(dateKey).getTime())}</Text>
-        <Text style={styles.cardTitle} accessibilityRole="header">
-          {devotional.title}
-        </Text>
-        <Text style={[styles.verse, homeVerseStyle(devotional.verse.text)]}>
-          {devotional.verse.text}
-        </Text>
-
-        <View style={styles.reference}>
-          <Icon name="book" size={HOME.referenceIconSize} color={COLORS.muted} />
-          <Text style={styles.referenceText}>{devotional.verse.reference}</Text>
-        </View>
-        {(devotional.reading || devotional.audio) && (
-          <View style={styles.tags}>
-            {devotional.reading && (
-              <View
-                style={styles.tag}
-                accessible
-                accessibilityLabel={`Bible reading, ${devotional.reading.reference}`}
-              >
-                <Text style={styles.tagText}>{devotional.reading.reference}</Text>
-              </View>
-            )}
-            {devotional.audio && (
-              <View style={[styles.tag, styles.tagWithIcon]}>
-                <Icon name="headphones" size={HOME.tagIconSize} color={WHITE_ALPHA.tagText} />
-                <Text style={styles.tagText}>{formatDuration(devotional.audio.seconds)}</Text>
-              </View>
-            )}
-          </View>
-        )}
-
-        {/* Keeps the buttons at the bottom when the card is taller than its content. */}
-        <View style={styles.spacer} />
-
-        <View style={[styles.actions, stacked && styles.actionsStacked]}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Journal"
-            onPress={() => {
-              // Open the write screen over the Journal tab, so saving returns to the list.
-              router.navigate('/journal');
-              router.push('/journal-entry');
-            }}
-            style={[styles.glassButton, styles.journalButton]}
-          >
-            <Icon name="journal" size={HOME.journalIconSize} color={COLORS.white} />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            // There is no audio yet, so this opens the day's prayer.
-            accessibilityLabel={devotional.audio ? 'Listen' : 'Prayer'}
-            // Over Home, so Back returns here.
-            onPress={() => router.push('/prayer')}
-            style={[styles.glassButton, styles.listenButton]}
-          >
-            <Icon name="headphones" size={HOME.listenIconSize} color={COLORS.blush} />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Read"
-            // Over Home, so Back returns here.
-            onPress={() => router.push('/today')}
-            style={styles.readButton}
-          >
-            <Icon
-              name="book"
-              size={HOME.readIconSize}
-              strokeWidth={HOME.readIconStroke}
-              color={COLORS.onAccent}
-            />
-          </Pressable>
-        </View>
-      </View>
-    </View>
-  );
-}
-
-const circle = (size: number) => ({
-  width: size,
-  height: size,
-  borderRadius: size / 2,
-  alignItems: 'center' as const,
-  justifyContent: 'center' as const,
-});
 
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  scroll: {
-    flex: 1,
-  },
-  page: {
-    flexGrow: 1,
-  },
-  topBar: {
-    minHeight: HOME.topBarHeight,
-    paddingTop: HOME.topBarPaddingTop,
-    paddingBottom: HOME.topBarPaddingBottom,
-    paddingHorizontal: SPACING.screenX,
+  header: {
+    paddingHorizontal: SPACE.screen,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: HOME.headerGap,
   },
-  brand: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: HOME.brandGap,
-  },
-  brandText: {
-    ...TYPE.brand,
-    color: COLORS.text,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: HOME.headerButtonGap,
-  },
-  headerButton: {
-    width: HOME.headerButtonSize,
-    height: HOME.headerButtonSize,
-    borderRadius: HOME.headerButtonSize / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: WHITE_ALPHA.faintBorder,
-    backgroundColor: COLORS.surface,
-  },
-  notificationDot: {
-    position: 'absolute',
-    top: HOME.dotInset,
-    right: HOME.dotInset,
-    width: HOME.dotSize,
-    height: HOME.dotSize,
-    borderRadius: HOME.dotSize / 2,
-    borderWidth: HOME.dotBorder,
-    borderColor: COLORS.surface,
-    backgroundColor: COLORS.accent,
-  },
-  week: {
-    paddingTop: HOME.weekPaddingTop,
-    paddingHorizontal: SPACING.screenX,
-  },
-  weekHeading: {
-    minHeight: HOME.weekHeadingHeight,
-    justifyContent: 'center',
-  },
-  weekTitle: {
-    ...TYPE.sectionHeading,
-    color: COLORS.text,
-  },
-  weekRow: {
-    marginTop: HOME.weekRowMarginTop,
-    flexDirection: 'row',
-    gap: HOME.dayGap,
-  },
-  day: {
-    flex: 1,
-    alignItems: 'center',
-    gap: HOME.dayLabelGap,
-  },
-  dayCircle: {
-    width: HOME.daySize,
-    height: HOME.daySize,
-    borderRadius: HOME.daySize / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: HOME.dayRing,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surface,
-  },
-  dayDone: {
-    borderWidth: HOME.todayRing,
-    borderColor: COLORS.text,
-    // The design's faint outer halo around the done day.
-    outlineWidth: 1,
-    outlineColor: WHITE_ALPHA.todayHalo,
-    outlineStyle: 'solid',
-  },
-  dayLabel: {
-    ...TYPE.dayLabel,
-    color: COLORS.muted,
-  },
-  // Grows to fill the screen, and past it when the content is taller.
-  card: {
-    flexGrow: 1,
-    marginHorizontal: HOME.cardInset,
-    marginBottom: HOME.cardInset,
-    overflow: 'hidden',
-    borderRadius: RADIUS.homeCard,
-    borderWidth: 1,
-    borderColor: WHITE_ALPHA.cardBorder,
-    backgroundColor: COLORS.surface,
-  },
-  // Rounded top corners come from the card; the bottom edge is straight.
-  photoBand: {
-    backgroundColor: COLORS.surface,
-  },
-  badge: {
-    position: 'absolute',
-    top: HOME.badgeInset,
-    left: HOME.badgeInset,
-    paddingHorizontal: HOME.badgePaddingX,
-    paddingVertical: HOME.badgePaddingY,
-    borderRadius: RADIUS.pill,
-    borderWidth: 1,
-    borderColor: GLASS.border,
-    backgroundColor: GLASS.fill,
-  },
-  badgeText: {
-    ...TYPE.badge,
-    color: COLORS.white,
-  },
-  body: {
-    flexGrow: 1,
-    paddingTop: HOME.bodyPaddingTop,
-    paddingHorizontal: HOME.contentInset,
-  },
-  cardDate: {
-    ...TYPE.cardDate,
-    color: COLORS.muted,
-  },
-  cardTitle: {
-    ...TYPE.cardTitle,
-    marginTop: HOME.dateTitleGap,
-    color: COLORS.text,
-  },
-  verse: {
-    ...TYPE.verse,
-    marginTop: HOME.titleVerseGap,
-    color: COLORS.text,
-  },
-  reference: {
-    marginTop: HOME.rowGap,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: HOME.referenceIconGap,
-  },
-  referenceText: {
-    ...TYPE.reference,
-    flexShrink: 1,
-    color: COLORS.muted,
-  },
-  tags: {
-    marginTop: HOME.rowGap,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: HOME.tagGap,
-  },
-  tag: {
-    minHeight: HOME.tagHeight,
-    maxWidth: '100%',
-    paddingHorizontal: HOME.tagPaddingX,
-    paddingVertical: HOME.tagPaddingY,
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: RADIUS.pill,
-    borderWidth: 1,
-    borderColor: CHIP_GLASS.border,
-    backgroundColor: CHIP_GLASS.fill,
-  },
-  tagWithIcon: {
-    gap: HOME.tagIconGap,
-    paddingLeft: HOME.tagIconPaddingLeft,
-    paddingRight: HOME.tagIconPaddingRight,
-  },
-  tagText: {
-    ...TYPE.tag,
-    flexShrink: 1,
-    color: WHITE_ALPHA.tagText,
-  },
-  spacer: {
-    flexGrow: 1,
-  },
-  actions: {
-    marginTop: HOME.contentAboveActions,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: HOME.actionGap,
-  },
-  actionsStacked: {
+  headerStacked: {
     flexDirection: 'column',
+    alignItems: 'flex-start',
   },
-  glassButton: {
-    borderWidth: 1,
-    borderColor: GLASS.border,
-    backgroundColor: GLASS.fill,
-    ...SHADOW.glassButton,
+  greeting: {
+    ...TYPE_ROLES.h2,
+    flexShrink: 1,
+    color: COLORS.text,
   },
-  journalButton: circle(HOME.journalButton),
-  listenButton: circle(HOME.listenButton),
-  readButton: {
-    ...circle(HOME.readButton),
-    borderWidth: 1,
-    borderColor: COLORS.accent,
-    backgroundColor: COLORS.accent,
-    ...SHADOW.mainButton,
+  sections: {
+    marginTop: HOME.sectionGap,
+    paddingHorizontal: SPACE.screen,
+    gap: HOME.sectionGap,
+  },
+  cards: {
+    gap: SPACE.md,
+  },
+  cardsSideBySide: {
+    flexDirection: 'row',
+  },
+  halfCard: {
+    flex: 1,
   },
 });
