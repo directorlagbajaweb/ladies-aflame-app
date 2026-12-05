@@ -154,6 +154,36 @@ won't cut off, and warns if `app.json` is above it. Test the script's logic with
 
 The splash and app icon only appear in a real build, not in Expo Go.
 
+## Redesign images
+
+The onboarding photos, the Stories illustration and the Light your flame
+ember are generated from the originals in `assets/images/redesign/source/`
+(kept in the repo, never changed by the script). To regenerate them all, for
+example after replacing a source with a portrait original:
+
+```bash
+python3 scripts/build-redesign-images.py
+```
+
+Like the brand script it needs only Python 3 with Pillow and numpy. It writes
+these files in `assets/images/redesign/`, the names `src/content/imageSlots.ts`
+expects:
+
+- `onboarding-1.jpg`, `onboarding-2.jpg`, `onboarding-3.jpg`: 3:4 crops
+  centred on each photo's subject (the focus points are `PHOTOS` at the top of
+  the script; retune them for a new source). Never enlarged; shrunk only if
+  wider than 1290px.
+- `stories-hero.png`: the watercolour's white paper turned into transparency
+  (unmixed, so soft edges keep their colour and leave no white rim; white
+  areas the drawing encloses, like the sail, stay opaque), trimmed, at most
+  1290px wide.
+- `flame-intro.png`: the flame's black turned into transparency (unmixed, so
+  the glow stays soft), cropped square around the flame, 420x420.
+
+Its tests run with the others:
+`python3 -B -m unittest discover -s scripts -p 'test_*.py'`. Home's image
+(`home-hero`) has no file yet and shows a placeholder glow.
+
 ## Bible text
 
 The app ships the whole King James Version (66 books, 1,189 chapters, 31,102

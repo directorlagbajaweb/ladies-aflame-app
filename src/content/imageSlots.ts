@@ -1,11 +1,12 @@
 /*
- * Image slots for the redesign. The images will be supplied for
- * assets/images/redesign/. Until a file arrives its `source` is null and
- * ImageSlot shows a gradient placeholder.
+ * Image slots for the redesign, in assets/images/redesign/. A slot whose
+ * `source` is null shows ImageSlot's gradient placeholder.
  *
- * When a file arrives: put it at assets/images/redesign/<file>, then set
- * source to require('../../assets/images/redesign/<file>'). imageSlots.test.ts
- * fails if a file is there but not wired up, or wired up but missing.
+ * The files are generated from the originals in assets/images/redesign/source/
+ * by `python3 scripts/build-redesign-images.py` (see README). For a new slot:
+ * add its source and build step, run the script, then set source to
+ * require('../../assets/images/redesign/<file>'). imageSlots.test.ts fails if
+ * a file is there but not wired up, or wired up but missing.
  */
 
 export type ImageSlotKind = 'photo' | 'illustration';
@@ -41,7 +42,7 @@ export const IMAGE_SLOTS: Record<ImageSlotName, ImageSlotSpec> = {
     width: 1290,
     height: 1720,
     note: 'Onboarding slide 1, top, curved bottom edge. Subject in the centre 70%.',
-    source: null,
+    source: require('../../assets/images/redesign/onboarding-1.jpg'),
   },
   'onboarding-2': {
     file: 'onboarding-2.jpg',
@@ -49,7 +50,7 @@ export const IMAGE_SLOTS: Record<ImageSlotName, ImageSlotSpec> = {
     width: 1290,
     height: 1720,
     note: 'Onboarding slide 2, bottom, curved top edge. Journaling and prayer.',
-    source: null,
+    source: require('../../assets/images/redesign/onboarding-2.jpg'),
   },
   'onboarding-3': {
     file: 'onboarding-3.jpg',
@@ -57,7 +58,7 @@ export const IMAGE_SLOTS: Record<ImageSlotName, ImageSlotSpec> = {
     width: 1290,
     height: 1720,
     note: 'Onboarding slide 3, top, curved bottom edge. The Bible, reading.',
-    source: null,
+    source: require('../../assets/images/redesign/onboarding-3.jpg'),
   },
   'home-hero': {
     file: 'home-hero.png',
@@ -73,7 +74,7 @@ export const IMAGE_SLOTS: Record<ImageSlotName, ImageSlotSpec> = {
     width: 1290,
     height: 1000,
     note: 'Stories screen, in the glow at the top.',
-    source: null,
+    source: require('../../assets/images/redesign/stories-hero.png'),
   },
   'flame-intro': {
     file: 'flame-intro.png',
@@ -81,6 +82,6 @@ export const IMAGE_SLOTS: Record<ImageSlotName, ImageSlotSpec> = {
     width: 1290,
     height: 1200,
     note: 'Optional. Light your flame, a faint ember above the heading.',
-    source: null,
+    source: require('../../assets/images/redesign/flame-intro.png'),
   },
 };
