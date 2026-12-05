@@ -2,13 +2,13 @@ import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } fro
 
 import { Icon } from '@/components/Icon';
 import {
-  BOX_SHADOW,
   COLORS,
   HOME,
   RADIUS,
   SPACE,
   TAP_TARGET,
   TYPE_ROLES,
+  WHITE_CARD,
 } from '@/constants/theme';
 import { DAYS_IN_YEAR, type Devotional } from '@/content/devotionals';
 import {
@@ -104,10 +104,8 @@ export function YesterdayCard({ devotional, onPress, style }: YesterdayProps) {
 
 const styles = StyleSheet.create({
   card: {
+    ...WHITE_CARD,
     overflow: 'hidden',
-    borderRadius: RADIUS.verseCard,
-    backgroundColor: COLORS.white,
-    boxShadow: BOX_SHADOW.floating,
   },
   // The part that opens Read: the whole card when there is no Listen pill.
   main: {

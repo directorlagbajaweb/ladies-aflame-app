@@ -125,12 +125,14 @@ export const BIBLE = {
   toggleHeight: 44,
   togglePaddingX: 16,
   togglePaddingY: 8,
-  listMarginTop: 20,
-  rowHeight: 56,
-  rowPaddingX: 16,
-  rowPaddingY: 12,
-  metaGap: 8,
-  chevronSize: 16,
+  // The book cards: a 2-column grid (1 column at large text or on narrow
+  // phones; see bookGridColumns).
+  gridMarginTop: 20,
+  gridGap: 10,
+  cardPadding: 12,
+  cardTextGap: 2,
+  // At least TAP_TARGET; grows with large text.
+  cardMinHeight: 72,
 };
 
 // Chapter grid: numbered cells in the card style.
@@ -183,6 +185,17 @@ export const READ = {
   rowIconSize: 18,
   chevronSize: 16,
   journalMarginTop: 40,
+};
+
+// The Read more card: Read's reflection and prayer, and the prayer on Prayer.
+// The collapsed height is READ_MORE_LINES of body text (src/utils/readMore.ts).
+export const READ_MORE = {
+  cardPadding: 20,
+  // The fade into the card's white at the bottom of the collapsed text, in lines.
+  fadeLines: 1.5,
+  expandMs: 250,
+  buttonMarginTop: 6,
+  buttonPaddingX: 8,
 };
 
 // Not-found and error screens.

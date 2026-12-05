@@ -1,3 +1,5 @@
+import { COLORS } from './colors';
+
 // Shared sizes: buttons, large text, stack screens, radii, spacing, shadows,
 // the back button and the logo. Per-screen measurements are in screens.ts.
 
@@ -123,3 +125,13 @@ export const BLOCK = {
   avatarInitialShare: 0.42,
   avatarLogoShare: 0.56,
 };
+
+// The white card, as on Home's today's-verse card: Read's reflection and
+// prayer, the prayer on Prayer, and the Bible's book cards share it. Text on
+// it is COLORS.ink, inkMuted, or accentOnLight for small accent text (all at
+// least 4.5:1 on white and on whitePressed; theme.test.ts checks).
+export const WHITE_CARD = {
+  borderRadius: RADIUS.verseCard,
+  backgroundColor: COLORS.white,
+  boxShadow: BOX_SHADOW.floating,
+} as const;

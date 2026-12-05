@@ -7,6 +7,7 @@ import { BackButton } from '@/components/BackButton';
 import { GlowHero } from '@/components/GlowHero';
 import { Icon } from '@/components/Icon';
 import { PillButton } from '@/components/PillButton';
+import { ReadMoreText } from '@/components/ReadMoreText';
 import { SectionHeader } from '@/components/SectionHeader';
 import { COLORS, READ, RADIUS, SPACE, STACK_SCREEN, TYPE_ROLES } from '@/constants/theme';
 import { getDevotional } from '@/content/devotionals';
@@ -115,9 +116,10 @@ function Section({ section }: { section: ReadSection }) {
       );
     case 'reflection':
     case 'prayer':
+      // In the white card; long text collapses with Read more.
       return (
         <Block heading={section.heading}>
-          <Paragraphs items={section.paragraphs} />
+          <ReadMoreText paragraphs={section.paragraphs} paragraphGap={READ.paragraphGap} />
         </Block>
       );
     case 'selfReflection':

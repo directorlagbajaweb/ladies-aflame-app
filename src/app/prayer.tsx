@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackButton } from '@/components/BackButton';
 import { GlowHero } from '@/components/GlowHero';
 import { Icon } from '@/components/Icon';
+import { ReadMoreText } from '@/components/ReadMoreText';
 import {
   COLORS,
   DISABLED_OPACITY,
@@ -92,14 +93,10 @@ export default function PrayerScreen() {
           </View>
         </View>
 
-        {/* Never cut off: no line limit, and the whole screen scrolls. Paragraph
-            spacing comes from the gap, never from blank lines. */}
+        {/* In the white card, as on Read: a long prayer collapses with Read
+            more, and screen readers always get all of it. */}
         <View style={styles.prayer}>
-          {devotional.prayer.map((paragraph, i) => (
-            <Text key={i} selectable style={styles.prayerText}>
-              {paragraph}
-            </Text>
-          ))}
+          <ReadMoreText paragraphs={devotional.prayer} paragraphGap={PRAYER.paragraphGap} />
         </View>
       </View>
     </ScrollView>
@@ -175,10 +172,5 @@ const styles = StyleSheet.create({
   },
   prayer: {
     marginTop: PRAYER.sectionGap,
-    gap: PRAYER.paragraphGap,
-  },
-  prayerText: {
-    ...TYPE_ROLES.body,
-    color: COLORS.textSoft,
   },
 });

@@ -33,6 +33,8 @@ export const TYPE_ROLES = {
   h2: { ...FACE.heading, ...size(22) },
   // Card titles.
   h3: { ...FACE.heading, ...size(18, 26) },
+  // Small card titles: the Bible's book cards, two to a row.
+  h4: { ...FACE.heading, ...size(16, 24) },
   // The verse on the white card.
   verse: { ...FACE.label, ...size(18, 28) },
   body: { ...FACE.body, ...size(16, 26) },

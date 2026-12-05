@@ -78,6 +78,7 @@ const textPairs: [string, string, string[]][] = [
   ['accent label on the white card', COLORS.accentOnLight, ON.white],
   ['ink on the white card, pressed', COLORS.ink, ON.whitePressed],
   ['muted ink on the white card, pressed', COLORS.inkMuted, ON.whitePressed],
+  ['Read more / Show less on the white card, pressed', COLORS.accentOnLight, ON.whitePressed],
 ];
 
 const shapePairs: [string, string, string[]][] = [

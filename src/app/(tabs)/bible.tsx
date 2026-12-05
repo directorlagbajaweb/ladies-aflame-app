@@ -1,13 +1,13 @@
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
-import { Icon } from '@/components/Icon';
 import { SearchPill } from '@/components/SearchPill';
 import { useTabBarSpace } from '@/components/TabBar';
-import { BIBLE, BOX_SHADOW, COLORS, RADIUS, SPACE, TYPE_ROLES } from '@/constants/theme';
+import { BIBLE, BOX_SHADOW, COLORS, RADIUS, SPACE, TYPE_ROLES, WHITE_CARD } from '@/constants/theme';
 import { BIBLE_INDEX } from '@/content/bible/bible';
+import { bookCardWidth, bookGridColumns, bookNameMaxScale } from '@/content/bible/bookGrid';
 import {
   chapterLabel,
   isSingleChapter,
@@ -27,8 +27,19 @@ const TESTAMENTS: { key: Testament; label: string; books: BookSummary[] }[] = [
 export default function BibleScreen() {
   const insets = useSafeAreaInsets();
   const tabBarSpace = useTabBarSpace();
+  const { width, fontScale } = useWindowDimensions();
   // The title steps down and stops growing at large text, so no word breaks.
-  const heading = titleStyle(useWindowDimensions().fontScale);
+  const heading = titleStyle(fontScale);
+  const columns = bookGridColumns({
+    width,
+    fontScale,
+    screenPadding: SPACE.screen,
+    gap: BIBLE.gridGap,
+    cardPadding: BIBLE.cardPadding,
+  });
+  const cardWidth = bookCardWidth(width, columns, SPACE.screen, BIBLE.gridGap);
+  // Book names stop growing where "Thessalonians" would no longer fit a card.
+  const nameMaxScale = bookNameMaxScale(cardWidth - 2 * BIBLE.cardPadding);
   const router = useRouter();
   const [testament, setTestament] = useState<Testament>('old');
   const books = TESTAMENTS.find((t) => t.key === testament)!.books;
@@ -84,25 +95,27 @@ export default function BibleScreen() {
         })}
       </View>
 
-      <View style={styles.list}>
-        {books.map((book, i) => {
+      {/* White book cards, two to a row (one at large text or on narrow phones). */}
+      <View style={styles.grid}>
+        {books.map((book) => {
           const chapters = chapterLabel(book.chapters);
           return (
-            <Fragment key={book.id}>
-              {i > 0 && <View style={styles.divider} />}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${book.name}, ${chapters}`}
-                onPress={() => open(book)}
-                style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-              >
-                <Text style={styles.bookName}>{book.name}</Text>
-                <View style={styles.meta}>
-                  <Text style={styles.metaText}>{chapters}</Text>
-                  <Icon name="chevron" size={BIBLE.chevronSize} color={COLORS.muted} />
-                </View>
-              </Pressable>
-            </Fragment>
+            <Pressable
+              key={book.id}
+              accessibilityRole="button"
+              accessibilityLabel={`${book.name}, ${chapters}`}
+              onPress={() => open(book)}
+              style={({ pressed }) => [
+                styles.card,
+                { width: cardWidth },
+                pressed && styles.cardPressed,
+              ]}
+            >
+              <Text style={styles.bookName} maxFontSizeMultiplier={nameMaxScale}>
+                {book.name}
+              </Text>
+              <Text style={styles.chapters}>{chapters}</Text>
+            </Pressable>
           );
         })}
       </View>
@@ -161,47 +174,29 @@ const styles = StyleSheet.create({
   pillTextSelected: {
     color: COLORS.onAccent,
   },
-  list: {
-    marginTop: BIBLE.listMarginTop,
-    overflow: 'hidden',
-    borderRadius: RADIUS.card,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surface,
-  },
-  // With large text the chapter count wraps under the book name.
-  row: {
-    minHeight: BIBLE.rowHeight,
-    paddingHorizontal: BIBLE.rowPaddingX,
-    paddingVertical: BIBLE.rowPaddingY,
+  grid: {
+    marginTop: BIBLE.gridMarginTop,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    columnGap: BIBLE.metaGap,
+    gap: BIBLE.gridGap,
   },
-  rowPressed: {
-    backgroundColor: COLORS.raised,
+  // Cards in a row stretch to the tallest, so their tops and bottoms line up.
+  card: {
+    ...WHITE_CARD,
+    minHeight: BIBLE.cardMinHeight,
+    padding: BIBLE.cardPadding,
+    justifyContent: 'center',
+    gap: BIBLE.cardTextGap,
   },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    marginLeft: BIBLE.rowPaddingX,
-    backgroundColor: COLORS.border,
+  cardPressed: {
+    backgroundColor: COLORS.whitePressed,
   },
   bookName: {
-    ...TYPE_ROLES.label,
-    flexShrink: 1,
-    // Lets a name longer than the row break onto two lines, as on a phone.
-    minWidth: 0,
-    color: COLORS.text,
+    ...TYPE_ROLES.h4,
+    color: COLORS.ink,
   },
-  meta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: BIBLE.metaGap,
-  },
-  metaText: {
+  chapters: {
     ...TYPE_ROLES.bodySmall,
-    color: COLORS.muted,
+    color: COLORS.inkMuted,
   },
 });
