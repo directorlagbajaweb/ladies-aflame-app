@@ -1,9 +1,3 @@
-<!--
-Delete this note before pasting the text into the page. This is the account
-deletion page Google Play requires (Play Console → App content → Data
-deletion). Fill in [MINISTRY LEGAL NAME].
--->
-
 # Delete your Ladies Aflame account
 
 You can delete your Ladies Aflame account and the information that goes with it at any time. Here's how.
@@ -45,4 +39,4 @@ You can keep using the app without an account after deleting it.
 
 ---
 
-Ladies Aflame is provided by [MINISTRY LEGAL NAME], Nigeria. Privacy Policy: https://sites.google.com/view/ladiesaflame/privacy
+Ladies Aflame is provided by Ladies Aflame Ministry, Nigeria. Privacy Policy: https://sites.google.com/view/ladiesaflame/privacy

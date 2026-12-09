@@ -28,7 +28,6 @@ import {
  *   never mix.
  * - An upload that fails (offline) is queued and tried again when Home comes
  *   into view or the app returns to the foreground.
- * - Nothing is uploaded while a development preview day is active.
  *
  * Nothing here is logged. The pure parts (mergeDays, actionOnSignIn) are
  * tested in streakSync.test.ts.

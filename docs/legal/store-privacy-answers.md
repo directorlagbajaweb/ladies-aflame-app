@@ -67,7 +67,7 @@ these logs, and to keep them described in the privacy policy (they are, under
 | Privacy policy | https://sites.google.com/view/ladiesaflame/privacy |
 | Ads | **No**, the app contains no ads |
 | App access | **Some functionality is restricted**: give a demo account (email and password) for Log in. Everything else works without an account. |
-| Target audience and content | Ages [MINIMUM AGE] and over (the recommendation in the step 26a plan was 18 and over, which keeps the app out of the Families policy) |
+| Target audience and content | **18 and over** only (no younger age groups, so the Families policy doesn't apply). The privacy policy and terms say accounts are for people aged 18 and over, and Sign up asks people to confirm it. |
 | Content rating | Fill in the IARC questionnaire: reference app, no violence, no sexual content, no profanity, no gambling, no user-to-user communication (reactions are anonymous counts), no sharing of location, no purchases |
 | News app | No |
 | Health apps | No |

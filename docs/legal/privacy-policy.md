@@ -1,18 +1,12 @@
-<!--
-DRAFT. Before publishing, ask someone with legal knowledge (ideally familiar
-with the Nigeria Data Protection Act 2023) to review this policy, and fill in
-every placeholder in square brackets. Delete this note before pasting the text into the page.
--->
-
 # Ladies Aflame Privacy Policy
 
-Effective date: [EFFECTIVE DATE]
+Effective date: 9 December 2026
 
 Ladies Aflame is a free app for daily devotionals, the King James Bible and Bible stories. We want you to be able to use it with peace of mind, so this page explains, in plain words, what the app keeps, what it never collects, and what you can do about it.
 
 ## Who we are
 
-The Ladies Aflame app is provided by [MINISTRY LEGAL NAME] ("we", "us"), a ministry based in Nigeria. We are responsible for the personal information described here.
+The Ladies Aflame app is provided by Ladies Aflame Ministry ("we", "us"), a ministry based in Nigeria. We are responsible for the personal information described here.
 
 If you have any question about your information, email us at **ladiesaflame.app@gmail.com**.
 
@@ -56,7 +50,7 @@ The app has **no advertising** and **no tracking** across other apps or websites
 
 ## Who handles your information for us
 
-We use **Supabase** (supabase.com) to run the app's accounts and to store the information above. Supabase processes it only on our instructions and only to provide this service. Our Supabase project is hosted in [SUPABASE REGION]. That may be outside Nigeria; where it is, we rely on Supabase's security measures and contractual commitments to protect your information.
+We use **Supabase** (supabase.com) to run the app's accounts and to store the information above. Supabase processes it only on our instructions and only to provide this service. Our Supabase project is hosted in the United States, in Supabase's West US (North California) region, so your information is stored outside Nigeria. We rely on Supabase's security measures and contractual commitments to protect it there.
 
 Information travels between the app and Supabase over encrypted connections (HTTPS).
 
@@ -93,7 +87,7 @@ If you live in Nigeria and are not satisfied with our answer, you can complain t
 
 ## Children
 
-The app's devotionals and stories are suitable for all ages, but you must be at least [MINIMUM AGE] years old to create an account. We don't knowingly hold information about anyone younger. If you believe a child under [MINIMUM AGE] has created an account, email us and we'll delete it.
+The app's devotionals and stories are suitable for all ages, but you must be at least 18 years old to create an account. We don't knowingly hold information about anyone younger. If you believe a child under 18 has created an account, email us and we'll delete it.
 
 ## Keeping your information safe
 
@@ -105,6 +99,6 @@ If we change how the app uses information (for example when we add new features)
 
 ## Contact us
 
-[MINISTRY LEGAL NAME]
+LADIES AFLAME MINISTRY
 Nigeria
 Email: **ladiesaflame.app@gmail.com**

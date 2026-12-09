@@ -185,7 +185,7 @@ export default function SignUpScreen() {
       {/* One sentence with the two links inside it. Screen readers find them
           as links (the rotor on iOS, the links menu on Android). */}
       <Text style={styles.consent}>
-        By creating an account you agree to our{' '}
+        By creating an account you confirm you&apos;re 18 or older and agree to our{' '}
         <Text
           style={styles.inlineLink}
           accessibilityRole="link"

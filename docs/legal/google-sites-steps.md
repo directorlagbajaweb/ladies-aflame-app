@@ -16,13 +16,10 @@ before testers use the app.
 
 ## Before you start
 
-1. Fill in the placeholders in `docs/legal/privacy-policy.md`,
-   `terms.md` and `delete-account.md`: [MINISTRY LEGAL NAME],
-   [MINIMUM AGE], [SUPABASE REGION] and [EFFECTIVE DATE]. Search each file
-   for `[` to be sure none is left.
-2. Delete the grey note at the top of each file (the part between
-   `<!--` and `-->`).
-3. Ideally, have someone with legal knowledge read the privacy policy and
+1. The placeholders are already filled in (Ladies Aflame Ministry, age 18,
+   Supabase region West US (North California), effective date 9 December
+   2026). If any of these changes, edit the files first.
+2. Ideally, have someone with legal knowledge read the privacy policy and
    terms first.
 
 The files are written in Markdown (`#` marks a heading, `**…**` bold text).

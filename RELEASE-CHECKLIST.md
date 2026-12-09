@@ -86,10 +86,12 @@ the feature back with nothing else to change.
       written to match the app (first name, email, user ID, streak dates and
       story reactions on Supabase; the journal, reading history and reminders
       stay on the phone).
-- [ ] **Review and fill in the legal pages.** Have someone with legal
-      knowledge review the privacy policy and terms (ideally familiar with the
-      Nigeria Data Protection Act 2023), and fill in [MINISTRY LEGAL NAME],
-      [MINIMUM AGE], [SUPABASE REGION] and [EFFECTIVE DATE].
+- [x] **Legal pages filled in (step 26d-fix).** Ladies Aflame Ministry, age
+      18, Supabase region West US (North California), effective date
+      9 December 2026.
+- [ ] **Legal review.** Have someone with legal knowledge review the privacy
+      policy and terms (ideally familiar with the Nigeria Data Protection Act
+      2023). Update the effective date if the text changes.
 - [ ] **Publish them on Google Sites** with ladiesaflame.app@gmail.com, at
       `sites.google.com/view/ladiesaflame` with the pages `/privacy`,
       `/terms` and `/delete-account` (`docs/legal/google-sites-steps.md`).
@@ -99,9 +101,11 @@ the feature back with nothing else to change.
 - [ ] **Privacy policy link on the About screen.** Add a link to the privacy
       policy on About (`src/app/about.tsx`, next to the "Your journal is saved
       only on this phone." line).
-- [ ] **Minimum age.** The policy and terms say accounts are for people aged
-      [MINIMUM AGE] and over, but Sign up doesn't ask anyone's age. Decide the
-      age (with the Play target audience), and whether Sign up should say it.
+- [x] **Minimum age: 18 (step 26d-fix).** The policy and terms say accounts
+      are for people aged 18 and over, Sign up's consent line says "By
+      creating an account you confirm you're 18 or older and agree to our
+      Terms and Privacy Policy.", and the Play target audience is 18 and over
+      (`docs/legal/store-privacy-answers.md`).
 - [ ] **Play Data safety form.** Fill it in from
       `docs/legal/store-privacy-answers.md`, with the privacy policy and
       delete-account URLs. Update it, the policy and the delete-account page

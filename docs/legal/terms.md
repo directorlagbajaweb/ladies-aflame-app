@@ -1,22 +1,16 @@
-<!--
-DRAFT. Before publishing, ask someone with legal knowledge to review these
-terms, and fill in every placeholder in square brackets. Delete this note before pasting the
-text into the page.
--->
-
 # Ladies Aflame Terms of Use
 
-Effective date: [EFFECTIVE DATE]
+Effective date: 9 December 2026
 
-Welcome to Ladies Aflame, a free app for daily devotionals, the King James Bible and Bible stories, provided by [MINISTRY LEGAL NAME] ("we", "us"), a ministry based in Nigeria. By using the app, you agree to these terms. Please read them; they're short.
+Welcome to Ladies Aflame, a free app for daily devotionals, the King James Bible and Bible stories, provided by Ladies Aflame Ministry ("we", "us"), a ministry based in Nigeria. By using the app, you agree to these terms. Please read them; they're short.
 
 ## Using the app
 
-The app is free. You can use it without an account. If you create one, you must be at least [MINIMUM AGE] years old, give a real email address that you can use, and keep your password to yourself. You're responsible for what happens through your account, so tell us at **ladiesaflame.app@gmail.com** if you think someone else is using it.
+The app is free. You can use it without an account. If you create one, you must be at least 18 years old, give a real email address that you can use, and keep your password to yourself. You're responsible for what happens through your account, so tell us at **ladiesaflame.app@gmail.com** if you think someone else is using it.
 
 ## Our content
 
-The devotionals, prayers, reflections, Bible stories, illustrations, the Ladies Aflame name and logo, and the design of the app belong to [MINISTRY LEGAL NAME]. You're welcome to read them, pray with them and share short quotes with others, for example with a friend or in a Bible study, as long as you mention Ladies Aflame. Please don't copy, sell or republish our content in bulk, or present it as your own, without asking us first.
+The devotionals, prayers, reflections, Bible stories, illustrations, the Ladies Aflame name and logo, and the design of the app belong to Ladies Aflame Ministry. You're welcome to read them, pray with them and share short quotes with others, for example with a friend or in a Bible study, as long as you mention Ladies Aflame. Please don't copy, sell or republish our content in bulk, or present it as your own, without asking us first.
 
 ## The King James Bible
 
@@ -53,6 +47,6 @@ These terms are governed by the laws of the Federal Republic of Nigeria.
 
 ## Contact us
 
-[MINISTRY LEGAL NAME]
+LADIES AFLAME MINISTRY
 Nigeria
 Email: **ladiesaflame.app@gmail.com**
