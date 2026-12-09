@@ -1,5 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Redirect } from 'expo-router';
 
 import { BackButton } from '@/components/BackButton';
 import { GlowHero } from '@/components/GlowHero';
@@ -15,6 +16,7 @@ import {
   TYPE_ROLES,
 } from '@/constants/theme';
 import { fromDateKey } from '@/content/devotionals/today';
+import { AUDIO_ENABLED } from '@/content/features';
 import { useCountToday } from '@/hooks/useCountToday';
 import { useToday } from '@/hooks/useToday';
 import { formatDuration, formatLongDate } from '@/utils/date';
@@ -25,10 +27,15 @@ const NO_LENGTH = '–:––';
 
 // The day's prayer, pushed over Home (from the Listen pill on today's verse
 // card, shown once the day has audio) so Back returns there. The audio player
-// will live here.
-export default function PrayerScreen() {
+// will live here. While audio is off (AUDIO_ENABLED), this route opens Read
+// for the same day instead, replacing itself so Back still returns to Home.
+export default function PrayerRoute() {
+  if (!AUDIO_ENABLED) return <Redirect href="/today" />;
+  return <PrayerScreen />;
+}
+
+function PrayerScreen() {
   const insets = useSafeAreaInsets();
-  // The day follows the development preview; the date is always the real one.
   const { dateKey, day, devotional } = useToday();
   const audio = devotional.audio;
 

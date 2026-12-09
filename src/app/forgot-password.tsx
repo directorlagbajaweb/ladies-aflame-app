@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 
 import { AccountScreen } from '@/components/AccountScreen';
 import { Banner } from '@/components/Banner';
@@ -10,6 +10,7 @@ import { TextLink } from '@/components/TextLink';
 import { ACCOUNT } from '@/constants/theme';
 import { PROBLEMS, type AuthProblem } from '@/content/account/errors';
 import { checkEmail, EMAIL_MAX, fieldState } from '@/content/account/validation';
+import { PASSWORD_RESET_ENABLED } from '@/content/features';
 import { useAuth } from '@/context/AuthContext';
 
 /**
@@ -17,7 +18,14 @@ import { useAuth } from '@/context/AuthContext';
  * code and opens the code screen, which never says whether an account
  * exists (resetRequestResult).
  */
-export default function ForgotPasswordScreen() {
+// Off until the email domain sends reset codes (PASSWORD_RESET_ENABLED):
+// back to Log in.
+export default function ForgotPasswordScreenRoute() {
+  if (!PASSWORD_RESET_ENABLED) return <Redirect href="/log-in" />;
+  return <ForgotPasswordScreen />;
+}
+
+function ForgotPasswordScreen() {
   const router = useRouter();
   const { configured, requestPasswordReset } = useAuth();
   const [email, setEmail] = useState('');

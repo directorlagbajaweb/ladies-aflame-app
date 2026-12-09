@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { StyleSheet, View, type TextInputInstance } from 'react-native';
+import { Linking, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { AccountScreen } from '@/components/AccountScreen';
@@ -9,7 +9,9 @@ import { TextField } from '@/components/TextField';
 import { TextLink } from '@/components/TextLink';
 import { ACCOUNT } from '@/constants/theme';
 import { PROBLEMS, SIGNED_OUT_ELSEWHERE, type AuthProblem } from '@/content/account/errors';
+import { PASSWORD_HELP, PASSWORD_HELP_MAILTO, PASSWORD_HELP_TEXT } from '@/content/account/passwordHelp';
 import { checkEmail, EMAIL_MAX, fieldState, type Check } from '@/content/account/validation';
+import { PASSWORD_RESET_ENABLED } from '@/content/features';
 import { useAuth } from '@/context/AuthContext';
 
 type Field = 'email' | 'password';
@@ -138,13 +140,30 @@ export default function LogInScreen() {
             onSubmitEditing={submit}
             editable={!busy}
           />
-          <TextLink
-            label="Forgot password?"
-            small
-            onPress={() => router.push('/forgot-password')}
-            disabled={busy}
-            style={styles.forgot}
-          />
+          {PASSWORD_RESET_ENABLED ? (
+            <TextLink
+              label="Forgot password?"
+              small
+              onPress={() => router.push('/forgot-password')}
+              disabled={busy}
+              style={styles.forgot}
+            />
+          ) : (
+            // Until the email domain sends reset codes: email the ministry.
+            <TextLink
+              prefix={PASSWORD_HELP.before}
+              label={PASSWORD_HELP.link}
+              suffix={PASSWORD_HELP.after}
+              small
+              role="link"
+              accessibilityLabel={PASSWORD_HELP_TEXT}
+              accessibilityHint="Opens your email app."
+              onPress={() => {
+                Linking.openURL(PASSWORD_HELP_MAILTO).catch(() => {});
+              }}
+              style={styles.help}
+            />
+          )}
         </View>
       </View>
 
@@ -173,6 +192,10 @@ const styles = StyleSheet.create({
   forgot: {
     alignSelf: 'flex-end',
     marginRight: -ACCOUNT.linkPaddingX,
+  },
+  // A sentence, so it spans the card and wraps, centred.
+  help: {
+    marginHorizontal: -ACCOUNT.linkPaddingX,
   },
   button: {
     marginTop: ACCOUNT.buttonTop,

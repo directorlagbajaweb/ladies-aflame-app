@@ -8,18 +8,22 @@
     "scheme": "ladiesaflame",
     "userInterfaceStyle": "dark",
     "ios": {
-      "bundleIdentifier": "org.ladiesaflame.app"
+      "bundleIdentifier": "org.ladiesaflame.app",
+      "supportsTablet": false
     },
     "android": {
       "package": "org.ladiesaflame.app",
       "adaptiveIcon": {
-        "backgroundColor": "#000000",
+        "backgroundColor": "#1C0A16",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": [
-        "com.google.android.c2dm.permission.RECEIVE"
+        "com.google.android.c2dm.permission.RECEIVE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ]
     },
     "web": {
@@ -31,7 +35,10 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#09090A",
+          "backgroundColor": "#1C0A16",
+          "dark": {
+            "backgroundColor": "#1C0A16"
+          },
           "image": "./assets/images/logo-full.png",
           "imageWidth": 240,
           "android": {
@@ -40,7 +47,12 @@
           }
         }
       ],
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       "expo-status-bar",
       "expo-web-browser",
       [

@@ -6,6 +6,8 @@ type Props = {
   label: string;
   /** Plain words before the link, in the same tap area ("Already have an account?"). */
   prefix?: string;
+  /** Plain words after the link, in the same tap area ("and we'll help you."). */
+  suffix?: string;
   onPress: () => void;
   disabled?: boolean;
   accessibilityLabel?: string;
@@ -24,6 +26,7 @@ type Props = {
 export function TextLink({
   label,
   prefix,
+  suffix,
   onPress,
   disabled = false,
   accessibilityLabel,
@@ -35,7 +38,7 @@ export function TextLink({
   return (
     <Pressable
       accessibilityRole={role}
-      accessibilityLabel={accessibilityLabel ?? (prefix ? `${prefix} ${label}` : label)}
+      accessibilityLabel={accessibilityLabel ?? [prefix, label, suffix].filter(Boolean).join(' ')}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled }}
       disabled={disabled}
@@ -45,6 +48,7 @@ export function TextLink({
       <Text style={[styles.text, small && styles.small]}>
         {prefix && <Text style={styles.prefix}>{prefix} </Text>}
         <Text style={[styles.label, small && styles.small, disabled && styles.disabled]}>{label}</Text>
+        {suffix && <Text style={styles.prefix}> {suffix}</Text>}
       </Text>
     </Pressable>
   );

@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 
 import { AccountScreen } from '@/components/AccountScreen';
 import { Banner } from '@/components/Banner';
@@ -7,6 +7,7 @@ import { CodeEntry } from '@/components/CodeEntry';
 import { PillButton } from '@/components/PillButton';
 import { ACCOUNT } from '@/constants/theme';
 import { breakableEmail } from '@/content/account/validation';
+import { PASSWORD_RESET_ENABLED } from '@/content/features';
 import { useAuth } from '@/context/AuthContext';
 
 /**
@@ -14,7 +15,14 @@ import { useAuth } from '@/context/AuthContext';
  * and the guard opens the new password screen (recoveryPending). It never
  * says whether the account exists: a wrong code reads the same either way.
  */
-export default function ResetCodeScreen() {
+// Off until the email domain sends reset codes (PASSWORD_RESET_ENABLED):
+// back to Log in.
+export default function ResetCodeScreenRoute() {
+  if (!PASSWORD_RESET_ENABLED) return <Redirect href="/log-in" />;
+  return <ResetCodeScreen />;
+}
+
+function ResetCodeScreen() {
   const router = useRouter();
   const { pendingRecovery, verifyRecoveryCode, resendRecoveryCode } = useAuth();
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/forgot-password'));

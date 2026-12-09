@@ -44,7 +44,10 @@ export default function AboutScreen() {
         <Icon name="lock" size={ABOUT.lockIconSize} color={COLORS.muted} />
         <View style={styles.privacyText}>
           <Text style={styles.muted}>Your journal is saved only on this phone.</Text>
-          <Text style={styles.muted}>Your reading place and streak are saved on this phone.</Text>
+          <Text style={styles.muted}>
+            Your reading place is saved on this phone. If you&apos;re signed in, your streak is also
+            saved to your account.
+          </Text>
         </View>
       </View>
       </View>

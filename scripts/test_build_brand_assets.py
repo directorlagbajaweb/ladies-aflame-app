@@ -160,5 +160,40 @@ class NotificationIcon(unittest.TestCase):
         self.assertLessEqual(max(x1 - x0, y1 - y0), round(96 * 20 / 24) + 1)
         self.assertGreaterEqual(min(x0, y0), (96 - 81) // 2 - 1)
 
+class Background(unittest.TestCase):
+    def test_hex_rgb(self):
+        np.testing.assert_allclose(b.hex_rgb("#1C0A16"), np.array([28, 10, 22]) / 255)
+
+    def test_background_is_the_app_berry(self):
+        self.assertEqual(b.BACKGROUND, "#1C0A16")
+
+    def test_on_background_mixes_by_alpha(self):
+        rgba = np.zeros((1, 3, 4))
+        rgba[0, 1] = [*PINK, 1.0]
+        rgba[0, 2] = [*PINK, 0.5]
+        out = b.on_background(rgba, "#1C0A16")
+        berry = b.hex_rgb("#1C0A16")
+        np.testing.assert_allclose(out[0, 0], berry)
+        np.testing.assert_allclose(out[0, 1], PINK)
+        np.testing.assert_allclose(out[0, 2], (PINK + berry) / 2)
+
+
+class FeatureGraphic(unittest.TestCase):
+    def test_layout_centres_logo_and_line_as_one_block(self):
+        lx, ly, text_y = b.feature_layout(600, 270, 50, size=(1024, 500), gap=30)
+        self.assertEqual(lx, 212)
+        self.assertEqual(ly, 75)  # (500 - (270 + 30 + 50)) // 2
+        self.assertEqual(text_y, 75 + 270 + 30 + 25)
+
+    @unittest.skipUnless(b.FEATURE_FONT.exists(), "Poppins isn't in node_modules")
+    def test_feature_graphic_is_1024x500_rgb_on_berry(self):
+        logo = np.zeros((60, 140, 4))
+        logo[10:50, 20:120] = [*PINK, 1.0]
+        img = b.feature_graphic(logo)
+        self.assertEqual((img.size, img.mode), ((1024, 500), "RGB"))
+        self.assertEqual(img.getpixel((0, 0)), (28, 10, 22))
+        self.assertEqual(img.getpixel((1023, 499)), (28, 10, 22))
+
+
 if __name__ == "__main__":
     unittest.main()

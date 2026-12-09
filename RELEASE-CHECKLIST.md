@@ -10,6 +10,15 @@ first store release.
       `assets/brand/logo-source.png` by `scripts/build-brand-assets.py`; the
       settings are in `app.json` (`icon`, `android.adaptiveIcon`, the
       `expo-splash-screen` plugin).
+- [x] **Berry background (step 26c).** The splash (light and dark), the
+      Android adaptive icon background and `icon.png` use `#1C0A16`, the
+      app's own background (`BACKGROUND` in `scripts/build-brand-assets.py`).
+- [x] **Google Play graphics (step 26c).** The same script writes
+      `assets/store/play-icon-512.png` (512x512, no transparency) and
+      `assets/store/play-feature-graphic.png` (1024x500: the full logo and
+      "Daily devotionals, the KJV Bible and Bible stories" on the berry). Upload
+      both in Play Console → Store listing. Phone screenshots (at least 2) are
+      still to be taken from the preview build.
 - [ ] **Icon and splash only show in a real build, not in Expo Go. Check both on
       a real build before submission.** On iOS check the icon on the home screen
       and in Settings; on Android check the icon in round and squircle launcher
@@ -19,7 +28,9 @@ first store release.
       523px tall, so the 1024px icon enlarges the mark 1.37x and it is slightly
       soft. The source is also cut off at the edges: the olive leaf at the left,
       the last "E" and "..." at the right, and the tagline's descenders at the
-      bottom. Ask the ministry for the original artwork (vector, or a PNG at
+      bottom. On the berry background the cut at the olive leaf's left edge
+      shows as a straight line in the icon and the feature graphic. Ask the
+      ministry for the original artwork (vector, or a PNG at
       least 1760x790 with nothing cut off), put it at
       `assets/brand/logo-source.png`, and run
       `python3 scripts/build-brand-assets.py`.
@@ -39,6 +50,20 @@ first store release.
       warnings (Stories and Supabase): none shows in a release build.
 - [x] **Streak and preview (step 20e)**: no longer applies; the preview day
       is gone, so streak days always come from the real date.
+
+## Features switched off for the first release (step 26c)
+
+Both settings are in `src/content/features.ts`; setting one to `true` brings
+the feature back with nothing else to change.
+
+- [ ] **Prayer audio (`AUDIO_ENABLED = false`)**, shelved until funds allow.
+      While off, Home never shows the Listen button, and the Prayer screen
+      (with its player) opens Read for the same day instead. When audio
+      exists: add each day's `audio` to the devotionals, build the player,
+      set `AUDIO_ENABLED` to `true`, and check Prayer with VoiceOver and
+      TalkBack (the Prayer item under the device checks below).
+- [ ] **Password reset (`PASSWORD_RESET_ENABLED = false`)**: see Accounts,
+      "Turn password reset back on".
 
 ## Remove or replace temporary content (TEMP)
 
@@ -72,6 +97,8 @@ first store release.
 
 Setup steps are in `supabase/SETUP.md`.
 
+### Needs the domain
+
 - [ ] **Custom SMTP with the ministry domain (Resend).** Until then Supabase's
       built-in email only reaches the project team, so nobody else can sign
       up. Follow `supabase/SETUP.md` section 6 (domain, DNS, API key, SMTP,
@@ -93,14 +120,25 @@ Setup steps are in `supabase/SETUP.md`.
       in → Forgot password → the code → a new password → Home says "Password
       changed", and a second phone that was signed in is signed out and its
       Log in says "You've been signed out. Please log in again."
-- [ ] **Move Supabase to Pro.** Free projects pause after a week without use.
-      After moving, turn on "Prevent use of leaked passwords" (Authentication →
-      Sign In / Providers → Email).
+- [ ] **Turn password reset back on once custom SMTP works.** Until then
+      (step 26c) Log in shows "Forgot your password? Email
+      ladiesaflame.app@gmail.com and we'll help you." (it opens the mail app),
+      and the Forgot password and reset code screens go back to Log in. Set
+      `PASSWORD_RESET_ENABLED` in `src/content/features.ts` to `true`, then
+      run the forgot-password test above. Until then Supabase can't email a
+      reset to anyone outside the project team either, so the ministry needs
+      a way to answer those emails by hand.
 - [ ] **Privacy policy and account-deletion web page on the ministry domain.**
       Both stores need the privacy policy URL; Google Play also needs a web
       page where people can ask for their account to be deleted without the
       app. Replace the placeholder Terms and Privacy Policy links in the app
       with the real ones.
+
+### Other account items
+
+- [ ] **Move Supabase to Pro.** Free projects pause after a week without use.
+      After moving, turn on "Prevent use of leaked passwords" (Authentication →
+      Sign In / Providers → Email).
 - [ ] **Future: Continue with Apple and Continue with Google.** The account
       card keeps space under its main button for an "or" divider and the two
       buttons (`socialSlot` in `src/app/sign-up.tsx` and `src/app/log-in.tsx`,
@@ -165,7 +203,8 @@ Setup steps are in `supabase/SETUP.md`, section 7; the story format in
       check that the card for entries that couldn't be opened appears and the
       app does not crash. Then save a new entry and check it is listed.
 - [ ] **Read screen with VoiceOver and TalkBack.**
-- [ ] **Prayer screen with VoiceOver and TalkBack.**
+- [ ] **Prayer screen with VoiceOver and TalkBack** (once audio is on: the
+      screen opens Read while `AUDIO_ENABLED` is false).
 - [ ] **Bible passage highlight on a real phone.**
 - [ ] **Redesigned screens on a real phone (Step 22g).** Bible, a chapter,
       Search, Journal (empty, with entries, and the write screen), Profile,
@@ -195,12 +234,19 @@ Setup steps are in `supabase/SETUP.md`, section 7; the story format in
       Confirm this falls under the exemption, then set
       `ios.infoPlist.ITSAppUsesNonExemptEncryption` to `false` so App Store
       Connect stops asking on every upload.
-- [ ] **iPad.** `ios.supportsTablet` is not set (so iPhone only). Decide, and
-      set it explicitly.
+- [x] **iPad.** `ios.supportsTablet` is set to `false` (iPhone only), in step 26c.
+- [x] **Unused permissions removed (step 26c).** iOS: no Face ID prompt
+      (`expo-secure-store` with `faceIDPermission: false`; the app never uses
+      biometrics). Android: `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`
+      and `SYSTEM_ALERT_WINDOW` are blocked, as is the push permission
+      `com.google.android.c2dm.permission.RECEIVE`. Kept: internet, network
+      state, notifications, start after reboot (reminders) and vibration
+      (haptics). Check the installed app's permission list on the preview
+      build.
 - [ ] **Identifiers.** `ios.bundleIdentifier` and `android.package` are
       `org.ladiesaflame.app`. Confirm the ministry owns `ladiesaflame.org` (or
       change these before the first upload; they cannot change after).
-- [x] **Icons and splash colours**: see Branding above.
+- [x] **Icons and splash colours**: see Branding above (berry `#1C0A16`).
 
 ## Design to do
 

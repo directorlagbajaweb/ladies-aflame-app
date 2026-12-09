@@ -17,13 +17,19 @@ fringe when the logo is shown on any background.
 Outputs (assets/images/ unless noted):
   logo-mark.png                 butterfly-and-leaf mark, transparent, native size
   logo-full.png                 mark + name + tagline, transparent, source size
-  icon.png                      1024x1024, mark on #000000, RGB with no alpha channel
+  icon.png                      1024x1024, mark on the berry BACKGROUND, RGB with no alpha
   android-icon-foreground.png   1024x1024, mark inside the adaptive-icon safe zone
   android-icon-monochrome.png   1024x1024, the same as a white silhouette
   notification-icon.png         96x96, the mark as a white silhouette (Android
                                 notification small icon, expo-notifications plugin)
   favicon.png                   48x48, mark, transparent
   src/constants/brand-assets.ts logo-mark.png's pixel size, for the in-app logo
+
+Google Play graphics (assets/store/, for Play Console; not part of the app):
+  play-icon-512.png             512x512, the same design as icon.png, RGB with no alpha
+  play-feature-graphic.png      1024x500, the full logo and FEATURE_LINE on the berry
+                                BACKGROUND, RGB with no alpha (Poppins Medium, read from
+                                node_modules/@expo-google-fonts/poppins)
 """
 
 from __future__ import annotations
@@ -37,7 +43,7 @@ from pathlib import Path
 
 try:
     import numpy as np
-    from PIL import Image
+    from PIL import Image, ImageDraw, ImageFont
 except ImportError as e:  # pragma: no cover
     sys.exit(f"Missing {e.name}. Install it with: python3 -m pip install pillow numpy")
 
@@ -46,6 +52,20 @@ SOURCE = ROOT / "assets/brand/logo-source.png"
 OUT = ROOT / "assets/images"
 TS_OUT = ROOT / "src/constants/brand-assets.ts"
 APP_JSON = ROOT / "app.json"
+STORE_OUT = ROOT / "assets/store"
+FEATURE_FONT = ROOT / "node_modules/@expo-google-fonts/poppins/500Medium/Poppins_500Medium.ttf"
+
+# The app's berry background (COLORS.background), behind the icons and splash.
+BACKGROUND = "#1C0A16"
+TEXT_COLOUR = "#FFFFFF"
+
+STORE_ICON_SIZE = 512
+FEATURE_SIZE = (1024, 500)
+FEATURE_LINE = "Daily devotionals, the KJV Bible and Bible stories"
+FEATURE_LOGO_WIDTH = 0.62        # the full logo's width as a share of the graphic
+FEATURE_TEXT_SIZE = 34           # px, lowered if the line would pass FEATURE_TEXT_WIDTH
+FEATURE_TEXT_WIDTH = 0.86        # widest the line may be, as a share of the graphic
+FEATURE_GAP = 34                 # px between the logo and the line
 
 ICON_SIZE = 1024
 ICON_MARK_HEIGHT = 0.70          # mark height as a share of the iOS icon
@@ -208,6 +228,27 @@ def android_splash_max_width(img_w: int, img_h: int, radius_px: float) -> int:
     return math.floor((SPLASH_ANDROID_CIRCLE_DP / 2) * max(img_w, img_h) / radius_px)
 
 
+def hex_rgb(colour: str) -> np.ndarray:
+    """"#1C0A16" -> floats 0..1."""
+    h = colour.lstrip("#")
+    return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)]) / 255.0
+
+
+def on_background(rgba: np.ndarray, background: str) -> np.ndarray:
+    """Straight-alpha RGBA over a solid colour, as RGB (floats 0..1)."""
+    a = rgba[..., 3:4]
+    return rgba[..., :3] * a + hex_rgb(background) * (1 - a)
+
+
+def feature_layout(logo_w: int, logo_h: int, text_h: int, size: tuple[int, int] = FEATURE_SIZE,
+                   gap: int = FEATURE_GAP) -> tuple[int, int, int]:
+    """(logo x, logo y, text centre y): the logo and the line as one block, centred."""
+    w, h = size
+    block = logo_h + gap + text_h
+    top = (h - block) // 2
+    return (w - logo_w) // 2, top, top + logo_h + gap + text_h // 2
+
+
 def png_colour_type(path: Path) -> tuple[int, bool]:
     """(IHDR colour type, has a tRNS chunk). Type 2 = RGB with no alpha channel."""
     data = path.read_bytes()
@@ -268,9 +309,35 @@ def save_rgba(rgba: np.ndarray, path: Path) -> None:
     Image.fromarray(np.round(rgba * 255).astype(np.uint8), mode="RGBA").save(path, optimize=True)
 
 
-def save_on_black(rgba: np.ndarray, path: Path) -> None:
-    rgb = rgba[..., :3] * rgba[..., 3:4]  # over #000000
+def save_on_background(rgba: np.ndarray, path: Path, background: str = BACKGROUND) -> None:
+    rgb = on_background(rgba, background)
     Image.fromarray(np.round(rgb * 255).astype(np.uint8), mode="RGB").save(path, optimize=True)
+    colour_type, has_trns = png_colour_type(path)
+    assert colour_type == 2 and not has_trns, f"{path.name} must be RGB with no alpha"
+
+
+def feature_graphic(full: np.ndarray, font_path: Path = FEATURE_FONT) -> Image.Image:
+    """The full logo above FEATURE_LINE, centred on the berry background."""
+    x0, y0, x1, y1 = bbox(full[..., 3], 0.02)
+    logo = full[y0:y1, x0:x1]
+    w, h = FEATURE_SIZE
+    logo_w = round(w * FEATURE_LOGO_WIDTH)
+    logo_h = round(logo.shape[0] * logo_w / logo.shape[1])
+    logo = resize(logo, logo_w, logo_h)
+
+    size = FEATURE_TEXT_SIZE
+    font = ImageFont.truetype(str(font_path), size)
+    while font.getlength(FEATURE_LINE) > w * FEATURE_TEXT_WIDTH:
+        size -= 1
+        font = ImageFont.truetype(str(font_path), size)
+    ascent, descent = font.getmetrics()
+    lx, ly, text_y = feature_layout(logo_w, logo_h, ascent + descent)
+
+    canvas = np.zeros((h, w, 4))
+    canvas[ly:ly + logo_h, lx:lx + logo_w] = logo
+    img = Image.fromarray(np.round(on_background(canvas, BACKGROUND) * 255).astype(np.uint8), mode="RGB")
+    ImageDraw.Draw(img).text((w / 2, text_y), FEATURE_LINE, font=font, fill=TEXT_COLOUR, anchor="mm")
+    return img
 
 
 def main() -> None:
@@ -311,11 +378,18 @@ def main() -> None:
     save_rgba(padded, OUT / "logo-mark.png")
     mh, mw = padded.shape[:2]
 
-    # icon.png: mark at 70% of the height, centred on black, no alpha channel.
+    # icon.png: mark at 70% of the height, centred on the berry, no alpha channel.
     icon_scale = ICON_SIZE * ICON_MARK_HEIGHT / th
-    save_on_black(place(tight, ICON_SIZE, icon_scale), OUT / "icon.png")
-    colour_type, has_trns = png_colour_type(OUT / "icon.png")
-    assert colour_type == 2 and not has_trns, "icon.png must be RGB with no alpha"
+    save_on_background(place(tight, ICON_SIZE, icon_scale), OUT / "icon.png")
+
+    # Google Play: the store icon (the same design) and the feature graphic.
+    STORE_OUT.mkdir(parents=True, exist_ok=True)
+    store_scale = STORE_ICON_SIZE * ICON_MARK_HEIGHT / th
+    save_on_background(place(tight, STORE_ICON_SIZE, store_scale), STORE_OUT / "play-icon-512.png")
+    feature = STORE_OUT / "play-feature-graphic.png"
+    feature_graphic(full).save(feature, optimize=True)
+    colour_type, has_trns = png_colour_type(feature)
+    assert colour_type == 2 and not has_trns, "the feature graphic must be RGB with no alpha"
 
     # Android adaptive icon: furthest visible pixel on the safe circle.
     r = max_radius(tight[..., 3], tw / 2, th / 2)

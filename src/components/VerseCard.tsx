@@ -17,13 +17,14 @@ import {
   TODAY_CARD_HINT,
   todayCardLabel,
 } from '@/content/devotionals/carousel';
+import { showListen } from '@/content/features';
 import { formatDuration } from '@/utils/date';
 import { cardVerseStyle } from '@/utils/homeLayout';
 
 type TodayProps = {
   devotional: Devotional;
   onPress: () => void;
-  /** Opens Prayer. The Listen pill shows only when the day has audio. */
+  /** Opens Prayer. The Listen pill shows only with AUDIO_ENABLED and when the day has audio. */
   onListen: () => void;
   style?: StyleProp<ViewStyle>;
 };
@@ -56,7 +57,7 @@ export function TodayCard({ devotional, onPress, onListen, style }: TodayProps) 
         </Text>
         <Text style={styles.reference}>{devotional.verse.reference}</Text>
       </Pressable>
-      {devotional.audio && (
+      {showListen(!!devotional.audio) && devotional.audio && (
         <View style={styles.listenRow}>
           <Pressable
             accessibilityRole="button"
