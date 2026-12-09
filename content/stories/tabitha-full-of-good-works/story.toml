@@ -1,0 +1,71 @@
+# Tabitha, full of good works: from content/stories/drafts/Bible stories January 2027.md.
+# Passages are copied word for word from the draft; *asterisks* mark KJV quotes.
+slug = "tabitha-full-of-good-works"
+title = "Tabitha, full of good works"
+reference_label = "Acts 9:36–42"
+release_date = 2027-01-30
+cover_image = "shared"            # the shared storybook cover; or a picture in this folder
+# Scene description, for when this story gets its own picture:
+# cover_alt = "Women in an upper room holding up handmade coats and garments, showing them with love and tears."
+cover_alt = "An open storybook in soft watercolour."
+
+[[refs]]
+book = "ACT"
+chapter = 9
+verse = 36
+end_verse = 42
+label = "Acts 9:36–42"
+
+[approval]
+status = "draft"                  # set to "approved" once proofread
+drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
+approved_by = "Name of the approver"
+# approved_on = 2026-12-20        # the date it was approved (remove the #)
+
+[[passages]]
+text = """In the seaside town of Joppa lived a disciple named Tabitha. Her name in \
+Greek was Dorcas, which means gazelle. The Bible gives her a lovely \
+description: *this woman was full of good works and almsdeeds which she \
+did.* Her faith was not only words. It showed in what she did with her \
+hands."""
+
+[[passages]]
+text = """Tabitha was especially known for making coats and garments, many of them for \
+the widows of Joppa. In those days, widows were often poor and easily \
+forgotten. Tabitha saw them, cared for them and clothed them. Every stitch \
+was an act of love, and her kindness made a real difference in their lives."""
+
+[[passages]]
+text = """Then Tabitha fell sick and died. The believers washed her body and laid her \
+in an upper room. The whole community was heartbroken. They heard that the \
+apostle Peter was in Lydda, a nearby town, so they sent two men to beg him \
+to come without delay."""
+
+[[passages]]
+text = """Peter came with them at once. When he arrived, they took him up to the upper \
+room. All the widows stood beside him weeping, showing him the coats and \
+garments that Dorcas had made while she was with them. Her life could be \
+measured in the clothes they held up and the love they remembered."""
+
+[[passages]]
+text = """Peter sent everyone out of the room. He knelt down and prayed. Then he \
+turned to the body and said, *Tabitha, arise.* She opened her eyes, and when \
+she saw Peter, she sat up. He gave her his hand and helped her to her feet."""
+
+[[passages]]
+text = """Then Peter called the believers and the widows and presented her to them \
+alive. Imagine the joy in that room as tears of sorrow turned into tears of \
+gladness. The woman who had served them so faithfully had been given back to \
+them."""
+
+[[passages]]
+text = """News of the miracle spread throughout Joppa, *and many believed in the \
+Lord.* God used Tabitha's life of service, and then her restoration, to draw \
+many people to Himself. Her quiet kindness had prepared the ground, and now \
+the whole town heard about the power of Jesus."""
+
+[[passages]]
+text = """You may not think of your acts of kindness as anything special: a meal \
+cooked, a visit made, a garment sewn, a gift given in secret. But God sees \
+every good work. Like Tabitha, let your faith be full of good works. The \
+love you show today may be the very thing that leads someone to Christ."""

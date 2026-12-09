@@ -1,0 +1,82 @@
+# Lydia, the seller of purple: from content/stories/drafts/Bible stories January 2027.md.
+# Passages are copied word for word from the draft; *asterisks* mark KJV quotes.
+slug = "lydia-seller-of-purple"
+title = "Lydia, the seller of purple"
+reference_label = "Acts 16:11–15"
+release_date = 2027-01-23
+cover_image = "shared"            # the shared storybook cover; or a picture in this folder
+# Scene description, for when this story gets its own picture:
+# cover_alt = "A group of women gathered by a riverside on a quiet morning, listening to a travelling teacher, with lengths of purple cloth beside one of them."
+cover_alt = "An open storybook in soft watercolour."
+
+[[refs]]
+book = "ACT"
+chapter = 16
+verse = 9
+end_verse = 15
+label = "Acts 16:9–15"
+
+[[refs]]
+book = "ACT"
+chapter = 16
+verse = 40
+end_verse = 40
+label = "Acts 16:40"
+
+[approval]
+status = "draft"                  # set to "approved" once proofread
+drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
+approved_by = "Name of the approver"
+# approved_on = 2026-12-20        # the date it was approved (remove the #)
+
+[[passages]]
+text = """The apostle Paul was travelling to share the good news about Jesus. One \
+night he had a vision of a man from Macedonia begging him to come over and \
+help them. So Paul and his companions sailed from Troas, passed Samothracia, \
+landed at Neapolis and went on to Philippi, a leading city of that part of \
+Macedonia, where they stayed for some days."""
+
+[[passages]]
+text = """On the sabbath they went out of the city to a riverside, where people \
+usually gathered to pray. There they sat down and spoke to the women who had \
+come together. It was a simple setting: no grand building, no large crowd, \
+just a few women praying by the water. But God had a plan for that riverside \
+meeting."""
+
+[[passages]]
+text = """Among the women was Lydia, a businesswoman from the city of Thyatira. She \
+was a seller of purple, the costly dyed cloth worn by the wealthy. She \
+already worshipped God, and she listened carefully to Paul. The Bible tells \
+us something beautiful about what happened next: she was a woman *whose \
+heart the Lord opened*, so that she paid attention to what Paul said."""
+
+[[passages]]
+text = """Lydia's heart was opened by the Lord. No one can force faith into another \
+person's heart. We can share, pray and live out our faith, but it is God who \
+opens hearts. That is good news when we pray for family and friends who do \
+not yet know Him. He is still able to open hearts today."""
+
+[[passages]]
+text = """Lydia believed, and she was baptized, together with her household. Her faith \
+was not kept private. It reached her whole home. Then she showed her new \
+faith in a very practical way: hospitality. She invited Paul and his \
+companions to stay in her house."""
+
+[[passages]]
+text = """*If ye have judged me to be faithful to the Lord, come into my house, and \
+abide there. And she constrained us.* She would not take no for an answer. \
+Lydia used her home and her resources for God's work. Her house became a \
+place of rest, fellowship and encouragement for the missionaries."""
+
+[[passages]]
+text = """Later Paul and Silas were beaten and thrown into prison in Philippi. When \
+they were released, they went straight to Lydia's house, where the believers \
+had gathered. They comforted the believers there before leaving. Lydia's \
+home had become the first meeting place of the church in Philippi, the \
+church Paul later wrote to with such joy."""
+
+[[passages]]
+text = """Lydia reminds us that God works through women in business, in leadership and \
+in their homes. Your work, your home and your gifts can all serve His \
+kingdom. Like Lydia, may your heart stay open to the Lord, and may your door \
+stay open to His people."""

@@ -1,0 +1,84 @@
+# Miriam watches over baby Moses: from content/stories/drafts/Bible stories January 2027.md.
+# Passages are copied word for word from the draft; *asterisks* mark KJV quotes.
+slug = "miriam-and-baby-moses"
+title = "Miriam watches over baby Moses"
+reference_label = "Exodus 2:1–10"
+release_date = 2027-01-01
+launch_order = 5                   # launch day: 1 is shown at the top
+cover_image = "shared"            # the shared storybook cover; or a picture in this folder
+# Scene description, for when this story gets its own picture:
+# cover_alt = "A young girl hiding among tall reeds by a river, watching a small woven basket float on the water."
+cover_alt = "An open storybook in soft watercolour."
+
+[[refs]]
+book = "EXO"
+chapter = 1
+verse = 22
+end_verse = 22
+label = "Exodus 1:22"
+
+[[refs]]
+book = "EXO"
+chapter = 2
+verse = 1
+end_verse = 10
+label = "Exodus 2:1–10"
+
+[approval]
+status = "draft"                  # set to "approved" once proofread
+drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
+approved_by = "Name of the approver"
+# approved_on = 2026-12-20        # the date it was approved (remove the #)
+
+[[passages]]
+text = """The people of Israel were living in Egypt, and they had grown into a great \
+nation. A new Pharaoh feared them and made them slaves. When that did not \
+stop them growing, he gave a terrible order: every baby boy born to the \
+Hebrews was to be thrown into the river Nile. It was a frightening time to \
+be a mother, or a big sister."""
+
+[[passages]]
+text = """In one Hebrew family, a mother gave birth to a son. The Bible later tells us \
+her name was Jochebed. She saw that he was a goodly child, and she hid him \
+for three months. But a baby cannot stay hidden forever. So she made a small \
+ark of bulrushes, sealed it with slime and pitch, laid her son inside and \
+placed it among the reeds by the river."""
+
+[[passages]]
+text = """The baby's sister stood at a distance, watching to see what would happen to \
+him. The Bible later tells us her name was Miriam. She was only a girl, but \
+she was brave and alert. She did not run away or look away. She kept her \
+eyes on her little brother, ready to help in any way she could. Her quiet \
+faithfulness would become part of God's rescue plan."""
+
+[[passages]]
+text = """Then Pharaoh's daughter came down to wash at the river, with her maidens \
+walking along the bank. She saw the little ark among the reeds and sent her \
+maid to fetch it. When she opened it, she saw the child, and the baby wept. \
+Her heart was moved with compassion. She knew this was one of the Hebrews' \
+children. Even in Pharaoh's own house, God was at work."""
+
+[[passages]]
+text = """This was the moment Miriam had been waiting for. She stepped forward bravely \
+and spoke to the princess. *Shall I go and call to thee a nurse of the \
+Hebrew women, that she may nurse the child for thee?* Pharaoh's daughter \
+told her to go. And Miriam ran straight home to fetch the baby's own mother."""
+
+[[passages]]
+text = """Pharaoh's daughter told the mother to take the child, nurse him for her, and \
+she would pay her wages. Imagine her joy! The mother who had to let her son \
+go into the river now held him safely in her arms, and was even paid to care \
+for him. God had turned a desperate situation into a gift."""
+
+[[passages]]
+text = """When the child grew older, his mother brought him to Pharaoh's daughter, and \
+he became her son. *And she called his name Moses: and she said, Because I \
+drew him out of the water.* The boy who was meant to die in the river would \
+one day lead God's people out of slavery and through the sea."""
+
+[[passages]]
+text = """Miriam's part in the story was small, but it mattered. She watched, she \
+waited and she spoke up at the right moment. Years later she would lead the \
+women of Israel in a song of praise after God parted the Red Sea. Never \
+think your courage is too small to count. God can use a watchful heart and a \
+few brave words to change history."""

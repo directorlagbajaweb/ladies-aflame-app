@@ -1,0 +1,76 @@
+# The woman who touched His garment: from content/stories/drafts/Bible stories January 2027.md.
+# Passages are copied word for word from the draft; *asterisks* mark KJV quotes.
+slug = "the-woman-who-touched-his-garment"
+title = "The woman who touched His garment"
+reference_label = "Mark 5:21–43"
+release_date = 2027-01-28
+cover_image = "shared"            # the shared storybook cover; or a picture in this folder
+# Scene description, for when this story gets its own picture:
+# cover_alt = "In a crowded street, a woman reaches out to touch the hem of a robe as a crowd presses around, shown from behind."
+cover_alt = "An open storybook in soft watercolour."
+
+[[refs]]
+book = "MRK"
+chapter = 5
+verse = 21
+end_verse = 43
+label = "Mark 5:21–43"
+
+[approval]
+status = "draft"                  # set to "approved" once proofread
+drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
+approved_by = "Name of the approver"
+# approved_on = 2026-12-20        # the date it was approved (remove the #)
+
+[[passages]]
+text = """When Jesus crossed back over the Sea of Galilee, a great crowd gathered \
+around Him. A ruler of the synagogue named Jairus fell at His feet and \
+begged Him to come, because his little daughter was dying. Jesus went with \
+him, and the crowd pressed in on every side as they walked."""
+
+[[passages]]
+text = """In that crowd was a woman who had suffered with bleeding for twelve years. \
+She had suffered many things from many doctors and spent everything she had, \
+but instead of getting better, she grew worse. Under the law of that time, \
+her illness also made her ritually unclean, so she was often kept apart from \
+others."""
+
+[[passages]]
+text = """She had heard about Jesus. She did not want to stop Him or draw attention to \
+herself. She only needed to get close enough. *If I may touch but his \
+clothes, I shall be whole.* She pushed through the crowd, reached out from \
+behind and touched His garment. Immediately the bleeding stopped, and she \
+felt in her body that she was healed."""
+
+[[passages]]
+text = """Jesus knew at once that power had gone out of Him. He turned around in the \
+crowd and asked, *Who touched my clothes?* His disciples were amazed at the \
+question, since people were pressing against Him from every side. But Jesus \
+kept looking around to see who had done it."""
+
+[[passages]]
+text = """The woman came forward, trembling with fear, fell down before Him and told \
+Him the whole truth. Jesus did not scold her. He called her by a tender \
+name. *Daughter, thy faith hath made thee whole; go in peace, and be whole \
+of thy plague.* She had come for healing, and she left with healing, peace \
+and a place in His family."""
+
+[[passages]]
+text = """While Jesus was still speaking, messengers came from Jairus's house. His \
+daughter had died, they said; there was no need to trouble the Master any \
+further. Jesus heard it and turned to the grieving father. *Be not afraid, \
+only believe.* He took Peter, James and John with Him and went to the house."""
+
+[[passages]]
+text = """The house was full of weeping. Jesus told them the child was not dead but \
+sleeping, and they laughed at Him. He sent them all out, then took the \
+child's parents and His three disciples into the room. He took the girl by \
+the hand and said, *Talitha cumi; which is, being interpreted, Damsel, I say \
+unto thee, arise.*"""
+
+[[passages]]
+text = """Immediately the twelve-year-old girl got up and walked, and everyone was \
+astonished. Jesus told them to give her something to eat. In one day He \
+healed a woman who had suffered for twelve years and raised a girl who was \
+twelve years old. No one is too unclean, too far gone or too late for Jesus. \
+Reach out to Him in faith."""

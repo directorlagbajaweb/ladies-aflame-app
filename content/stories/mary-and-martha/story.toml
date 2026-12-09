@@ -1,0 +1,75 @@
+# Mary and Martha: from content/stories/drafts/Bible stories January 2027.md.
+# Passages are copied word for word from the draft; *asterisks* mark KJV quotes.
+slug = "mary-and-martha"
+title = "Mary and Martha"
+reference_label = "Luke 10:38–42"
+release_date = 2027-01-16
+cover_image = "shared"            # the shared storybook cover; or a picture in this folder
+# Scene description, for when this story gets its own picture:
+# cover_alt = "Inside a simple home, one woman sits listening on the floor while another stands holding a bowl, looking busy and troubled."
+cover_alt = "An open storybook in soft watercolour."
+
+[[refs]]
+book = "LUK"
+chapter = 10
+verse = 38
+end_verse = 42
+label = "Luke 10:38–42"
+
+[approval]
+status = "draft"                  # set to "approved" once proofread
+drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
+approved_by = "Name of the approver"
+# approved_on = 2026-12-20        # the date it was approved (remove the #)
+
+[[passages]]
+text = """As Jesus travelled, He came into a village where a woman named Martha \
+welcomed Him into her home. John's Gospel tells us the village was Bethany, \
+near Jerusalem, and that Jesus loved Martha, her sister Mary and their \
+brother Lazarus. Their home was a place where Jesus was welcome, a place of \
+friendship."""
+
+[[passages]]
+text = """When Jesus arrived, there was much to do. A guest had to be fed, and perhaps \
+His disciples were with Him too. Martha went to work. But her sister Mary \
+did something different. She *sat at Jesus' feet, and heard his word.* While \
+Martha rushed about, Mary sat still and listened."""
+
+[[passages]]
+text = """*But Martha was cumbered about much serving* The work was real and it \
+mattered. Hospitality was important, and Martha was serving the Lord \
+Himself. But she was distracted and overwhelmed, pulled in many directions. \
+Soon frustration rose up in her heart, and she came to Jesus with a \
+complaint."""
+
+[[passages]]
+text = """She asked Jesus if He did not care that her sister had left her to serve \
+alone. She asked Him to tell Mary to help her. Perhaps you understand \
+Martha. When you are carrying the load and others seem to be resting, it is \
+easy to feel unseen and resentful. Martha brought her honest feelings to \
+Jesus, and that was the right place to bring them."""
+
+[[passages]]
+text = """Jesus answered her with love. *Martha, Martha, thou art careful and troubled \
+about many things* He did not scold her for serving. He saw the worry \
+beneath her busyness. Saying her name twice was tender, the way you speak to \
+someone you care for. He was inviting her to lay down her anxious heart."""
+
+[[passages]]
+text = """Then Jesus said, *But one thing is needful: and Mary hath chosen that good \
+part, which shall not be taken away from her.* Serving is good, but \
+listening to Jesus comes first. The work will always be there tomorrow. Time \
+spent at His feet is never wasted, and it is never taken away from us."""
+
+[[passages]]
+text = """Later in John's Gospel, when their brother Lazarus died, it was Martha who \
+ran to meet Jesus and boldly declared her faith that He was the Christ, the \
+Son of God. Martha was not a failure. She was a faithful woman who was \
+learning, as we all are, to put first things first."""
+
+[[passages]]
+text = """Many of us live like Martha: work, family, church and endless \
+responsibilities. These are good things. But do not let them crowd out the \
+one thing that is needful. Today, before the rush begins, choose the good \
+part. Sit at His feet, even for a few minutes, and let Him speak to your \
+heart."""

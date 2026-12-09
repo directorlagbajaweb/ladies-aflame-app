@@ -1,0 +1,72 @@
+# The widow's oil: from content/stories/drafts/Bible stories January 2027.md.
+# Passages are copied word for word from the draft; *asterisks* mark KJV quotes.
+slug = "the-widows-oil"
+title = "The widow's oil"
+reference_label = "2 Kings 4:1–7"
+release_date = 2027-01-18
+cover_image = "shared"            # the shared storybook cover; or a picture in this folder
+# Scene description, for when this story gets its own picture:
+# cover_alt = "A woman pouring oil from a small jar into many borrowed jars filling a small room, while two boys bring more."
+cover_alt = "An open storybook in soft watercolour."
+
+[[refs]]
+book = "2KI"
+chapter = 4
+verse = 1
+end_verse = 7
+label = "2 Kings 4:1–7"
+
+[approval]
+status = "draft"                  # set to "approved" once proofread
+drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
+approved_by = "Name of the approver"
+# approved_on = 2026-12-20        # the date it was approved (remove the #)
+
+[[passages]]
+text = """In the days of the prophet Elisha, a woman came to him in deep distress. Her \
+husband had been one of the sons of the prophets, a man who feared the LORD. \
+Now he had died and left a debt behind. The creditor was coming to take her \
+two sons to be his bondmen, slaves to work off what the family owed."""
+
+[[passages]]
+text = """She cried out to Elisha. She had already lost her husband, and now she was \
+about to lose her children. Elisha asked her two questions. *What shall I do \
+for thee? tell me, what hast thou in the house?* God often begins with what \
+we already have, however small it seems."""
+
+[[passages]]
+text = """Her answer was honest. *Thine handmaid hath not any thing in the house, save \
+a pot of oil.* To her it seemed like nothing at all, just a little oil, not \
+enough to pay any debt. But in God's hands, a little is never too little. \
+Elisha gave her a strange instruction."""
+
+[[passages]]
+text = """He told her to go to all her neighbours and borrow empty vessels. *borrow \
+not a few* he said. Then she was to go into her house with her sons, shut \
+the door, and pour her oil into all those vessels, setting aside each one as \
+it became full. It made no sense by human reasoning, but she obeyed."""
+
+[[passages]]
+text = """She borrowed jars and pots from her neighbours and shut the door behind her \
+and her sons. They brought her the vessels one by one, and she poured. The \
+oil kept flowing. One vessel filled, then another, and another. Her little \
+pot of oil did not run dry. Imagine her sons' faces as they hurried to bring \
+the next jar."""
+
+[[passages]]
+text = """At last she asked for another vessel. *And he said unto her, There is not a \
+vessel more. And the oil stayed.* The oil stopped only when there were no \
+more containers to fill. The miracle was as large as the faith she had shown \
+in gathering empty vessels."""
+
+[[passages]]
+text = """She went and told Elisha what had happened. He said, *Go, sell the oil, and \
+pay thy debt, and live thou and thy children of the rest.* God did not only \
+pay her debt. He gave her enough to live on afterwards. Her sons were safe, \
+and her family had a future."""
+
+[[passages]]
+text = """What do you have in your house? It may feel small: a skill, a little time, a \
+few resources, a willing heart. Give it to God, and make room for Him to \
+work. Bring Him your empty vessels, and do not bring just a few. The God who \
+filled that widow's jars is still faithful today."""

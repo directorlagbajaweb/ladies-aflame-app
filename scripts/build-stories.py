@@ -13,7 +13,10 @@ the script writes:
   raises its version, so phones download it again.
 - build/story-art/<slug>/cover.jpg (and p<N>.jpg for the one illustrated
   passage): 1200x900 JPGs of at most 150 KB, to upload to the private
-  story-art bucket. build/ is git-ignored.
+  story-art bucket. build/ is git-ignored. A story with cover_image = "shared"
+  gets the shared storybook cover (SHARED_COVER_SOURCE), framed on white.
+
+Folders in SKIP_FOLDERS (drafts/) aren't stories and are left alone.
 
 It refuses drafts, stories without an approver, references that aren't in the
 app's Bible, KJV quotes that aren't word for word, dates off the schedule, and
@@ -25,8 +28,10 @@ keys: the SQL editor runs the SQL as the project owner.
 from __future__ import annotations
 
 import argparse
+import functools
 import io
 import json
+import math
 import re
 import shutil
 import sys
@@ -41,15 +46,22 @@ SQL_DIR = ROOT / "supabase" / "stories"
 ART_DIR = ROOT / "build" / "story-art"
 BIBLE_DIR = ROOT / "src" / "content" / "bible"
 STORY_FILE = "story.toml"
+# Folders in content/stories/ that aren't stories: the drafts being proofread.
+SKIP_FOLDERS = {"drafts"}
 
 # --- Schedule -----------------------------------------------------------------
 # Stories unlock at 05:00 in Lagos, which is 04:00 UTC all year (no daylight
-# saving). New stories come on Mondays, Thursdays and Saturdays; on launch day
-# (a Friday) up to six go live together, a second apart so their order is set.
+# saving). New stories come on Mondays, Thursdays and Saturdays.
 LAGOS = timezone(timedelta(hours=1), "Africa/Lagos")
 RELEASE_TIME_LAGOS = time(5, 0)
+# Launch day, Friday 1 January 2027, is the one exception to the weekday rule:
+# up to LAUNCH_MAX stories go live together, each with a launch_order. The list
+# shows the newest first, so launch_order 1 (shown at the top) releases last:
+# story N releases at 05:00 + (LAUNCH_MAX - N) x LAUNCH_GAP, so with six
+# stories, 6 at 05:00 and 1 at 05:05 Lagos.
 LAUNCH_DATE = date(2027, 1, 1)
 LAUNCH_MAX = 6
+LAUNCH_GAP = timedelta(minutes=1)
 RELEASE_WEEKDAYS = {0: "Monday", 3: "Thursday", 5: "Saturday"}
 # Test stories are dated relative to the day the SQL runs, so "released" and
 # "in 2 days" stay true whenever they are loaded.
@@ -60,7 +72,7 @@ TEST_DAYS = (-30, 30)
 # A card must fit a 375x667 screen at normal text size (larger text scrolls
 # inside the card).
 PASSAGES = (6, 12)
-WORDS_TOTAL = (500, 900)
+WORDS_TOTAL = (350, 900)
 WORDS_WITH_IMAGE = 60
 WORDS_WITHOUT_IMAGE = 90
 TITLE_MAX = 60
@@ -80,6 +92,18 @@ QUALITY_START = 82
 QUALITY_MIN = 60
 QUALITY_STEP = 4
 IMAGE_TYPES = (".jpg", ".jpeg", ".png", ".webp")
+# cover_image = "shared": the watercolour storybook from the Stories tab, the
+# same for every story that uses it. Its paper is made pure white and the book
+# is centred on a white 4:3 canvas with COVER_MARGIN clear at every edge (never
+# enlarged: if the book is small, the canvas gets more white instead).
+SHARED_COVER = "shared"
+# A story with the shared cover must describe that picture, not its own scene.
+SHARED_COVER_ALT = "An open storybook in soft watercolour."
+SHARED_COVER_SOURCE = ROOT / "assets" / "images" / "redesign" / "source" / "stories-hero.jpg"
+COVER_MARGIN = 0.08
+PAPER_BORDER = 8      # px of the source's edge sampled for the paper's colour
+PAPER_SLACK = 3       # paper this close to its median colour becomes pure white
+ART_THRESHOLD = 240   # grey level below which a pixel is art, not paper
 
 TOP_KEYS = {
     "slug", "title", "reference_label", "release_date", "launch_order", "test",
@@ -186,7 +210,7 @@ def release_moment(d: date, launch_order: int | None = None) -> datetime:
     """When a story dated d (a Lagos date) unlocks, in UTC."""
     local = datetime.combine(d, RELEASE_TIME_LAGOS, LAGOS)
     if launch_order is not None:
-        local += timedelta(seconds=launch_order - 1)
+        local += (LAUNCH_MAX - launch_order) * LAUNCH_GAP
     return local.astimezone(timezone.utc)
 
 
@@ -361,7 +385,12 @@ def validate_story(data: dict, folder: str, files: set[str], bible: Bible, today
     # Cover.
     art: dict[str, str] = {}
     cover = data.get("cover_image")
-    if cover is not None:
+    if cover == SHARED_COVER:
+        art["cover.jpg"] = SHARED_COVER
+        if cover_alt and cover_alt != SHARED_COVER_ALT:
+            errors.append(f'cover_alt must be "{SHARED_COVER_ALT}" with the shared cover (it describes '
+                          "that picture); keep the scene's description as a comment for its own picture")
+    elif cover is not None:
         err = image_file_error(cover, files)
         if err:
             errors.append(f"cover_image {err}")
@@ -538,9 +567,10 @@ def story_sql(story: Story, source: str) -> str:
     else:
         release_date = f"date '{story.release_date.isoformat()}'"
         release_at = f"timestamptz '{story.release_at.strftime('%Y-%m-%d %H:%M:%S')}+00'"
-        when = f"Releases {long_date(story.release_date)}, 05:00 Lagos ({story.release_at:%H:%M:%S} UTC)."
+        local = story.release_at.astimezone(LAGOS)
+        when = f"Releases {long_date(story.release_date)}, {local:%H:%M} Lagos ({story.release_at:%H:%M:%S} UTC)."
         if story.launch_order is not None:
-            when += f" Launch story {story.launch_order} of up to {LAUNCH_MAX}."
+            when += f" Launch story {story.launch_order} of up to {LAUNCH_MAX} (1 is shown at the top)."
     lines = [
         f"-- Story: {story.title} ({story.slug})",
         f"-- Generated by scripts/build-stories.py from {source}.",
@@ -595,6 +625,54 @@ def open_art(path: Path):
     return img.convert("RGB")
 
 
+def paper_colour(img) -> tuple[int, int, int]:
+    """The median colour of the image's outer PAPER_BORDER pixels."""
+    w, h, n = img.width, img.height, PAPER_BORDER
+    strips = [img.crop(b) for b in ((0, 0, w, n), (0, h - n, w, h), (0, n, n, h - n), (w - n, n, w, h - n))]
+    hist = [sum(counts) for counts in zip(*(s.histogram() for s in strips))]
+    half = sum(hist[:256]) // 2
+
+    def median(channel: list[int]) -> int:
+        seen = 0
+        for value, count in enumerate(channel):
+            seen += count
+            if seen > half:
+                return value
+        return 255
+
+    return tuple(median(hist[256 * c : 256 * (c + 1)]) for c in range(3))
+
+
+def frame_on_white(img):
+    """Paper made pure white; the art centred on a white 4:3 canvas, at least
+    ART_SIZE, with COVER_MARGIN clear at every edge. Never enlarged."""
+    from PIL import Image
+
+    paper = paper_colour(img)
+    lut: list[int] = []
+    for c in range(3):
+        scale = 255 / max(paper[c] - PAPER_SLACK, 1)
+        lut += [min(255, round(v * scale)) for v in range(256)]
+    img = img.point(lut)
+    box = img.convert("L").point(lambda v: 255 if v < ART_THRESHOLD else 0).getbbox()
+    if box is None:
+        return None
+    aspect = ART_SIZE[0] / ART_SIZE[1]
+    inner = 1 - 2 * COVER_MARGIN
+    width = max((box[2] - box[0]) / inner, (box[3] - box[1]) / inner * aspect, ART_SIZE[0])
+    width = math.ceil(width / 4) * 4  # exactly 4:3
+    height = width * 3 // 4
+    canvas = Image.new("RGB", (width, height), (255, 255, 255))
+    canvas.paste(img, (round(width / 2 - (box[0] + box[2]) / 2), round(height / 2 - (box[1] + box[3]) / 2)))
+    return canvas
+
+
+@functools.cache
+def shared_cover():
+    """The shared cover, framed once per run."""
+    return frame_on_white(open_art(SHARED_COVER_SOURCE))
+
+
 def encode_art(img) -> tuple[bytes | None, int]:
     """Crops to 4:3, shrinks to 1200x900 and saves as a JPG of at most 150 KB,
     lowering the quality from 82 if needed (never below 60). No metadata."""
@@ -626,22 +704,44 @@ def load_story(folder: Path, bible: Bible, today: date) -> tuple[Story | None, l
     story, errors = validate_story(data, folder.name, files, bible, today)
     images: dict = {}
     if story:
-        for out_name, src in story.art.items():
-            try:
-                img = open_art(folder / src)
-            except Exception as e:  # noqa: BLE001 - any unreadable image is refused
-                errors.append(f"{src} can't be opened as an image ({e.__class__.__name__})")
-                continue
-            err = art_size_error(*img.size)
-            if err:
-                errors.append(f"{src} {err}")
-                continue
-            data_bytes, quality = encode_art(img)
-            if data_bytes is None:
-                errors.append(f"{src} is still over {ART_MAX_BYTES // 1024} KB at quality {QUALITY_MIN}; simplify the image")
-                continue
-            images[out_name] = (data_bytes, quality)
+        images, errors = build_images(story, folder)
     return (None if errors else story), errors, images
+
+
+def build_images(story: Story, folder: Path) -> tuple[dict, list[str]]:
+    """The story's finished JPGs (output name -> (bytes, quality)), or the reasons."""
+    images: dict = {}
+    errors: list[str] = []
+    for out_name, src in story.art.items():
+        try:
+            if src == SHARED_COVER:
+                img = shared_cover()
+                src = _rel(SHARED_COVER_SOURCE)
+                if img is None:
+                    errors.append(f"{src} is blank: no art found on the paper")
+                    continue
+            else:
+                img = open_art(folder / src)
+        except Exception as e:  # noqa: BLE001 - any unreadable image is refused
+            errors.append(f"{src} can't be opened as an image ({e.__class__.__name__})")
+            continue
+        err = art_size_error(*img.size)
+        if err:
+            errors.append(f"{src} {err}")
+            continue
+        data_bytes, quality = encode_art(img)
+        if data_bytes is None:
+            errors.append(f"{src} is still over {ART_MAX_BYTES // 1024} KB at quality {QUALITY_MIN}; simplify the image")
+            continue
+        images[out_name] = (data_bytes, quality)
+    return images, errors
+
+
+def story_folders(folder: Path) -> list[Path]:
+    """The story folders in content/stories/, without drafts/."""
+    if not folder.is_dir():
+        return []
+    return sorted(p for p in folder.iterdir() if p.is_dir() and p.name not in SKIP_FOLDERS)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -653,7 +753,7 @@ def main(argv: list[str] | None = None) -> int:
     today = args.today or datetime.now(LAGOS).date()
 
     bible = Bible.from_dir(BIBLE_DIR)
-    folders = sorted(p for p in args.stories.iterdir() if p.is_dir()) if args.stories.is_dir() else []
+    folders = story_folders(args.stories)
     if not folders:
         print(f"No story folders in {args.stories}.")
         return 1
@@ -682,7 +782,8 @@ def main(argv: list[str] | None = None) -> int:
     built.sort(key=lambda b: (b[0].test, b[0].release_at or datetime.min.replace(tzinfo=timezone.utc), b[0].slug))
     for story, folder, images in built:
         when = (f"test, {story.test_days:+d} days" if story.test
-                else f"{story.release_date} 05:00 Lagos" + (f", launch {story.launch_order}" if story.launch_order else ""))
+                else f"{story.release_date} {story.release_at.astimezone(LAGOS):%H:%M} Lagos"
+                + (f", launch {story.launch_order}" if story.launch_order else ""))
         art = ", ".join(f"{n} {len(b) // 1024} KB q{q}" for n, (b, q) in sorted(images.items()))
         print(f"OK  {story.slug}  ({when}; {sum(word_count(p['text']) for p in story.passages)} words, "
               f"{len(story.passages)} passages; {art})")

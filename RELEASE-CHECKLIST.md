@@ -150,11 +150,19 @@ Setup steps are in `supabase/SETUP.md`, section 7; the story format in
       of his face (from behind, at a distance, or with his face turned away).
       Record the answer in `content/stories/README.md` (Pictures) and check
       every approved story's pictures against it.
-- [ ] **Remove the two test stories before launch.** In the SQL editor:
-      `delete from public.stories where slug like 'test-%';`, then delete the
-      `test-lost-sheep` and `test-sower` folders in Storage → `story-art`
-      (`supabase/SETUP.md`, 7.7). Optionally also delete their folders in
-      `content/stories/` and their files in `supabase/stories/`.
+- [ ] **Delete the two test stories (test-lost-sheep, test-sower) from
+      Supabase and their pictures from story-art before launch.** In the SQL
+      editor: `delete from public.stories where slug like 'test-%';`, then
+      delete the `test-lost-sheep` and `test-sower` folders in Storage →
+      `story-art` (`supabase/SETUP.md`, 7.7). Optionally also delete their
+      folders in `content/stories/` and their files in `supabase/stories/`.
+- [ ] **Approve the 21 launch stories, then build and load them.** Drafts are
+      in `content/stories/<slug>/story.toml` (from
+      `content/stories/drafts/Bible stories January 2027.md`). In each, set
+      `status = "approved"`, `approved_by` and `approved_on` in `[approval]`;
+      then `python3 scripts/build-stories.py`, upload each
+      `build/story-art/<slug>/` folder to `story-art`, and run each
+      `supabase/stories/<date>_<slug>.sql` in the SQL editor.
 
 ## Privacy and layout checks on a real device (Step 18)
 

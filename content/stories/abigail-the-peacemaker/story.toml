@@ -1,0 +1,78 @@
+# Abigail the peacemaker: from content/stories/drafts/Bible stories January 2027.md.
+# Passages are copied word for word from the draft; *asterisks* mark KJV quotes.
+slug = "abigail-the-peacemaker"
+title = "Abigail the peacemaker"
+reference_label = "1 Samuel 25"
+release_date = 2027-01-07
+cover_image = "shared"            # the shared storybook cover; or a picture in this folder
+# Scene description, for when this story gets its own picture:
+# cover_alt = "A woman kneeling on a rocky hillside path beside donkeys loaded with bread and fruit, speaking to a young leader and his men."
+cover_alt = "An open storybook in soft watercolour."
+
+[[refs]]
+book = "1SA"
+chapter = 25
+verse = 1
+end_verse = 42
+label = "1 Samuel 25:1–42"
+
+[approval]
+status = "draft"                  # set to "approved" once proofread
+drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
+approved_by = "Name of the approver"
+# approved_on = 2026-12-20        # the date it was approved (remove the #)
+
+[[passages]]
+text = """Before David became king, he lived in the wilderness with about six hundred \
+men, hiding from King Saul. Nearby lived a very rich man named Nabal, who \
+had three thousand sheep and a thousand goats. His wife was Abigail. The \
+Bible describes them very differently. Abigail was a woman of good \
+understanding and beautiful, but Nabal was churlish and evil in his doings."""
+
+[[passages]]
+text = """David's men had protected Nabal's shepherds in the wilderness, and nothing \
+of theirs had gone missing. At sheep-shearing time, a time of feasting and \
+generosity, David sent ten young men to greet Nabal politely and ask for \
+whatever food he could spare. Nabal insulted them. He asked who David was, \
+and refused to share his bread, water or meat with strangers."""
+
+[[passages]]
+text = """When David heard this, he was furious. He told four hundred of his men to \
+strap on their swords, and he set out to destroy Nabal's household. One \
+proud, foolish answer was about to lead to bloodshed. But one of Nabal's \
+servants ran to Abigail and told her everything, including how kindly \
+David's men had treated them."""
+
+[[passages]]
+text = """Abigail did not waste a moment. She quickly gathered two hundred loaves, two \
+bottles of wine, five sheep ready dressed, parched corn, a hundred clusters \
+of raisins and two hundred cakes of figs. She loaded them on donkeys and \
+sent them ahead. She did not tell her husband. Then she rode out herself to \
+meet David."""
+
+[[passages]]
+text = """When Abigail saw David, she got down quickly and bowed to the ground. She \
+took the blame on herself and asked him to listen. She reminded him gently \
+that the LORD would make him a sure house, and that one day he would not \
+want the memory of having shed blood without cause. She spoke with humility, \
+wisdom and faith."""
+
+[[passages]]
+text = """Her words reached David's heart. *Blessed be the LORD God of Israel, which \
+sent thee this day to meet me* he said. He thanked God for her, and then \
+thanked her too. *And blessed be thy advice, and blessed be thou* He saw \
+that God had used her to keep him from doing something terrible in anger."""
+
+[[passages]]
+text = """David accepted her gifts and sent her home in peace. When Abigail returned, \
+Nabal was feasting like a king and very drunk, so she said nothing until \
+morning. When she told him, his heart failed within him, and about ten days \
+later the LORD struck him and he died. When David heard, he praised God and \
+asked Abigail to become his wife."""
+
+[[passages]]
+text = """Abigail stood between anger and disaster and brought peace. She acted \
+quickly, gave generously, spoke humbly and pointed David back to God. You \
+may also face moments when tempers rise around you, at home, at work or in \
+church. Ask God for Abigail's wisdom: the courage to step in, and the gentle \
+words that turn away wrath."""

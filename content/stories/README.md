@@ -11,6 +11,8 @@ content/stories/
     └── road.png
 ```
 
+`drafts/` holds the drafts being proofread (not stories; the script skips it).
+
 `python3 scripts/build-stories.py` checks every story and, only if all of them
 pass, writes the SQL for Supabase (`supabase/stories/`) and the finished
 pictures (`build/story-art/`). How to load them into Supabase is in
@@ -38,7 +40,7 @@ slug = "ruth-and-naomi"            # the folder's name: lower-case words and hyp
 title = "Ruth and Naomi"           # at most 60 characters
 reference_label = "Ruth 1"         # shown on the card, at most 60 characters
 release_date = 2027-01-04          # a Monday, Thursday or Saturday (no quotes)
-cover_image = "cover.png"          # a JPG, PNG or WebP in this folder
+cover_image = "cover.png"          # a JPG, PNG or WebP in this folder, or "shared"
 cover_alt = "Two women walking together on a dusty road at sunrise, wheat fields beside them."
 
 [[refs]]                           # 1 to 4; each becomes a "Read <label>" button
@@ -71,9 +73,23 @@ breaks and extra spaces are removed, so each passage is one paragraph.
 
 ### Launch day
 
-Stories dated Friday 1 January 2027 (launch day) also need `launch_order`, 1 to
-6. Up to six go live together at 05:00 Lagos, a second apart in that order;
-the list shows the newest first, so `launch_order = 1` ends up lowest.
+Friday 1 January 2027 (`LAUNCH_DATE` in the script) is the one exception to
+the Monday/Thursday/Saturday rule. Stories on that date also need
+`launch_order`, 1 to 6: the order they are shown in, 1 at the top. The list
+shows the newest first, so they release a minute apart (`LAUNCH_GAP`) in
+reverse: 6 at 05:00 Lagos, 5 at 05:01, … 1 at 05:05.
+
+### The shared cover
+
+`cover_image = "shared"` uses the Stories tab's watercolour storybook
+(`assets/images/redesign/source/stories-hero.jpg`) as the cover. The script
+makes its paper pure white, centres the whole book on a white 4:3 card with
+8% clear at every edge, and saves it as that story's `cover.jpg`. To give a
+story its own picture later, put the file in its folder and change
+`cover_image` to its name and `cover_alt` to a description of that picture.
+With the shared cover, `cover_alt` must be exactly "An open storybook in soft
+watercolour." (the script refuses anything else); each story keeps its own
+scene's description in a comment above it, ready for its own picture.
 
 ### Test stories
 
@@ -101,10 +117,11 @@ Every problem in every story is listed; nothing is written until all pass.
   `…` can leave out words in the middle.
 - **Markup**: only `*italics*` for KJV quotes. No `**bold**`, `_`, `#`, `` ` ``,
   HTML, an unmatched `*` or an empty `**`.
-- **Length**: 6 to 12 passages; 500 to 900 words in all (about 4 to 6
+- **Length**: 6 to 12 passages; 350 to 900 words in all (about 3 to 6
   minutes); at most 60 words in the illustrated passage and 90 in any other,
   so a card fits a small phone at normal text size.
-- **Pictures**: no cover; more than one illustrated passage; a missing or
+- **Pictures**: no cover (`"shared"` counts as one); the shared cover
+  without the shared description; more than one illustrated passage; a missing or
   unreadable file; `alt` missing on the illustrated passage, or `alt` without
   an image; an image smaller than 1200x900 once cropped to 4:3 (pictures are
   never enlarged); or one that can't get under 150 KB.

@@ -1,0 +1,76 @@
+# The Shunammite woman: from content/stories/drafts/Bible stories January 2027.md.
+# Passages are copied word for word from the draft; *asterisks* mark KJV quotes.
+slug = "the-shunammite-woman"
+title = "The Shunammite woman"
+reference_label = "2 Kings 4:8–37"
+release_date = 2027-01-25
+cover_image = "shared"            # the shared storybook cover; or a picture in this folder
+# Scene description, for when this story gets its own picture:
+# cover_alt = "A woman showing a small furnished room on a rooftop to an older prophet and his servant, with a bed, table, stool and lamp inside."
+cover_alt = "An open storybook in soft watercolour."
+
+[[refs]]
+book = "2KI"
+chapter = 4
+verse = 8
+end_verse = 37
+label = "2 Kings 4:8–37"
+
+[approval]
+status = "draft"                  # set to "approved" once proofread
+drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
+approved_by = "Name of the approver"
+# approved_on = 2026-12-20        # the date it was approved (remove the #)
+
+[[passages]]
+text = """In the town of Shunem lived a great woman, well respected and well off. \
+Whenever the prophet Elisha passed through, she persuaded him to stop and \
+eat. She noticed that he came by often, and she said to her husband, *Behold \
+now, I perceive that this is an holy man of God, which passeth by us \
+continually.*"""
+
+[[passages]]
+text = """She had an idea. They built a small room on the wall of their house and \
+furnished it with a bed, a table, a stool and a candlestick. Whenever Elisha \
+came, he could rest there. She did not ask for anything in return. She \
+simply saw a need and met it with generosity."""
+
+[[passages]]
+text = """Elisha wanted to thank her. He asked his servant Gehazi what could be done \
+for her. She did not want anything; she was content among her own people. \
+But Gehazi noticed that she had no son, and her husband was old. Elisha \
+called her and told her that about that time next year, she would hold a \
+son."""
+
+[[passages]]
+text = """She could hardly believe it, and she begged him not to lie to her. Perhaps \
+she had long ago stopped hoping. But God kept His word. She gave birth to a \
+son at the time Elisha had said. The little room built in kindness had \
+become the place where God's promise was spoken over her life."""
+
+[[passages]]
+text = """The child grew. One day he went out to his father in the fields during the \
+harvest and suddenly cried, *My head, my head.* He was carried home to his \
+mother. He sat on her knees until noon, and then he died. Overwhelmed with \
+grief, she carried him up to the prophet's room, laid him on Elisha's bed \
+and shut the door."""
+
+[[passages]]
+text = """Then she rode as fast as she could to find Elisha at Mount Carmel. When \
+Gehazi ran to ask if all was well with her, her husband and her child, she \
+answered simply, *It is well.* She would not pour out her grief to anyone \
+but the man of God. When she reached Elisha, she caught hold of his feet and \
+would not leave without him."""
+
+[[passages]]
+text = """Elisha sent Gehazi ahead with his staff, but the child did not wake. Then \
+Elisha came, went into the room, shut the door and prayed to the LORD. He \
+stretched himself over the child, and the child's body grew warm. Then *the \
+child sneezed seven times, and the child opened his eyes.*"""
+
+[[passages]]
+text = """Elisha called the mother and said, *Take up thy son.* She fell at his feet \
+in thanks and took her son in her arms. The Shunammite woman's story reminds \
+us that generosity matters to God, and that we can bring even our deepest \
+sorrows to Him. When everything seems lost, bring it to the One who gives \
+life."""

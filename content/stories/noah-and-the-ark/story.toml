@@ -1,0 +1,102 @@
+# Noah and the ark: from content/stories/drafts/Bible stories January 2027.md.
+# Passages are copied word for word from the draft; *asterisks* mark KJV quotes.
+slug = "noah-and-the-ark"
+title = "Noah and the ark"
+reference_label = "Genesis 6–9"
+release_date = 2027-01-01
+launch_order = 2                   # launch day: 1 is shown at the top
+cover_image = "shared"            # the shared storybook cover; or a picture in this folder
+# Scene description, for when this story gets its own picture:
+# cover_alt = "A large wooden ark resting on calm water under a soft rainbow, with animals walking out two by two."
+cover_alt = "An open storybook in soft watercolour."
+
+[[refs]]
+book = "GEN"
+chapter = 6
+label = "Genesis 6"
+
+[[refs]]
+book = "GEN"
+chapter = 7
+label = "Genesis 7"
+
+[[refs]]
+book = "GEN"
+chapter = 8
+label = "Genesis 8"
+
+[[refs]]
+book = "GEN"
+chapter = 9
+verse = 1
+end_verse = 17
+label = "Genesis 9:1–17"
+
+[approval]
+status = "draft"                  # set to "approved" once proofread
+drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
+approved_by = "Name of the approver"
+# approved_on = 2026-12-20        # the date it was approved (remove the #)
+
+[[passages]]
+text = """Many years after creation, the world had become a very sad place. People had \
+turned away from God. Violence filled the earth, and every thought of the \
+human heart was set on evil. It grieved God deeply that He had made people. \
+Yet in the middle of all that darkness, one man still walked with God. *But \
+Noah found grace in the eyes of the LORD.*"""
+
+[[passages]]
+text = """Noah was a just man who lived honestly and walked with God, together with \
+his wife, his three sons, Shem, Ham and Japheth, and their wives. God told \
+Noah that a great flood was coming. He gave him careful instructions: build \
+an ark of gopher wood, with rooms inside, covered with pitch inside and out, \
+with a window, a door in its side and three floors."""
+
+[[passages]]
+text = """Building the ark took a long time, and there was not yet a drop of rain. \
+Noah may have looked foolish to his neighbours, building a huge boat on dry \
+land. But Noah trusted God more than he feared what others thought. *Thus \
+did Noah; according to all that God commanded him, so did he.* Faith is not \
+only believing God; it is doing what He says."""
+
+[[passages]]
+text = """When the ark was ready, God told Noah to go in with his family. The animals \
+came too, two by two, male and female, and seven pairs of the clean animals \
+and of the birds, just as God had said. Noah gathered food for them all. \
+Then the LORD shut them in. The door that kept them safe was closed by God's \
+own hand."""
+
+[[passages]]
+text = """Then the rain began. For forty days and forty nights it poured, and the \
+fountains of the deep broke open. The waters rose higher and higher until \
+even the highest mountains were covered. Everything outside the ark was \
+lost. But inside, Noah and his family were safe. The ark rose above the \
+flood and floated on the face of the waters."""
+
+[[passages]]
+text = """Then God remembered Noah and every living thing with him in the ark. He made \
+a wind pass over the earth, and slowly the waters went down. The ark came to \
+rest on the mountains of Ararat. Noah opened the window and sent out a \
+raven, and then a dove. The first time, the dove found nowhere to rest and \
+came back to him."""
+
+[[passages]]
+text = """Seven days later Noah sent the dove again, and in the evening she returned \
+with a fresh olive leaf in her beak. The waters were going down. After seven \
+more days, the dove did not come back at all. At last God told Noah to go \
+out of the ark. Noah, his family and all the animals stepped out onto dry \
+ground."""
+
+[[passages]]
+text = """The first thing Noah did was build an altar and worship God. God made a \
+promise to Noah and to every living creature: never again would a flood \
+destroy the whole earth. *While the earth remaineth, seedtime and harvest, \
+and cold and heat, and summer and winter, and day and night shall not \
+cease.*"""
+
+[[passages]]
+text = """Then God gave a sign of that promise. *I do set my bow in the cloud, and it \
+shall be for a token of a covenant between me and the earth.* Every rainbow \
+since that day is God's signature on His promise. The next time you see one \
+after the rain, remember: God keeps His word, and the storms of life do not \
+have the final say."""

@@ -1,0 +1,66 @@
+# Jesus calms the storm: from content/stories/drafts/Bible stories January 2027.md.
+# Passages are copied word for word from the draft; *asterisks* mark KJV quotes.
+slug = "jesus-calms-the-storm"
+title = "Jesus calms the storm"
+reference_label = "Mark 4:35–41"
+release_date = 2027-01-21
+cover_image = "shared"            # the shared storybook cover; or a picture in this folder
+# Scene description, for when this story gets its own picture:
+# cover_alt = "A small fishing boat tossed on stormy waves at night, with frightened men holding on, as a robed figure stands with one arm raised towards the sea."
+cover_alt = "An open storybook in soft watercolour."
+
+[[refs]]
+book = "MRK"
+chapter = 4
+verse = 35
+end_verse = 41
+label = "Mark 4:35–41"
+
+[approval]
+status = "draft"                  # set to "approved" once proofread
+drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
+approved_by = "Name of the approver"
+# approved_on = 2026-12-20        # the date it was approved (remove the #)
+
+[[passages]]
+text = """Jesus had spent the whole day teaching a great crowd beside the Sea of \
+Galilee, speaking from a boat so that everyone on the shore could hear. When \
+evening came, He said to His disciples, *Let us pass over unto the other \
+side.* They sent the crowd away and set off across the lake, with other \
+little boats following."""
+
+[[passages]]
+text = """Then a great storm of wind arose. The waves beat into the boat until it was \
+filling with water. Several of the disciples were experienced fishermen who \
+knew these waters well, but even they were terrified. And where was Jesus? \
+He was in the back of the boat, asleep on a pillow."""
+
+[[passages]]
+text = """The disciples woke Him in fear. *Master, carest thou not that we perish?* It \
+is a question many of us have asked in our own storms. When sickness, loss \
+or trouble comes and God seems silent, we wonder if He has noticed. But \
+Jesus was in the boat with them the whole time."""
+
+[[passages]]
+text = """Jesus got up and spoke to the wind and the waves. *And he arose, and rebuked \
+the wind, and said unto the sea, Peace, be still. And the wind ceased, and \
+there was a great calm.* He did not need to struggle against the storm. He \
+only spoke, and creation obeyed its Creator."""
+
+[[passages]]
+text = """Then Jesus turned to His disciples. *Why are ye so fearful? how is it that \
+ye have no faith?* He had told them they were going to the other side. His \
+word was enough. They had looked at the waves and forgotten who was with \
+them. Fear grows when we look at the storm instead of the One who rules it."""
+
+[[passages]]
+text = """The disciples were filled with awe. *What manner of man is this, that even \
+the wind and the sea obey him?* They were beginning to understand that Jesus \
+was not only a great teacher. He was the Lord of all creation, God Himself \
+in the boat beside them."""
+
+[[passages]]
+text = """Following Jesus does not mean we will never face storms. The disciples were \
+in the boat because they obeyed Him. But it does mean we never face them \
+alone. Whatever is raging in your life today, invite Jesus into it. He can \
+speak peace to the storm, and He can speak peace to your heart."""

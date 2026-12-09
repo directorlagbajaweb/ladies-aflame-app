@@ -1,0 +1,73 @@
+# Daniel in the lions' den: from content/stories/drafts/Bible stories January 2027.md.
+# Passages are copied word for word from the draft; *asterisks* mark KJV quotes.
+slug = "daniel-in-the-lions-den"
+title = "Daniel in the lions' den"
+reference_label = "Daniel 6"
+release_date = 2027-02-01
+cover_image = "shared"            # the shared storybook cover; or a picture in this folder
+# Scene description, for when this story gets its own picture:
+# cover_alt = "A man kneeling calmly in prayer inside a stone den, surrounded by peaceful lions, with light shining down from above."
+cover_alt = "An open storybook in soft watercolour."
+
+[[refs]]
+book = "DAN"
+chapter = 6
+label = "Daniel 6"
+
+[approval]
+status = "draft"                  # set to "approved" once proofread
+drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
+approved_by = "Name of the approver"
+# approved_on = 2026-12-20        # the date it was approved (remove the #)
+
+[[passages]]
+text = """Daniel had been taken from Jerusalem to Babylon as a young man. Many years \
+later, under King Darius, he was one of three presidents set over the whole \
+kingdom. *because an excellent spirit was in him* the king planned to set \
+him over the whole realm. But the other leaders were jealous and looked for \
+a way to bring him down."""
+
+[[passages]]
+text = """They searched for any fault in his work, but they could find none. He was \
+faithful, honest and careful. So they said they would never find a charge \
+against him, *except we find it against him concerning the law of his God.* \
+Daniel's faithfulness to God was the only thing they could use against him."""
+
+[[passages]]
+text = """They went to the king with a plan. They persuaded him to sign a law: for \
+thirty days, anyone who prayed to any god or man except the king would be \
+thrown into the den of lions. The king signed it, and the law of the Medes \
+and Persians could not be changed. They knew exactly what Daniel would do."""
+
+[[passages]]
+text = """Daniel heard about the law. He did not hide, and he did not change his \
+habits. He went home, where his windows were open towards Jerusalem, *he \
+kneeled upon his knees three times a day, and prayed, and gave thanks before \
+his God, as he did aforetime.* He kept praying, just as he always had."""
+
+[[passages]]
+text = """His enemies found him praying and hurried to the king. When Darius realised \
+what he had done, he was greatly troubled and worked until sunset to save \
+Daniel, but the law could not be changed. Daniel was thrown into the den of \
+lions. The king said to him, *Thy God whom thou servest continually, he will \
+deliver thee.* A stone was laid on the mouth of the den and sealed."""
+
+[[passages]]
+text = """That night the king could not eat or sleep. Very early in the morning he \
+hurried to the den and called out with a sorrowful voice, asking whether \
+Daniel's God had been able to deliver him. Then a voice answered from \
+inside. Daniel was alive. *My God hath sent his angel, and hath shut the \
+lions' mouths, that they have not hurt me*"""
+
+[[passages]]
+text = """The king was overjoyed and had Daniel lifted out of the den. There was no \
+wound on him at all, *because he believed in his God.* Then the king \
+punished the men who had accused him. Darius wrote to all the people of his \
+kingdom, declaring that everyone should honour the God of Daniel, *for he is \
+the living God, and stedfast for ever*"""
+
+[[passages]]
+text = """Daniel's courage did not begin in the lions' den. It began in the many quiet \
+days he spent on his knees, praying and giving thanks. Faithfulness in small \
+daily habits prepares us for the big tests. Keep your windows open towards \
+God. He is still the living God who shuts the mouths of lions."""

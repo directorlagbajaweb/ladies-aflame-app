@@ -1,0 +1,98 @@
+# Ruth and Naomi: from content/stories/drafts/Bible stories January 2027.md.
+# Passages are copied word for word from the draft; *asterisks* mark KJV quotes.
+slug = "ruth-and-naomi"
+title = "Ruth and Naomi"
+reference_label = "Ruth 1–4"
+release_date = 2027-01-02
+cover_image = "shared"            # the shared storybook cover; or a picture in this folder
+# Scene description, for when this story gets its own picture:
+# cover_alt = "Two women, one older and one younger, walking together along a road towards a distant hill town, holding hands."
+cover_alt = "An open storybook in soft watercolour."
+
+[[refs]]
+book = "RUT"
+chapter = 1
+label = "Ruth 1"
+
+[[refs]]
+book = "RUT"
+chapter = 2
+label = "Ruth 2"
+
+[[refs]]
+book = "RUT"
+chapter = 3
+label = "Ruth 3"
+
+[[refs]]
+book = "RUT"
+chapter = 4
+label = "Ruth 4"
+
+[approval]
+status = "draft"                  # set to "approved" once proofread
+drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
+approved_by = "Name of the approver"
+# approved_on = 2026-12-20        # the date it was approved (remove the #)
+
+[[passages]]
+text = """In the days when the judges ruled, there was a famine in Bethlehem-judah. A \
+man named Elimelech took his wife Naomi and their two sons to live in the \
+land of Moab. There Elimelech died. His sons married Moabite women, Orpah \
+and Ruth. Then, about ten years later, both sons died too. Naomi was left \
+alone in a foreign land with her two daughters-in-law."""
+
+[[passages]]
+text = """Naomi heard that the LORD had visited His people in Judah and given them \
+bread, so she set out for home. She urged Orpah and Ruth to go back to their \
+mothers' houses and find new husbands. They wept together. Orpah kissed \
+Naomi goodbye and returned. But Ruth clung to her and would not let go."""
+
+[[passages]]
+text = """Ruth's answer is one of the most loving promises in the Bible. *whither thou \
+goest, I will go; and where thou lodgest, I will lodge: thy people shall be \
+my people, and thy God my God* Ruth chose Naomi, and in doing so she chose \
+Naomi's God. When Naomi saw that she was determined, she stopped trying to \
+send her away."""
+
+[[passages]]
+text = """The two women arrived in Bethlehem at the beginning of the barley harvest. \
+The town was stirred to see Naomi again. But Naomi was heavy with grief. She \
+told them not to call her Naomi, which means pleasant, but Mara, which means \
+bitter. She said she went out full and the LORD had brought her home empty. \
+Yet Ruth was walking right beside her."""
+
+[[passages]]
+text = """To find food, Ruth went to glean, gathering the leftover grain behind the \
+reapers. She happened to come to the field of Boaz, a wealthy and kind man \
+from Elimelech's family. Boaz noticed her and heard how she had cared for \
+Naomi. He told her to stay in his field, drink from his water and be safe \
+among his workers."""
+
+[[passages]]
+text = """Ruth bowed and asked why he was so kind to a foreigner. Boaz answered that \
+he had heard everything she had done. *The LORD recompense thy work, and a \
+full reward be given thee of the LORD God of Israel, under whose wings thou \
+art come to trust.* He quietly told his reapers to let extra grain fall for \
+her."""
+
+[[passages]]
+text = """When Naomi heard it was Boaz, hope stirred in her again. Boaz was a near \
+kinsman, a relative who had the right to redeem the family's land and care \
+for its widows. Following Naomi's advice, Ruth went to the threshing floor \
+and asked Boaz to spread his protection over her. Boaz praised her kindness \
+and promised to act, but a closer relative had the first right."""
+
+[[passages]]
+text = """The next morning Boaz sat at the city gate with the elders. The closer \
+relative did not want to redeem the land if it meant marrying Ruth, so he \
+gave up his right and drew off his shoe as a sign. Boaz redeemed the land \
+and took Ruth as his wife. The LORD gave them a son, and they named him \
+Obed."""
+
+[[passages]]
+text = """The women of Bethlehem rejoiced with Naomi. *Blessed be the LORD, which hath \
+not left thee this day without a kinsman* Naomi held the baby to her chest \
+and cared for him. The woman who called herself bitter now had a full heart. \
+And Obed became the father of Jesse, the father of King David. Ruth's \
+faithfulness became part of the family line of Jesus."""

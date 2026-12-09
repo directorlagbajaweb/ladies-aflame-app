@@ -1,0 +1,89 @@
+# In the beginning: from content/stories/drafts/Bible stories January 2027.md.
+# Passages are copied word for word from the draft; *asterisks* mark KJV quotes.
+slug = "in-the-beginning"
+title = "In the beginning"
+reference_label = "Genesis 1–2"
+release_date = 2027-01-01
+launch_order = 1                   # launch day: 1 is shown at the top
+cover_image = "shared"            # the shared storybook cover; or a picture in this folder
+# Scene description, for when this story gets its own picture:
+# cover_alt = "Morning light rising over a new world of sea, green hills, trees, birds and animals, with the sun, moon and stars in the sky."
+cover_alt = "An open storybook in soft watercolour."
+
+[[refs]]
+book = "GEN"
+chapter = 1
+label = "Genesis 1"
+
+[[refs]]
+book = "GEN"
+chapter = 2
+label = "Genesis 2"
+
+[approval]
+status = "draft"                  # set to "approved" once proofread
+drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
+approved_by = "Name of the approver"
+# approved_on = 2026-12-20        # the date it was approved (remove the #)
+
+[[passages]]
+text = """Before anything else existed, there was God. No mountains, no oceans, no \
+stars, no morning or evening. Only God, who has no beginning and no end. \
+Then He spoke, and everything began. *In the beginning God created the \
+heaven and the earth.* The world at first was empty and dark, with water \
+everywhere and no shape or life. But the Spirit of God moved upon the \
+waters."""
+
+[[passages]]
+text = """God spoke into the darkness. *And God said, Let there be light: and there \
+was light.* He did not need tools or helpers. He only had to speak, and it \
+was so. God saw that the light was good, and He divided the light from the \
+darkness. He called the light Day and the darkness Night. The evening and \
+the morning were the first day."""
+
+[[passages]]
+text = """On the second day God made the sky, spreading it out like a great tent over \
+the waters. On the third day He gathered the waters into seas and let the \
+dry land appear. Then He filled the land with green: grass, herbs that carry \
+seed, and trees that bear fruit. Every plant was made to grow and multiply, \
+and God saw that it was good."""
+
+[[passages]]
+text = """On the fourth day God set lights in the sky. He made the sun to rule the day \
+and the moon to rule the night, and He made the stars also. They would mark \
+the seasons, the days and the years. On the fifth day He filled the seas \
+with living creatures, great and small, and filled the sky with birds. He \
+blessed them and told them to be fruitful and multiply."""
+
+[[passages]]
+text = """On the sixth day God made the animals of the land: cattle, creeping things \
+and every kind of beast. Then He did something new. He made people. *So God \
+created man in his own image, in the image of God created he him; male and \
+female created he them.* Of everything God made, only people carry His own \
+image. You were made to reflect Him."""
+
+[[passages]]
+text = """God blessed the man and the woman and gave them a calling. They were to fill \
+the earth, care for it and rule over it wisely. He gave them every \
+seed-bearing plant and every fruit tree for food. Then God looked at \
+everything He had made, from the smallest seed to the brightest star. *And \
+God saw every thing that he had made, and, behold, it was very good.*"""
+
+[[passages]]
+text = """On the seventh day God finished His work, and He rested. He was not tired, \
+for God never grows weary. He rested because His work was complete, and He \
+blessed the seventh day and made it holy. From the very beginning, God set a \
+rhythm of work and rest, of doing and of delighting in what is done."""
+
+[[passages]]
+text = """The next chapter shows us more closely how God formed the first man, Adam, \
+from the dust of the ground and breathed into him the breath of life. He \
+planted a garden in Eden and placed him there. God saw that it was not good \
+for the man to be alone, so He made the woman, a helper suitable for him."""
+
+[[passages]]
+text = """Every sunrise you see is a reminder of that first light. Every tree, every \
+bird and every person you meet was made by the same loving God. And He made \
+you too, on purpose and in His image. When you feel ordinary or unseen, \
+remember the first page of the Bible: the God who made the stars looked at \
+His creation and called it very good."""

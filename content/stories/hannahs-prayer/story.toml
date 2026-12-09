@@ -1,0 +1,89 @@
+# Hannah's prayer: from content/stories/drafts/Bible stories January 2027.md.
+# Passages are copied word for word from the draft; *asterisks* mark KJV quotes.
+slug = "hannahs-prayer"
+title = "Hannah's prayer"
+reference_label = "1 Samuel 1–2"
+release_date = 2027-01-04
+cover_image = "shared"            # the shared storybook cover; or a picture in this folder
+# Scene description, for when this story gets its own picture:
+# cover_alt = "A woman kneeling in prayer at the doorway of an ancient house of worship, her hands lifted, with an elderly priest seated nearby."
+cover_alt = "An open storybook in soft watercolour."
+
+[[refs]]
+book = "1SA"
+chapter = 1
+label = "1 Samuel 1"
+
+[[refs]]
+book = "1SA"
+chapter = 2
+verse = 1
+end_verse = 11
+label = "1 Samuel 2:1–11"
+
+[[refs]]
+book = "1SA"
+chapter = 2
+verse = 18
+end_verse = 21
+label = "1 Samuel 2:18–21"
+
+[approval]
+status = "draft"                  # set to "approved" once proofread
+drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
+approved_by = "Name of the approver"
+# approved_on = 2026-12-20        # the date it was approved (remove the #)
+
+[[passages]]
+text = """Elkanah lived in the hill country of Ephraim with his two wives, Hannah and \
+Peninnah. Peninnah had children, but Hannah had none. Every year the family \
+went up to Shiloh to worship the LORD. Elkanah loved Hannah and gave her a \
+worthy portion. But every year Peninnah provoked her and made her feel her \
+empty arms, until Hannah wept and would not eat."""
+
+[[passages]]
+text = """Elkanah tried to comfort her. He asked why she was grieving, and whether he \
+was not better to her than ten sons. He meant well, but some sorrows cannot \
+be argued away. After they had eaten, Hannah went to pray. *And she was in \
+bitterness of soul, and prayed unto the LORD, and wept sore.*"""
+
+[[passages]]
+text = """Hannah made a vow. If the LORD would look on her and give her a son, she \
+would give him back to the LORD all the days of his life. She prayed \
+silently in her heart. Her lips moved, but no sound came out. Eli the priest \
+was sitting by a post of the temple, watching her. He thought she was drunk \
+and rebuked her."""
+
+[[passages]]
+text = """Hannah answered him gently and honestly. *I have drunk neither wine nor \
+strong drink, but have poured out my soul before the LORD.* She told him she \
+was not a wicked woman, only one full of grief. Then Eli blessed her and \
+asked the God of Israel to grant her petition."""
+
+[[passages]]
+text = """Something changed in Hannah before anything changed in her circumstances. \
+*So the woman went her way, and did eat, and her countenance was no more \
+sad.* She had not yet held a baby. But she had placed her burden in God's \
+hands, and she left it there. That is what it means to truly pour out your \
+soul before Him."""
+
+[[passages]]
+text = """The LORD remembered Hannah. In due time she gave birth to a son and named \
+him Samuel, saying, Because I have asked him of the LORD. When he was \
+weaned, Hannah kept her vow. She brought the boy to Eli at Shiloh. *For this \
+child I prayed; and the LORD hath given me my petition which I asked of him* \
+Now she lent him to the LORD."""
+
+[[passages]]
+text = """Then Hannah prayed again, but this time with joy. Her prayer is a song of \
+praise. *My heart rejoiceth in the LORD* she sang. *There is none holy as \
+the LORD: for there is none beside thee: neither is there any rock like our \
+God.* She praised the God who lifts up the poor and gives hope to the \
+humble."""
+
+[[passages]]
+text = """Each year Hannah made Samuel a little coat and brought it to him when the \
+family came to worship. Eli blessed her again, and the LORD visited her with \
+three more sons and two daughters. Samuel grew up before the LORD and became \
+a great prophet. If your prayers feel unheard, keep pouring out your heart. \
+God hears the prayer that has no words."""

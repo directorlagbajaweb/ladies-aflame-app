@@ -1,0 +1,78 @@
+# Rebekah at the well: from content/stories/drafts/Bible stories January 2027.md.
+# Passages are copied word for word from the draft; *asterisks* mark KJV quotes.
+slug = "rebekah-at-the-well"
+title = "Rebekah at the well"
+reference_label = "Genesis 24"
+release_date = 2027-01-01
+launch_order = 4                   # launch day: 1 is shown at the top
+cover_image = "shared"            # the shared storybook cover; or a picture in this folder
+# Scene description, for when this story gets its own picture:
+# cover_alt = "A young woman at a stone well pouring water for kneeling camels in the evening light, while an older man watches."
+cover_alt = "An open storybook in soft watercolour."
+
+[[refs]]
+book = "GEN"
+chapter = 24
+label = "Genesis 24"
+
+[approval]
+status = "draft"                  # set to "approved" once proofread
+drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
+approved_by = "Name of the approver"
+# approved_on = 2026-12-20        # the date it was approved (remove the #)
+
+[[passages]]
+text = """Abraham was old, and he wanted a wife for his son Isaac, a woman from his \
+own family who would share in God's promise. He called his most trusted \
+servant and made him promise to travel back to Abraham's homeland to find \
+her. The servant worried: what if she would not come? Abraham trusted that \
+God would send His angel ahead of him."""
+
+[[passages]]
+text = """The servant set out with ten camels loaded with gifts. After a long journey \
+he reached the city of Nahor in the evening, the time when women came out to \
+draw water. He made the camels kneel down by the well. Then, before doing \
+anything else, he prayed. He asked the LORD to show kindness to his master \
+and to guide him clearly."""
+
+[[passages]]
+text = """His prayer was very specific. He asked that the young woman who offered \
+water to him and also to his camels would be the one God had chosen for \
+Isaac. Ten thirsty camels can drink a great deal of water. Only a woman with \
+a truly generous heart would offer to draw all that water for a stranger."""
+
+[[passages]]
+text = """Before he had even finished praying, Rebekah came out with her pitcher on \
+her shoulder. She went down to the well, filled her pitcher and came up. The \
+servant ran to meet her and asked for a little water. *And she said, Drink, \
+my lord: and she hasted, and let down her pitcher upon her hand, and gave \
+him drink.*"""
+
+[[passages]]
+text = """Then she did more than he asked. *I will draw water for thy camels also, \
+until they have done drinking.* She ran back and forth to the well again and \
+again until every camel had enough. The servant watched in silence, \
+wondering whether the LORD had made his journey prosper. Rebekah's kindness \
+was the very sign he had prayed for."""
+
+[[passages]]
+text = """He gave her a gold earring and two bracelets and asked whose daughter she \
+was. She was the granddaughter of Nahor, Abraham's brother, from the very \
+family Abraham had named. The servant bowed his head and worshipped the \
+LORD, thanking Him for not leaving off His mercy and His truth. Rebekah ran \
+home to tell her family everything."""
+
+[[passages]]
+text = """Her brother Laban welcomed the servant, who told the whole story: the \
+promise, the prayer at the well and Rebekah's answer. Her family could see \
+that this was from the LORD. But the most important answer belonged to \
+Rebekah. *And they called Rebekah, and said unto her, Wilt thou go with this \
+man? And she said, I will go.*"""
+
+[[passages]]
+text = """Rebekah left everything familiar to step into God's plan. Isaac was walking \
+in the field at evening when he saw the camels coming. She became his wife, \
+he loved her, and he was comforted after his mother's death. Rebekah's story \
+reminds us that God often works through ordinary acts of kindness. Your \
+small, faithful choices today may be part of a much bigger story He is \
+writing."""

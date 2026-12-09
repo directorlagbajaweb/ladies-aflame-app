@@ -1,0 +1,99 @@
+# Esther, for such a time as this: from content/stories/drafts/Bible stories January 2027.md.
+# Passages are copied word for word from the draft; *asterisks* mark KJV quotes.
+slug = "esther-for-such-a-time"
+title = "Esther, for such a time as this"
+reference_label = "Esther 2–8"
+release_date = 2027-01-09
+cover_image = "shared"            # the shared storybook cover; or a picture in this folder
+# Scene description, for when this story gets its own picture:
+# cover_alt = "A young queen in royal robes approaching a king on his throne, who holds out a golden sceptre towards her."
+cover_alt = "An open storybook in soft watercolour."
+
+[[refs]]
+book = "EST"
+chapter = 4
+label = "Esther 4"
+
+[[refs]]
+book = "EST"
+chapter = 5
+label = "Esther 5"
+
+[[refs]]
+book = "EST"
+chapter = 7
+label = "Esther 7"
+
+[[refs]]
+book = "EST"
+chapter = 8
+label = "Esther 8"
+
+[approval]
+status = "draft"                  # set to "approved" once proofread
+drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
+approved_by = "Name of the approver"
+# approved_on = 2026-12-20        # the date it was approved (remove the #)
+
+[[passages]]
+text = """Many years after Israel was taken into exile, a young Jewish woman named \
+Hadassah, also called Esther, lived in the Persian city of Shushan. Her \
+parents had died, and her older cousin Mordecai raised her as his own \
+daughter. When King Ahasuerus searched his kingdom for a new queen, Esther \
+was taken to the palace. She won the favour of everyone who saw her."""
+
+[[passages]]
+text = """The king loved Esther above all the other women and made her queen. Mordecai \
+had told her not to reveal that she was Jewish, so she kept it secret. \
+Around that time, Mordecai overheard two of the king's officers plotting to \
+kill him. He told Esther, who warned the king in Mordecai's name. The plot \
+failed, and it was written in the king's records."""
+
+[[passages]]
+text = """Later the king promoted a proud man named Haman above all his princes, and \
+everyone bowed to him. But Mordecai would not bow. Haman was so enraged that \
+he decided to destroy not only Mordecai but all the Jews in the kingdom. He \
+persuaded the king to send out a law: on one day, the Jews everywhere were \
+to be destroyed."""
+
+[[passages]]
+text = """Mordecai tore his clothes and wept, and the Jews mourned everywhere. He sent \
+word to Esther and begged her to plead with the king. But anyone who went in \
+to the king without being called could be put to death, unless he held out \
+his golden sceptre. Mordecai sent back a message that has inspired people \
+for centuries."""
+
+[[passages]]
+text = """He told her not to imagine she would escape because she lived in the palace, \
+and that deliverance would come from somewhere, even if she stayed silent. \
+Then he asked: *who knoweth whether thou art come to the kingdom for such a \
+time as this?* God had placed Esther exactly where she was, for a reason."""
+
+[[passages]]
+text = """Esther asked all the Jews in Shushan to fast for her for three days, and she \
+and her maidens fasted too. Then she made her decision. *and so will I go in \
+unto the king, which is not according to the law: and if I perish, I \
+perish.* Courage is not the absence of fear. It is choosing to obey God even \
+when you are afraid."""
+
+[[passages]]
+text = """On the third day Esther put on her royal robes and stood in the inner court. \
+When the king saw her, *she obtained favour in his sight* and he held out \
+the golden sceptre. She invited the king and Haman to a banquet, then to a \
+second one. That night the king could not sleep, and his records were read \
+to him. He discovered that Mordecai had saved his life and had never been \
+rewarded."""
+
+[[passages]]
+text = """The next day Haman himself was ordered to honour Mordecai through the city \
+streets. At the second banquet Esther bravely revealed that she was Jewish \
+and that Haman had planned to destroy her people. The king was furious, and \
+Haman's evil plan was turned back on him. Mordecai was given Haman's \
+position, and a new law allowed the Jews to defend themselves."""
+
+[[passages]]
+text = """Mourning turned to celebration. *The Jews had light, and gladness, and joy, \
+and honour.* The name of God does not appear in the book of Esther, yet His \
+hand is on every page. He was working through a sleepless night, a forgotten \
+good deed and one woman's courage. Wherever you are today, you too may be \
+there for such a time as this."""

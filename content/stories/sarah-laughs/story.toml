@@ -1,0 +1,85 @@
+# Sarah laughs: from content/stories/drafts/Bible stories January 2027.md.
+# Passages are copied word for word from the draft; *asterisks* mark KJV quotes.
+slug = "sarah-laughs"
+title = "Sarah laughs"
+reference_label = "Genesis 18, 21"
+release_date = 2027-01-01
+launch_order = 3                   # launch day: 1 is shown at the top
+cover_image = "shared"            # the shared storybook cover; or a picture in this folder
+# Scene description, for when this story gets its own picture:
+# cover_alt = "An elderly woman laughing with joy as she holds a newborn baby outside a tent at sunset."
+cover_alt = "An open storybook in soft watercolour."
+
+[[refs]]
+book = "GEN"
+chapter = 18
+verse = 1
+end_verse = 15
+label = "Genesis 18:1–15"
+
+[[refs]]
+book = "GEN"
+chapter = 21
+verse = 1
+end_verse = 7
+label = "Genesis 21:1–7"
+
+[approval]
+status = "draft"                  # set to "approved" once proofread
+drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
+approved_by = "Name of the approver"
+# approved_on = 2026-12-20        # the date it was approved (remove the #)
+
+[[passages]]
+text = """Sarah and her husband Abraham had followed God far from home. Many years \
+before, God had promised Abraham that his descendants would be as many as \
+the stars. But year after year passed, and Sarah had no child. They had now \
+waited about twenty-five years since the first promise. Abraham was nearly a \
+hundred years old, and Sarah was about ninety."""
+
+[[passages]]
+text = """One hot afternoon, Abraham sat at the door of his tent near the oaks of \
+Mamre. He looked up and saw three visitors standing nearby. Abraham ran to \
+meet them, bowed low and begged them to stay and rest. He hurried to Sarah \
+and asked her to bake fresh bread, while he chose a tender calf to be \
+prepared. They served the guests under the tree."""
+
+[[passages]]
+text = """As they ate, the visitors asked where Sarah was. Abraham said she was in the \
+tent. Then the LORD said that He would return at the appointed time, and \
+Sarah would have a son. Inside the tent, Sarah was listening at the door. \
+She heard the promise, and she laughed to herself, thinking of how old she \
+and Abraham had become."""
+
+[[passages]]
+text = """Sarah's laugh was not cruel. It was the tired laugh of someone who had hoped \
+for a long time and had quietly given up. Have you ever felt that way? You \
+prayed and prayed, and nothing changed, until you stopped expecting anything \
+at all. Sometimes the hardest prayers to keep praying are the ones we have \
+prayed the longest. God understood Sarah's heart."""
+
+[[passages]]
+text = """The LORD asked Abraham why Sarah had laughed. Then He asked a question that \
+still echoes today. *Is any thing too hard for the LORD?* God was not angry \
+with Sarah. He was inviting her to lift her eyes from her own limits and \
+look at His power. At the time appointed, He said, Sarah would have a son."""
+
+[[passages]]
+text = """Sarah was afraid and denied that she had laughed. But the LORD gently \
+answered that she had. He saw her honestly, even her doubt, and still He \
+kept His promise. God's faithfulness does not depend on how strong our faith \
+feels. He knows our fears, and He is patient with us while He works."""
+
+[[passages]]
+text = """Then, just as God had said, it happened. *And the LORD visited Sarah as he \
+had said, and the LORD did unto Sarah as he had spoken.* Sarah, at ninety \
+years old, gave birth to a son. Abraham named him Isaac, which means \
+laughter. The promise that had seemed impossible for so long was now a baby \
+in her arms."""
+
+[[passages]]
+text = """This time Sarah laughed again, but it was a completely different laugh. *And \
+Sarah said, God hath made me to laugh, so that all that hear will laugh with \
+me.* Her laughter of doubt had become laughter of joy. If you are waiting on \
+God for something that seems too late, remember Sarah. God is never late, \
+and nothing is too hard for Him."""

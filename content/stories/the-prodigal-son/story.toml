@@ -1,0 +1,76 @@
+# The prodigal son: from content/stories/drafts/Bible stories January 2027.md.
+# Passages are copied word for word from the draft; *asterisks* mark KJV quotes.
+slug = "the-prodigal-son"
+title = "The prodigal son"
+reference_label = "Luke 15:11–32"
+release_date = 2027-02-04
+cover_image = "shared"            # the shared storybook cover; or a picture in this folder
+# Scene description, for when this story gets its own picture:
+# cover_alt = "An older man running down a country road with open arms to embrace a young man in ragged clothes."
+cover_alt = "An open storybook in soft watercolour."
+
+[[refs]]
+book = "LUK"
+chapter = 15
+verse = 11
+end_verse = 32
+label = "Luke 15:11–32"
+
+[approval]
+status = "draft"                  # set to "approved" once proofread
+drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
+approved_by = "Name of the approver"
+# approved_on = 2026-12-20        # the date it was approved (remove the #)
+
+[[passages]]
+text = """Jesus told a story about a father who had two sons. One day the younger son \
+said, *Father, give me the portion of goods that falleth to me.* He wanted \
+his share of the inheritance now, without waiting. It was like saying he \
+wished his father were already gone. Yet the father divided his living \
+between his sons."""
+
+[[passages]]
+text = """Not many days later, the younger son gathered everything and travelled to a \
+far country. There he wasted all he had on riotous living. When his money \
+was gone, a great famine came to that land, and he began to be in need. He \
+took a job feeding pigs, and he was so hungry he would have eaten the pigs' \
+food. No one gave him anything."""
+
+[[passages]]
+text = """Then something changed. *And when he came to himself* he remembered that \
+even his father's hired servants had more than enough bread, while he was \
+dying of hunger. He decided to go home and confess. *I will arise and go to \
+my father, and will say unto him, Father, I have sinned against heaven, and \
+before thee*"""
+
+[[passages]]
+text = """He planned to ask to be treated as a hired servant, since he no longer felt \
+worthy to be called a son. So he set off on the long road home, rehearsing \
+his apology. He did not know that someone was already watching for him."""
+
+[[passages]]
+text = """*But when he was yet a great way off, his father saw him, and had \
+compassion, and ran, and fell on his neck, and kissed him.* The father did \
+not wait for his son to reach the door. He ran to him. Before the son could \
+finish his speech, his father was already embracing him."""
+
+[[passages]]
+text = """The father called his servants to bring the best robe, a ring for his hand \
+and shoes for his feet, and to prepare the fatted calf for a feast. *For \
+this my son was dead, and is alive again; he was lost, and is found.* The \
+son came home expecting to be a servant, but he was welcomed back as a \
+beloved son."""
+
+[[passages]]
+text = """The older son was working in the field. When he heard the music and dancing, \
+he was angry and would not go in. He had served his father faithfully for \
+many years, and no one had ever thrown him a party. His father came out and \
+pleaded with him. *Son, thou art ever with me, and all that I have is \
+thine.*"""
+
+[[passages]]
+text = """Jesus told this story to show us the heart of God the Father. Whether we \
+have wandered far away like the younger son or stayed close but grown bitter \
+like the older one, the Father's love is waiting. If you feel far from God \
+today, it is never too late to come home. He is watching the road, ready to \
+run to you."""

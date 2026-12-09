@@ -156,8 +156,12 @@ class Refusals(unittest.TestCase):
         self.assertRefused(d, "this one has 13")
 
     def test_too_few_words(self):
-        d = good(); d["passages"][-1]["text"] = "Short."
-        self.assertRefused(d, "it needs 500 to 900")
+        d = good(); d["passages"] = [{"text": words(50)} for _ in range(6)] + [{"text": words(49)}]
+        self.assertRefused(d, "the story has 349 words; it needs 350 to 900")
+
+    def test_350_words_is_enough(self):
+        d = good(); d["passages"] = [{"text": words(50)} for _ in range(7)]
+        self.assertEqual(errors_of(d), [])
 
     def test_illustrated_passage_over_60_words(self):
         d = good(); d["passages"][2]["text"] = words(61)
@@ -252,8 +256,22 @@ class Schedule(unittest.TestCase):
     def test_release_is_04_utc(self):
         self.assertEqual(b.release_moment(date(2027, 1, 4)), datetime(2027, 1, 4, 4, 0, tzinfo=timezone.utc))
 
-    def test_launch_order_is_a_second_apart(self):
-        self.assertEqual(b.release_moment(date(2027, 1, 1), 3), datetime(2027, 1, 1, 4, 0, 2, tzinfo=timezone.utc))
+    def test_launch_gap_is_one_minute(self):
+        self.assertEqual(b.LAUNCH_GAP.total_seconds(), 60)
+
+    def test_launch_order_1_releases_last_so_it_is_shown_first(self):
+        # The list shows the newest first: 1 at the top, 6 at the bottom.
+        utc = lambda m: datetime(2027, 1, 1, 4, m, tzinfo=timezone.utc)
+        self.assertEqual([b.release_moment(b.LAUNCH_DATE, n) for n in range(1, 7)],
+                         [utc(5), utc(4), utc(3), utc(2), utc(1), utc(0)])
+
+    def test_launch_date_is_the_only_exception(self):
+        self.assertEqual(b.LAUNCH_DATE, date(2027, 1, 1))
+        self.assertEqual(b.LAUNCH_DATE.strftime("%A"), "Friday")
+        self.assertNotIn(b.LAUNCH_DATE.weekday(), b.RELEASE_WEEKDAYS)
+        self.assertIsNone(b.schedule_error(b.LAUNCH_DATE, 1))
+        self.assertIn("is a Friday", b.schedule_error(date(2027, 1, 8), None))
+        self.assertIn("is a Friday", b.schedule_error(date(2027, 1, 15), None))
 
     def test_allowed_dates(self):
         for d in (date(2027, 1, 2), date(2027, 1, 4), date(2027, 1, 7)):
@@ -279,6 +297,48 @@ class Schedule(unittest.TestCase):
     def test_six_launch_stories_fit(self):
         stories = [self._story(f"s{i}", date(2027, 1, 1), i) for i in range(1, 7)]
         self.assertEqual(b.schedule_errors(stories), [])
+
+
+class SharedCover(unittest.TestCase):
+    def test_shared_cover_needs_no_file(self):
+        d = good(); d.update(cover_image="shared", cover_alt="An open storybook in soft watercolour.")
+        story, errors = check(d, files={"art.png"})
+        self.assertEqual(errors, [])
+        self.assertEqual(story.art["cover.jpg"], b.SHARED_COVER)
+
+    def test_shared_cover_needs_the_shared_description(self):
+        d = good(); d["cover_image"] = "shared"  # cover_alt is "A hill at dusk."
+        self.assertTrue(any('cover_alt must be "An open storybook in soft watercolour."' in e
+                            for e in errors_of(d, files={"art.png"})))
+
+    def test_own_cover_keeps_its_own_description(self):
+        self.assertEqual(errors_of(good()), [])  # cover.png with "A hill at dusk."
+
+    def test_other_names_still_need_a_file(self):
+        d = good(); d["cover_image"] = "shared.png"
+        self.assertTrue(any("isn't in the story's folder" in e for e in errors_of(d)))
+
+    def test_frame_centres_the_art_on_white(self):
+        from PIL import Image
+
+        img = Image.new("RGB", (1600, 900), (252, 253, 251))  # off-white paper
+        img.paste((120, 80, 60), (100, 200, 700, 500))  # art, off to the left
+        out = b.frame_on_white(img)
+        self.assertEqual(out.width * 3, out.height * 4)
+        self.assertGreaterEqual(out.size, b.ART_SIZE)
+        for corner in ((0, 0), (out.width - 1, 0), (0, out.height - 1), (out.width - 1, out.height - 1)):
+            self.assertEqual(out.getpixel(corner), (255, 255, 255))
+        box = out.convert("L").point(lambda v: 255 if v < 240 else 0).getbbox()
+        self.assertAlmostEqual((box[0] + box[2]) / 2, out.width / 2, delta=1)
+        self.assertAlmostEqual((box[1] + box[3]) / 2, out.height / 2, delta=1)
+        self.assertEqual(box[2] - box[0], 600)  # never enlarged
+        self.assertGreaterEqual(box[0], b.COVER_MARGIN * out.width - 1)
+
+    def test_real_shared_cover(self):
+        out = b.shared_cover()
+        data, quality = b.encode_art(out)
+        self.assertIsNotNone(data)
+        self.assertLessEqual(len(data), b.ART_MAX_BYTES)
 
 
 class Quotes(unittest.TestCase):
@@ -360,19 +420,39 @@ class Images(unittest.TestCase):
 
 
 class RealContent(unittest.TestCase):
-    """The stories in content/stories/ pass, against the app's real Bible."""
+    """The stories in content/stories/ pass, against the app's real Bible.
+    Drafts still being proofread are checked as if approved: every other rule
+    applies to them."""
 
     def test_content_stories_pass(self):
         bible = b.Bible.from_dir(b.BIBLE_DIR)
-        folders = sorted(p for p in b.STORIES_DIR.iterdir() if p.is_dir())
+        folders = b.story_folders(b.STORIES_DIR)
         self.assertTrue(folders)
+        self.assertNotIn("drafts", [f.name for f in folders])
         stories = []
         for folder in folders:
-            story, errors, images = b.load_story(folder, bible, TODAY)
+            data = tomllib.loads((folder / b.STORY_FILE).read_text(encoding="utf-8"))
+            if data.get("approval", {}).get("status") == "draft":
+                data["approval"] = {"status": "approved", "approved_by": "Test", "approved_on": TODAY}
+            files = {p.name for p in folder.iterdir() if p.is_file()}
+            story, errors = b.validate_story(data, folder.name, files, bible, TODAY)
+            self.assertEqual(errors, [], folder.name)
+            images, errors = b.build_images(story, folder)
             self.assertEqual(errors, [], folder.name)
             self.assertIn("cover.jpg", images)
             stories.append(story)
         self.assertEqual(b.schedule_errors(stories), [])
+
+    def test_launch_day_order(self):
+        """Newest first on launch day: In the beginning at the top, Deborah last."""
+        launch = []
+        for folder in b.story_folders(b.STORIES_DIR):
+            data = tomllib.loads((folder / b.STORY_FILE).read_text(encoding="utf-8"))
+            if data.get("release_date") == b.LAUNCH_DATE:
+                launch.append((b.release_moment(b.LAUNCH_DATE, data["launch_order"]), data["slug"]))
+        shown = [slug for _, slug in sorted(launch, reverse=True)]
+        self.assertEqual(shown[0], "in-the-beginning")
+        self.assertEqual(shown[-1], "deborah-judge-of-israel")
 
     def test_real_bible_quote(self):
         bible = b.Bible.from_dir(b.BIBLE_DIR)
