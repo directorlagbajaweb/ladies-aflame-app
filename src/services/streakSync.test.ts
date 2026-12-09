@@ -39,7 +39,6 @@ function fakeServer() {
     offline: false,
     /** Uploads that never answer (a very slow network). */
     hang: false,
-    preview: null as number | null,
     upserts: [] as { rows: Record<string, unknown>[]; options: unknown }[],
     selects: [] as string[],
   };
@@ -72,7 +71,6 @@ function fakeServer() {
   };
   const deps: SyncDeps = {
     client: client as unknown as SyncDeps['client'],
-    previewDay: () => state.preview,
     now: () => NOW,
   };
   return { state, deps, days: (user: string) => [...of(user)].sort(), seed: (user: string, d: string[]) => d.forEach((x) => of(user).add(x)) };
@@ -235,7 +233,7 @@ describe('signing in', () => {
     const s = fakeServer();
     await setPhone(['2027-01-08', '2027-01-09']);
     await syncStreak(A, s.deps);
-    await countTodayAndSync(null, A, s.deps);
+    await countTodayAndSync(A, s.deps);
     expect(s.state.selects.every((c) => c === 'day')).toBe(true);
     expect(s.state.upserts.length).toBeGreaterThan(0);
     for (const { rows, options } of s.state.upserts) {
@@ -273,7 +271,7 @@ describe('the upload queue', () => {
   it('counting a day signed in sends it straight away', async () => {
     const s = fakeServer();
     await syncStreak(A, s.deps);
-    expect(await countTodayAndSync(null, A, s.deps)).toBe(true);
+    await countTodayAndSync(A, s.deps);
     expect(await loadDoneDays()).toEqual([TODAY]);
     expect(s.days(A)).toEqual([TODAY]);
     expect(s.state.upserts.at(-1)?.rows).toEqual([{ day: TODAY }]);
@@ -282,8 +280,8 @@ describe('the upload queue', () => {
   it('counting the same day again sends nothing more', async () => {
     const s = fakeServer();
     await syncStreak(A, s.deps);
-    await countTodayAndSync(null, A, s.deps);
-    await countTodayAndSync(null, A, s.deps);
+    await countTodayAndSync(A, s.deps);
+    await countTodayAndSync(A, s.deps);
     expect(s.state.upserts).toHaveLength(1);
   });
 
@@ -291,7 +289,7 @@ describe('the upload queue', () => {
     const s = fakeServer();
     await syncStreak(A, s.deps);
     s.state.offline = true;
-    await countTodayAndSync(null, A, s.deps);
+    await countTodayAndSync(A, s.deps);
     expect(await loadDoneDays()).toEqual([TODAY]);
     expect(await loadQueue()).toEqual({ user: A, days: [TODAY] });
 
@@ -306,7 +304,7 @@ describe('the upload queue', () => {
 
   it('a guest counting a day sends nothing', async () => {
     const s = fakeServer();
-    expect(await countTodayAndSync(null, null, s.deps)).toBe(true);
+    await countTodayAndSync(null, s.deps);
     expect(await loadDoneDays()).toEqual([TODAY]);
     expect(s.deps.client!.from).not.toHaveBeenCalled();
     expect(await loadQueue()).toBeNull();
@@ -321,39 +319,12 @@ describe('the upload queue', () => {
   });
 });
 
-describe('development preview day', () => {
-  it('counting while a preview day is active writes and sends nothing', async () => {
-    const s = fakeServer();
-    await syncStreak(A, s.deps);
-    s.state.preview = 13;
-    expect(await countTodayAndSync(13, A, s.deps)).toBe(false);
-    expect(await loadDoneDays()).toEqual([]);
-    expect(s.state.upserts).toEqual([]);
-  });
-
-  it('no upload at all while a preview day is active: days wait in the queue', async () => {
-    const s = fakeServer();
-    s.state.preview = 5;
-    await setPhone(['2027-01-08']);
-    await syncStreak(A, s.deps);
-    expect(await loadDoneDays()).toEqual(['2027-01-08']);
-    expect(s.state.upserts).toEqual([]);
-    expect(await loadQueue()).toEqual({ user: A, days: ['2027-01-08'] });
-    await syncStreak(A, s.deps);
-    expect(s.state.upserts).toEqual([]);
-
-    s.state.preview = null;
-    await syncStreak(A, s.deps);
-    expect(s.days(A)).toEqual(['2027-01-08']);
-  });
-});
-
 describe('log out', () => {
   it('sends queued days first, then keeps the phone’s days marked as this account’s', async () => {
     const s = fakeServer();
     await syncStreak(A, s.deps);
     s.state.offline = true;
-    await countTodayAndSync(null, A, s.deps);
+    await countTodayAndSync(A, s.deps);
     s.state.offline = false;
     await streakBeforeLogOut(A, s.deps);
     expect(s.days(A)).toEqual([TODAY]);
@@ -366,7 +337,7 @@ describe('log out', () => {
     const s = fakeServer();
     await syncStreak(A, s.deps);
     s.state.offline = true;
-    await countTodayAndSync(null, A, s.deps);
+    await countTodayAndSync(A, s.deps);
     await streakBeforeLogOut(A, s.deps);
     expect(await loadQueue()).toEqual({ user: A, days: [TODAY] });
     expect(await loadDoneDays()).toEqual([TODAY]);

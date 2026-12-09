@@ -18,8 +18,8 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 );
 
 /** The carousel as [past day numbers, today's day, whether tomorrow shows]. */
-const shape = (dateKey: string, preview: number | null = null) => {
-  const d = carouselDays(dateKey, preview);
+const shape = (dateKey: string) => {
+  const d = carouselDays(dateKey);
   return [d.past.map((p) => p.day), d.today.day, d.tomorrow !== null];
 };
 /** Days from..to, inclusive. */
@@ -28,7 +28,7 @@ const range = (from: number, to: number) => Array.from({ length: to - from + 1 }
 describe('carouselDays', () => {
   it('shows every past day, today and a locked tomorrow on Day 100', () => {
     // 10 April 2027 is Day 100.
-    const d = carouselDays('2027-04-10', null);
+    const d = carouselDays('2027-04-10');
     expect(d.past).toHaveLength(99);
     expect(shape('2027-04-10')).toEqual([range(1, 99), 100, true]);
     expect(d.past[0]).toEqual({ kind: 'past', day: 1, dateKey: '2027-01-01', yesterday: false });
@@ -52,7 +52,7 @@ describe('carouselDays', () => {
 
   it('shows only Day 365, across the year boundary, on 1 January 2028', () => {
     expect(shape('2028-01-01')).toEqual([[365], 1, true]);
-    expect(carouselDays('2028-01-01', null).past[0]).toEqual({
+    expect(carouselDays('2028-01-01').past[0]).toEqual({
       kind: 'past',
       day: 365,
       dateKey: '2027-12-31',
@@ -69,66 +69,57 @@ describe('carouselDays', () => {
     expect(shape('2028-02-29')).toEqual([range(1, 58), 59, true]);
     // 1 March: Day 59 once, as yesterday (29 February).
     expect(shape('2028-03-01')).toEqual([range(1, 59), 60, true]);
-    const last = carouselDays('2028-03-01', null).past.at(-1);
+    const last = carouselDays('2028-03-01').past.at(-1);
     expect(last).toEqual({ kind: 'past', day: 59, dateKey: '2028-02-29', yesterday: true });
     expect(shape('2028-03-02')).toEqual([range(1, 60), 61, true]);
   });
 
   it('never repeats a day, in any year', () => {
     for (const key of ['2027-06-30', '2027-12-31', '2028-03-01', '2028-12-31', '2029-12-31']) {
-      const { past, today } = carouselDays(key, null);
+      const { past, today } = carouselDays(key);
       const days = [...past.map((p) => p.day), today.day];
       expect(new Set(days).size).toBe(days.length);
     }
   });
 
   it('marks only the day before today as yesterday', () => {
-    const past = carouselDays('2027-04-10', null).past;
+    const past = carouselDays('2027-04-10').past;
     expect(past.filter((p) => p.yesterday).map((p) => p.dateKey)).toEqual(['2027-04-09']);
     // On 29 February 2028 the day before (28 February) is left out, so none is yesterday.
-    expect(carouselDays('2028-02-29', null).past.some((p) => p.yesterday)).toBe(false);
+    expect(carouselDays('2028-02-29').past.some((p) => p.yesterday)).toBe(false);
   });
 
-  it('moves everything with a preview day', () => {
-    expect(shape('2027-12-05', 100)).toEqual([range(1, 99), 100, true]);
-    expect(shape('2026-12-05', 59)).toEqual([range(1, 58), 59, true]);
-    expect(shape('2028-01-01', 1)).toEqual([[], 1, true]);
-    expect(shape('2027-12-05', 365)).toEqual([range(1, 364), 365, true]);
-    // As if it were that date in 2027.
-    const past = carouselDays('2028-07-01', 100).past;
-    expect(past.at(-1)).toEqual({ kind: 'past', day: 99, dateKey: '2027-04-09', yesterday: true });
-  });
 
   it('orders the cards past days, today, tomorrow', () => {
-    expect(carouselOrder(carouselDays('2027-01-03', null)).map((d) => d.kind)).toEqual([
+    expect(carouselOrder(carouselDays('2027-01-03')).map((d) => d.kind)).toEqual([
       'past',
       'past',
       'today',
       'tomorrow',
     ]);
-    expect(carouselOrder(carouselDays('2026-12-05', null)).map((d) => d.kind)).toEqual(['today']);
+    expect(carouselOrder(carouselDays('2026-12-05')).map((d) => d.kind)).toEqual(['today']);
   });
 
   it('gives Read the past day numbers', () => {
-    expect(pastDayNumbers(carouselDays('2027-01-04', null))).toEqual([1, 2, 3]);
-    expect(pastDayNumbers(carouselDays('2028-01-01', null))).toEqual([365]);
+    expect(pastDayNumbers(carouselDays('2027-01-04'))).toEqual([1, 2, 3]);
+    expect(pastDayNumbers(carouselDays('2028-01-01'))).toEqual([365]);
   });
 });
 
 describe('earlierDays', () => {
   it('lists every past day, newest first', () => {
-    const list = earlierDays(carouselDays('2027-04-10', null));
+    const list = earlierDays(carouselDays('2027-04-10'));
     expect(list.map((d) => d.day)).toEqual(range(1, 99).reverse());
     expect(list[0].dateKey).toBe('2027-04-09');
   });
 
   it('is empty when there are no past days', () => {
-    expect(earlierDays(carouselDays('2027-01-01', null))).toEqual([]);
-    expect(earlierDays(carouselDays('2026-12-05', null))).toEqual([]);
+    expect(earlierDays(carouselDays('2027-01-01'))).toEqual([]);
+    expect(earlierDays(carouselDays('2026-12-05'))).toEqual([]);
   });
 
   it('does not change the carousel order', () => {
-    const days = carouselDays('2027-01-04', null);
+    const days = carouselDays('2027-01-04');
     earlierDays(days);
     expect(days.past.map((d) => d.day)).toEqual([1, 2, 3]);
   });
@@ -137,10 +128,9 @@ describe('earlierDays', () => {
 describe('the locked tomorrow card', () => {
   it('is built from a value with no day and no content', () => {
     for (const key of ['2027-01-01', '2027-07-13', '2027-12-31', '2028-03-01']) {
-      const tomorrow = carouselDays(key, null).tomorrow;
+      const tomorrow = carouselDays(key).tomorrow;
       expect(tomorrow).toEqual({ kind: 'tomorrow' });
     }
-    expect(carouselDays('2027-07-13', 194).tomorrow).toEqual({ kind: 'tomorrow' });
     // And the type allows nothing else: a title or a verse can't be passed in.
     // @ts-expect-error LockedDay has no title.
     const withTitle: LockedDay = { kind: 'tomorrow', title: 'x' };

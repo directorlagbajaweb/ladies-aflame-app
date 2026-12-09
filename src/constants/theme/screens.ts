@@ -79,8 +79,7 @@ export const PROFILE = {
   guestCardGap: 8,
 };
 
-// About screen: the app card, the Scripture credit, privacy lines and the
-// TEMP DEV rows.
+// About screen: the app card, the Scripture credit and privacy lines.
 export const ABOUT = {
   cardPadding: 16,
   cardGap: 12,
@@ -90,7 +89,6 @@ export const ABOUT = {
   sectionGap: 10,
   lockIconSize: 14,
   footerGap: 6,
-  devRowHeight: 56,
 };
 
 // Reminders screen and its time picker sheet, in the card style.

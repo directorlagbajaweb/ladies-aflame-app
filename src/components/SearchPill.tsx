@@ -7,18 +7,16 @@ type Props = {
   /** Shown in the pill and read by screen readers: "Search the Bible". */
   label: string;
   onPress: () => void;
-  /** Development gallery only: shows the pressed look. */
-  showPressed?: boolean;
 };
 
 /** A dark translucent pill with a search icon. A button that opens search. */
-export function SearchPill({ label, onPress, showPressed }: Props) {
+export function SearchPill({ label, onPress }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.pill, (pressed || showPressed) && styles.pressed]}
+      style={({ pressed }) => [styles.pill, pressed && styles.pressed]}
     >
       <Icon name="search" size={BLOCK.searchIconSize} color={COLORS.muted} />
       <Text style={styles.label}>{label}</Text>

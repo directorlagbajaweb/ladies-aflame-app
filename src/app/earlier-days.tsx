@@ -25,8 +25,8 @@ import { formatLongDate } from '@/utils/date';
 export default function EarlierDaysScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { dateKey, previewDay } = useToday();
-  const days = useMemo(() => earlierDays(carouselDays(dateKey, previewDay)), [dateKey, previewDay]);
+  const { dateKey } = useToday();
+  const days = useMemo(() => earlierDays(carouselDays(dateKey)), [dateKey]);
 
   return (
     <FlatList

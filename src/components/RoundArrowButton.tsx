@@ -9,8 +9,6 @@ type Props = {
   onPress: () => void;
   disabled?: boolean;
   icon?: IconName;
-  /** Development gallery only: shows the pressed look. */
-  showPressed?: boolean;
 };
 
 /** The round 72pt accent button with a white arrow (3.4:1 on the accent, over 3:1 for icons). */
@@ -19,7 +17,6 @@ export function RoundArrowButton({
   onPress,
   disabled,
   icon = 'arrow',
-  showPressed,
 }: Props) {
   return (
     <Pressable
@@ -30,7 +27,7 @@ export function RoundArrowButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        (pressed || showPressed) && !disabled && styles.pressed,
+        pressed && !disabled && styles.pressed,
         disabled && styles.disabled,
       ]}
     >

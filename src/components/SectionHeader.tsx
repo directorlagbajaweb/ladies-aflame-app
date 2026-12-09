@@ -9,8 +9,6 @@ type Props = {
   onAction?: () => void;
   /** What the link does, for screen readers, when the label alone doesn't say. */
   actionAccessibilityLabel?: string;
-  /** Development gallery only: shows the link's pressed look. */
-  showPressed?: boolean;
 };
 
 /**
@@ -22,7 +20,6 @@ export function SectionHeader({
   actionLabel,
   onAction,
   actionAccessibilityLabel,
-  showPressed,
 }: Props) {
   return (
     <View style={styles.row}>
@@ -37,7 +34,7 @@ export function SectionHeader({
           style={styles.action}
         >
           {({ pressed }) => (
-            <Text style={[styles.actionText, (pressed || showPressed) && styles.actionPressed]}>
+            <Text style={[styles.actionText, pressed && styles.actionPressed]}>
               {actionLabel}
             </Text>
           )}

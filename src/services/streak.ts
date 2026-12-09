@@ -166,18 +166,10 @@ export async function markDayDone(today: DateKey): Promise<void> {
   }
 }
 
-/**
- * Counts the real date of `now` for the streak, unless a development preview
- * day is active (`previewDay` not null): the preview only changes which
- * devotional is shown, so nothing is written then. Resolves true when it
- * wrote (or the day was already counted), false when it skipped.
- */
+/** Counts the local date of `now` for the streak. Safe to call repeatedly. */
 export async function countToday(
-  previewDay: number | null,
   now: Date = new Date(),
   mark: (today: DateKey) => Promise<void> = markDayDone
-): Promise<boolean> {
-  if (previewDay !== null) return false;
+): Promise<void> {
   await mark(toDateKey(now));
-  return true;
 }

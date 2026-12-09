@@ -27,8 +27,6 @@ type Props = Omit<PressableProps, 'style' | 'children'> & {
    * can't be undone (Delete account), on white.
    */
   variant?: 'primary' | 'secondary' | 'danger';
-  /** Development gallery only: shows the pressed look. */
-  showPressed?: boolean;
   /**
    * Working (sending, checking): a spinner in place of the label, at the same
    * size, and no second tap. Screen readers hear the label and "busy".
@@ -46,7 +44,6 @@ export function PillButton({
   label,
   variant = 'primary',
   disabled,
-  showPressed,
   loading = false,
   style,
   accessibilityState,
@@ -71,7 +68,7 @@ export function PillButton({
       style={({ pressed }) => [
         styles.button,
         look,
-        (pressed || showPressed) && !disabled && pressedLook,
+        pressed && !disabled && pressedLook,
         disabled && styles.disabled,
         style,
       ]}

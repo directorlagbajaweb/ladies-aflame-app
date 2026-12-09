@@ -22,8 +22,6 @@ import { cardVerseStyle } from '@/utils/homeLayout';
 
 type TodayProps = {
   devotional: Devotional;
-  /** TEMP DEV: a day chosen with About > Preview a day. */
-  isPreview: boolean;
   onPress: () => void;
   /** Opens Prayer. The Listen pill shows only when the day has audio. */
   onListen: () => void;
@@ -35,7 +33,7 @@ type TodayProps = {
  * title, the KJV verse and its reference. The card opens Read; the Listen
  * pill, a separate button, opens Prayer. No line limits: the card grows.
  */
-export function TodayCard({ devotional, isPreview, onPress, onListen, style }: TodayProps) {
+export function TodayCard({ devotional, onPress, onListen, style }: TodayProps) {
   return (
     <View style={[styles.card, style]}>
       <Pressable
@@ -49,7 +47,6 @@ export function TodayCard({ devotional, isPreview, onPress, onListen, style }: T
           <Text style={styles.overline}>Today&apos;s verse</Text>
           <Text style={styles.dayText}>
             Day {devotional.day} of {DAYS_IN_YEAR}
-            {__DEV__ && isPreview && ' · Preview'}
           </Text>
         </View>
         <Icon name="quote" size={HOME.quoteSize} color={COLORS.accentOnLight} />

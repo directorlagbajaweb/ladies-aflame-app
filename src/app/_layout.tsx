@@ -5,7 +5,6 @@ import { Stack, useRouter, type ErrorBoundaryProps } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as Linking from "expo-linking";
 import { useFonts } from "expo-font";
 // Per-weight imports so only these four font files are bundled.
 import { Poppins_400Regular } from "@expo-google-fonts/poppins/400Regular";
@@ -45,17 +44,7 @@ const FONTS = [
   },
 ];
 
-async function readOnboarded(resetMaybeLater: () => Promise<void>): Promise<boolean> {
-  // TEMP DEV: launching with ?reset=onboarding shows onboarding again, and
-  // forgets "Maybe later" so Sign up follows it (unless signed in). Doesn't
-  // sign out or touch the journal or streak. Dev builds only.
-  if (__DEV__) {
-    const url = await Linking.getInitialURL();
-    if (url && Linking.parse(url).queryParams?.reset === "onboarding") {
-      await AsyncStorage.removeItem(ONBOARDED_KEY);
-      await resetMaybeLater();
-    }
-  }
+async function readOnboarded(): Promise<boolean> {
   return (await AsyncStorage.getItem(ONBOARDED_KEY)) === "true";
 }
 
@@ -74,7 +63,6 @@ export default function RootLayout() {
 
 function Root() {
   const auth = useAuth();
-  const { resetMaybeLater } = auth;
   const [ready, setReady] = useState(false);
   const [onboarded, setOnboarded] = useState(false);
   // Light your flame's ending: the candle light or glow, faded away over Home.
@@ -85,10 +73,10 @@ function Root() {
 
   useEffect(() => {
     // Reads the key early so it is ready; never creates one (only saving does).
-    Promise.all([readKey(), readOnboarded(resetMaybeLater).then(setOnboarded)])
+    Promise.all([readKey(), readOnboarded().then(setOnboarded)])
       .catch(() => {})
       .finally(() => setReady(true));
-  }, [resetMaybeLater]);
+  }, []);
 
   // Which part of the app the guards allow: onboarding, then Sign up or Log in
   // (unless signed in or "Maybe later"), then Welcome once after signing up
@@ -123,26 +111,9 @@ function Root() {
     setOnboarded(true);
   }, []);
 
-  // TEMP DEV: only reachable from the About screen's development-only row.
-  // Also forgets "Maybe later", so Sign up follows the flame (unless signed
-  // in). Doesn't sign out or touch the journal or streak.
-  const resetOnboarding = useCallback(async () => {
-    try {
-      await AsyncStorage.removeItem(ONBOARDED_KEY);
-    } catch {
-      // The guard still flips below; the flag returns on the next launch.
-    }
-    await resetMaybeLater();
-    setReveal(null);
-    setOnboarded(false);
-  }, [resetMaybeLater]);
-
   const endReveal = useCallback(() => setReveal(null), []);
 
-  const onboardingContext = useMemo(
-    () => ({ completeOnboarding, resetOnboarding }),
-    [completeOnboarding, resetOnboarding]
-  );
+  const onboardingContext = useMemo(() => ({ completeOnboarding }), [completeOnboarding]);
 
   if (!loaded) return null;
 
@@ -174,8 +145,6 @@ function Root() {
           <Stack.Screen name="reminders" />
           <Stack.Screen name="search" />
           <Stack.Screen name="story/[slug]" />
-          {/* TEMP DEV: the component gallery. Its screen is empty in release builds. */}
-          <Stack.Screen name="dev-gallery" />
         </Stack.Protected>
         <Stack.Protected guard={section === "onboarding"} redirectTo={home}>
           <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />

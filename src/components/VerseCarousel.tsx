@@ -44,13 +44,12 @@ type Props = {
  */
 export function VerseCarousel({ stacked }: Props) {
   const router = useRouter();
-  const { dateKey, devotional, isPreview, previewDay } = useToday();
-  const days = useMemo(() => carouselDays(dateKey, previewDay), [dateKey, previewDay]);
+  const { dateKey, devotional } = useToday();
+  const days = useMemo(() => carouselDays(dateKey), [dateKey]);
 
   const today = (
     <TodayCard
       devotional={devotional}
-      isPreview={isPreview}
       // Over Home, so Back returns here.
       onPress={() => router.push('/today')}
       onListen={() => router.push('/prayer')}
@@ -76,8 +75,8 @@ export function VerseCarousel({ stacked }: Props) {
 
   return (
     <Row
-      // A new day or preview day starts again, centred on today.
-      key={`${dateKey}-${previewDay ?? ''}`}
+      // A new day starts again, centred on today.
+      key={dateKey}
       cards={carouselOrder(days)}
       today={today}
       todayDay={devotional.day}

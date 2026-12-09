@@ -1,10 +1,9 @@
 import type { Devotional } from '@/content/devotionals';
-import { dayNumberFor, dayToShow, FIRST_DAY } from '@/content/devotionals/today';
+import { dayNumberFor, FIRST_DAY } from '@/content/devotionals/today';
 import { addDays, isDateKey, type DateKey } from '@/services/streak';
 
 /*
- * Which days Home's verse carousel shows. Pure: the date and the development
- * preview day are passed in.
+ * Which days Home's verse carousel shows. Pure: the date is passed in.
  *
  *   - Every past day of the current cycle, oldest first, each one open:
  *     from 1 January of the current year (never before 1 January 2027) up
@@ -16,14 +15,11 @@ import { addDays, isDateKey, type DateKey } from '@/services/streak';
  *     (which repeats Day 59) a neighbour can be the same day: those are hidden.
  *   - No day ever appears twice, and no past day repeats today's: 29
  *     February repeats Day 59, so it shows once, with the later date.
- *   - A preview day (TEMP DEV) moves everything with it, as if it were that
- *     date in 2027: Days 1 to the day before as past days, and a locked tomorrow.
  */
 
 /**
  * A past day: a real devotional day that can be opened. `dateKey` is the
- * date it was (2027 dates for a preview day); `yesterday` is true for the
- * day before today.
+ * date it was; `yesterday` is true for the day before today.
  */
 export type PastDay = { kind: 'past'; day: number; dateKey: DateKey; yesterday: boolean };
 export type TodayDay = { kind: 'today'; day: number };
@@ -39,9 +35,6 @@ export type CarouselDays = {
   today: TodayDay;
   tomorrow: LockedDay | null;
 };
-
-/** The 2027 date of a devotional day, for a preview day. */
-const dateIn2027 = (day: number): DateKey => addDays(FIRST_DAY, day - 1);
 
 function realPastDays(dateKey: DateKey, today: number): PastDay[] {
   if (dateKey <= FIRST_DAY) return [];
@@ -63,16 +56,8 @@ function realPastDays(dateKey: DateKey, today: number): PastDay[] {
   return past;
 }
 
-export function carouselDays(dateKey: DateKey, previewDay: number | null): CarouselDays {
-  const today = dayToShow(previewDay, dateKey);
-
-  if (previewDay !== null) {
-    const past: PastDay[] = [];
-    for (let day = 1; day < today; day++) {
-      past.push({ kind: 'past', day, dateKey: dateIn2027(day), yesterday: day === today - 1 });
-    }
-    return { past, today: { kind: 'today', day: today }, tomorrow: { kind: 'tomorrow' } };
-  }
+export function carouselDays(dateKey: DateKey): CarouselDays {
+  const today = dayNumberFor(dateKey);
 
   if (!isDateKey(dateKey)) {
     return { past: [], today: { kind: 'today', day: today }, tomorrow: null };

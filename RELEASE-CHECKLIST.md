@@ -26,45 +26,19 @@ first store release.
 
 ## Remove development-only code (TEMP DEV)
 
-These only run when `__DEV__` is true, so a release build never shows them, but
-they should still go before release.
-
-- [ ] **About screen dev row** "reset onboarding":
-      `src/app/about.tsx` (`{__DEV__ && <DevResetOnboarding />}` and the
-      `DevResetOnboarding` component below it).
-- [ ] **`resetOnboarding`** that the row calls:
-      `src/app/_layout.tsx` (the `resetOnboarding` callback, marked TEMP DEV) and
-      `src/context/OnboardingContext.tsx` (the `resetOnboarding` field).
-- [ ] **About screen dev row** "Start over as a new user (development
-      only)": `src/app/about.tsx` (`{__DEV__ && <DevStartOver />}` and the
-      `DevStartOver` component), and the `startOverForDev` field and callback
-      it calls in `src/context/AuthContext.tsx` (marked TEMP DEV).
-- [ ] **`resetMaybeLater`** that the resets call to forget "Maybe later":
-      `src/context/AuthContext.tsx` (the `resetMaybeLater` field and callback,
-      and the `guestReset` ref, all marked TEMP DEV).
-- [ ] **`?reset=onboarding` launch option**: `src/app/_layout.tsx`,
-      `readOnboarded()` (the `if (__DEV__)` block that reads the launch URL,
-      and its `resetMaybeLater` parameter).
-- [ ] **About screen dev row** "Preview a day (development only)" and its
-      sheet: `src/app/about.tsx` (`{__DEV__ && <DevPreviewDay />}`, the
-      `DevPreviewDay` and `DevPreviewSheet` components and their styles under
-      "TEMP DEV preview sheet"). Also `src/dev/dayPreview.ts`, its use in
-      `src/hooks/useToday.ts` (`previewDay`, `isPreview`), the " · Preview"
-      note in the Home badge (`src/app/(tabs)/index.tsx`), and in
-      `src/services/streakSync.ts` (step 23f) the `getPreviewDay` import and
-      the `previewDay` dependency that holds uploads back (keep the rest of
-      the sync), plus `getPreviewDay()` in `src/hooks/useCountToday.ts`.
-- [ ] **Component gallery (step 22c)**: `src/dev/Gallery.tsx`, its route
-      `src/app/dev-gallery.tsx`, the `dev-gallery` screen in
-      `src/app/_layout.tsx`, and the About row "Component gallery (development
-      only)" (`{__DEV__ && <DevGallery />}` and the `DevGallery` component in
-      `src/app/about.tsx`). Also the gallery-only `showPressed` prop on the
-      building blocks in `src/components/`.
-- [x] **Streak and preview (step 20e)**: the shared streak helper planned for
-      step 20e must not write while a preview day is active
-      (`getPreviewDay() !== null`). The preview only changes which devotional
-      is shown; streak days must always come from the real date. Step 23f:
-      the streak sync also uploads nothing while a preview day is active.
+- [x] **All development-only code was removed in step 26b**: the four About
+      rows ("Show onboarding again", "Start over as a new user", "Preview a
+      day" and "Component gallery") with `resetOnboarding`, `resetMaybeLater`
+      and `startOverForDev`; the `?reset=onboarding` launch option; the day
+      preview (`src/dev/dayPreview.ts`, the `previewDay` and `isPreview`
+      plumbing in Home, Read, Earlier days, new journal entries and the
+      streak, and the " · Preview" badge); and the component gallery
+      (`src/dev/Gallery.tsx`, its route `src/app/dev-gallery.tsx` and the
+      gallery-only `showPressed` prop). The `__DEV__` uses left in `src/` are
+      the error screen's message, `releaseConsole.ts`, and two development
+      warnings (Stories and Supabase): none shows in a release build.
+- [x] **Streak and preview (step 20e)**: no longer applies; the preview day
+      is gone, so streak days always come from the real date.
 
 ## Remove or replace temporary content (TEMP)
 

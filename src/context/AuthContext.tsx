@@ -118,19 +118,6 @@ type AuthContextValue = {
   accountDeleted: boolean;
   /** From "Maybe later" to Sign up or Log in (Profile's Create your account card). */
   startAccount: (screen: 'signUp' | 'logIn') => Promise<void>;
-  /**
-   * TEMP DEV: forgets "Maybe later", so Sign up shows again after onboarding.
-   * Doesn't sign out. Used only by the development-only onboarding reset.
-   */
-  resetMaybeLater: () => Promise<void>;
-  /**
-   * TEMP DEV: "Start over as a new user". Signs out on this phone only (other
-   * phones stay signed in; nothing is deleted on the server), forgets "Maybe
-   * later", the cached name and any sign-up in progress. The journal, its key,
-   * the streak and reminders are untouched. Resolves false if signing out
-   * failed (offline, say): the rest is still cleared.
-   */
-  startOverForDev: () => Promise<boolean>;
 };
 
 const notConfigured: AuthProblem = { kind: 'notConfigured', message: PROBLEMS.notConfigured };
@@ -143,7 +130,7 @@ export function useAuth(): AuthContextValue {
   return value;
 }
 
-/** For screens that can show without the provider (the gallery): null outside it. */
+/** Like useAuth, but null outside AuthProvider instead of throwing. */
 export const useOptionalAuth = () => useContext(AuthContext);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -156,8 +143,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [pendingSignUp, setPendingSignUp] = useState<PendingSignUp | null>(null);
   // The name typed at sign-up, for creating the profile once signed in.
   const signUpName = useRef<string | null>(null);
-  // TEMP DEV: set by resetMaybeLater, so a launch read finishing later can't bring it back.
-  const guestReset = useRef(false);
   const [signedOutElsewhere, setSignedOutElsewhere] = useState(false);
   const [logInFirst, setLogInFirst] = useState(false);
   const [pendingRecovery, setPendingRecovery] = useState<PendingRecovery | null>(null);
@@ -174,7 +159,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     AsyncStorage.getItem(GUEST_KEY)
       .then((v) => {
-        if (!guestReset.current) setGuest(v === 'true');
+        setGuest(v === 'true');
       })
       .catch(() => {})
       .finally(() => setGuestRead(true));
@@ -370,17 +355,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setGuest(true);
   }, []);
 
-  // TEMP DEV: see resetMaybeLater in AuthContextValue.
-  const resetMaybeLater = useCallback(async () => {
-    guestReset.current = true;
-    setGuest(false);
-    try {
-      await AsyncStorage.removeItem(GUEST_KEY);
-    } catch {
-      // Cleared for now; it may return on the next launch.
-    }
-  }, []);
-
   /** Signs out on this phone only (Supabase removes the session first, so it works offline). */
   const signOutHere = useCallback(async (): Promise<boolean> => {
     if (!supabase) return true;
@@ -532,22 +506,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // TEMP DEV: see startOverForDev in AuthContextValue.
-  const startOverForDev = useCallback(async () => {
-    const signedOut = await signOutHere();
-    signUpName.current = null;
-    setPendingSignUp(null);
-    setPendingRecovery(null);
-    setRecoveryPending(false);
-    setSignedOutElsewhere(false);
-    setLogInFirst(false);
-    setWelcomePending(false);
-    setFirstName(null);
-    await clearCachedName();
-    await resetMaybeLater();
-    return signedOut;
-  }, [resetMaybeLater, signOutHere]);
-
   const finishWelcome = useCallback(() => {
     signUpName.current = null;
     setWelcomePending(false);
@@ -586,8 +544,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       accountDeleted,
       syncStreakNow,
       startAccount,
-      resetMaybeLater,
-      startOverForDev,
     }),
     [
       status,
@@ -620,8 +576,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       accountDeleted,
       syncStreakNow,
       startAccount,
-      resetMaybeLater,
-      startOverForDev,
     ]
   );
 

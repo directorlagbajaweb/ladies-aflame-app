@@ -22,8 +22,6 @@ type Props = {
   onPress?: () => void;
   disabled?: boolean;
   accessibilityHint?: string;
-  /** Development gallery only: shows the pressed look. */
-  showPressed?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -41,7 +39,6 @@ export function InfoCard({
   onPress,
   disabled,
   accessibilityHint,
-  showPressed,
   style,
 }: Props) {
   return (
@@ -54,7 +51,7 @@ export function InfoCard({
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
-        (pressed || showPressed) && !disabled && styles.pressed,
+        pressed && !disabled && styles.pressed,
         disabled && styles.disabled,
         style,
       ]}

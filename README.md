@@ -74,8 +74,7 @@ src/
 │   ├── read/[book]/[chapter].tsx # reading screen
 │   ├── search.tsx              # Bible search
 │   ├── reminders.tsx           # reminder setting and time picker
-│   ├── about.tsx
-│   └── dev-gallery.tsx         # TEMP DEV component gallery
+│   └── about.tsx
 ├── components/                 # the building blocks (GlowHero, ScreenHeader,
 │                               # SectionHeader, SearchPill, InfoCard, PillButton,
 │                               # RoundArrowButton, PageDots, Avatar, TabBar, ...),

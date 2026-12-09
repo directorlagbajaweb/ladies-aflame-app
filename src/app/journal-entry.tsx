@@ -22,8 +22,7 @@ import {
   STACK_SCREEN,
   TYPE_ROLES,
 } from '@/constants/theme';
-import { dayToShow } from '@/content/devotionals/today';
-import { getPreviewDay } from '@/dev/dayPreview';
+import { dayNumberFor } from '@/content/devotionals/today';
 import {
   getEntry,
   isJournalAvailable,
@@ -51,7 +50,7 @@ export default function JournalEntryScreen() {
   // A new entry is tagged with the day shown when this screen opened (the
   // preview day while one is chosen). Worked out once, so an entry started
   // before midnight keeps that day even if it is saved after.
-  const [newEntryDay] = useState(() => dayToShow(getPreviewDay(), toDateKey(new Date())));
+  const [newEntryDay] = useState(() => dayNumberFor(toDateKey(new Date())));
   const [meta, setMeta] = useState<{ createdAt: number; day?: number }>(() => ({
     createdAt: Date.now(),
     day: newEntryDay,

@@ -1,7 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { getPreviewDay } from '@/dev/dayPreview';
 import { supabase } from '@/services/supabase';
 import {
   addDays,
@@ -136,7 +135,6 @@ type StreakClient = Pick<SupabaseClient, 'from'>;
 
 export type SyncDeps = {
   client: StreakClient | null;
-  previewDay: () => number | null;
   now: () => Date;
   /** REQUEST_TIMEOUT_MS unless given (tests). */
   timeoutMs?: number;
@@ -144,7 +142,6 @@ export type SyncDeps = {
 
 const defaultDeps: SyncDeps = {
   client: supabase,
-  previewDay: getPreviewDay,
   now: () => new Date(),
 };
 
@@ -213,7 +210,7 @@ let syncedUser: string | null = null;
 // Raised by clearPhoneStreak: a sync that started before must not write after.
 let generation = 0;
 
-/** Sends the days, or queues them for `userId` if that fails or a preview day is active. */
+/** Sends the days, or queues them for `userId` if that fails. */
 async function uploadOrQueue(
   userId: string,
   days: DateKey[],
@@ -224,7 +221,7 @@ async function uploadOrQueue(
   const all = cleanDays([...queued, ...days]);
   if (!all.length || gen !== generation) return;
   const sent =
-    deps.previewDay() === null && !!deps.client && (await uploadDays(deps.client, all, toDateKey(deps.now()), deps.timeoutMs ?? REQUEST_TIMEOUT_MS));
+    !!deps.client && (await uploadDays(deps.client, all, toDateKey(deps.now()), deps.timeoutMs ?? REQUEST_TIMEOUT_MS));
   if (gen !== generation) return;
   await saveQueue(userId, sent ? [] : all);
 }
@@ -287,26 +284,21 @@ export function syncStreak(userId: string, deps: SyncDeps = defaultDeps): Promis
 }
 
 /**
- * Prayer and Read: counts today (never while a preview day is active), and
- * when signed in sends that day to the account straight away, or queues it.
+ * Prayer and Read: counts today, and when signed in sends that day to the
+ * account straight away, or queues it.
  */
-export async function countTodayAndSync(
-  previewDay: number | null,
-  userId: string | null,
-  deps: SyncDeps = defaultDeps
-): Promise<boolean> {
+export async function countTodayAndSync(userId: string | null, deps: SyncDeps = defaultDeps): Promise<void> {
   const gen = generation;
   const now = deps.now();
   const today = toDateKey(now);
   // Already counted and this account's: it was sent or queued then.
   const alreadySent = userId !== null && (await loadOwner()) === userId && (await loadDoneDays()).includes(today);
-  const counted = await countToday(previewDay, now);
-  if (!counted || !userId || alreadySent) return counted;
+  await countToday(now);
+  if (!userId || alreadySent) return;
   await exclusive(async () => {
     const queue = await loadQueue();
     await uploadOrQueue(userId, [today], deps, queue?.user === userId ? queue.days : [], gen);
   });
-  return true;
 }
 
 /** Waits for `task`, or `ms`, whichever comes first. */

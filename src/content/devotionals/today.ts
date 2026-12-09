@@ -27,14 +27,6 @@ export function dayNumberFor(dateKey: DateKey): number {
   return DAYS_BEFORE_MONTH[month - 1] + day;
 }
 
-/**
- * The day to show: the development preview day when one is chosen (TEMP DEV,
- * About screen), otherwise the day for the real local date.
- */
-export function dayToShow(previewDay: number | null, dateKey: DateKey): number {
-  return previewDay ?? dayNumberFor(dateKey);
-}
-
 /** The local midnight that starts a calendar date. */
 export function fromDateKey(dateKey: DateKey): Date {
   const [y, m, d] = dateKey.split('-').map(Number);

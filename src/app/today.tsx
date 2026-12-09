@@ -25,15 +25,14 @@ import { cardVerseStyle } from '@/utils/homeLayout';
 import { titleStyle } from '@/utils/titleStyle';
 
 // The day's devotional in full, opened from Home's verse card. The whole
-// screen scrolls and no text has a line limit. Follows the development preview
-// day (useToday). `?day=N` opens a past day of the cycle (Home's past cards and
+// screen scrolls and no text has a line limit. `?day=N` opens a past day of the cycle (Home's past cards and
 // Earlier days); see readDay for which days are allowed. Opening it counts
 // today for the streak (real date only), whichever day it shows.
 export default function ReadScreen() {
   const insets = useSafeAreaInsets();
   const today = useToday();
   const { day: dayParam } = useLocalSearchParams<{ day?: string }>();
-  const pastDays = pastDayNumbers(carouselDays(today.dateKey, today.previewDay));
+  const pastDays = pastDayNumbers(carouselDays(today.dateKey));
   const day = readDay(dayParam, today.day, pastDays);
   const devotional = getDevotional(day) ?? today.devotional;
   useCountToday();
