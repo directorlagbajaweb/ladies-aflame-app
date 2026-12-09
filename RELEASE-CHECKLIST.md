@@ -178,8 +178,11 @@ Setup steps are in `supabase/SETUP.md`.
       (App Store Connect → App Review Information; Play Console → App access).
 - [ ] **Supabase values for store builds.** `.env` is git-ignored, so EAS
       doesn't upload it: add `EXPO_PUBLIC_SUPABASE_URL` and
-      `EXPO_PUBLIC_SUPABASE_ANON_KEY` as EAS environment variables. Never the
-      service_role or secret key.
+      `EXPO_PUBLIC_SUPABASE_ANON_KEY` as EAS environment variables in both the
+      `preview` and `production` environments (the ones `eas.json` uses),
+      with visibility "plaintext" or "sensitive" (not "secret": EXPO_PUBLIC_
+      values are built into the app). They are the only two the app reads
+      (`src/services/supabase.ts`). Never the service_role or secret key.
 
 ## Bible stories (Step 25)
 
@@ -252,12 +255,17 @@ Setup steps are in `supabase/SETUP.md`, section 7; the story format in
 
 ## Store settings (`app.json`)
 
-- [ ] **Build numbers.** Add `ios.buildNumber` (for example `"1"`) and
-      `android.versionCode` (for example `1`). Increase them for every upload,
-      and `version` (now `1.0.0`) for every public release. If EAS Build is used
-      with `autoIncrement`, set `cli.appVersionSource` in `eas.json` instead.
-- [ ] **Build configuration.** There is no `eas.json` yet; add one with a
-      `production` profile (or document how release builds are made).
+- [x] **EAS project linked**: `@ladiesaflame/ladies-aflame` (`eas init`
+      added `owner` and `extra.eas.projectId` to `app.json`). EAS is run with
+      `npx eas-cli@latest`, not a global `eas`.
+- [x] **Build configuration: `eas.json` added.** `preview`: an Android APK
+      to install directly (`distribution: internal`, EAS environment
+      `preview`). `production`: an Android app bundle (.aab) for Google Play
+      (EAS environment `production`, `autoIncrement`).
+- [x] **Build numbers.** `cli.appVersionSource` is `remote`: EAS keeps the
+      Android `versionCode` (and later the iOS build number) and raises it
+      on every production build, so `app.json` has none. Raise `version`
+      (now `1.0.0`) by hand for every public release.
 - [ ] **iOS encryption export question.** The journal uses AES-256-GCM
       (`src/utils/encrypt.ts`, via expo-crypto) to protect data on the phone.
       Confirm this falls under the exemption, then set
