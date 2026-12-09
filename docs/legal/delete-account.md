@@ -39,4 +39,4 @@ You can keep using the app without an account after deleting it.
 
 ---
 
-Ladies Aflame is provided by Ladies Aflame Ministry, Nigeria. Privacy Policy: https://sites.google.com/view/ladiesaflame/privacy
+Ladies Aflame is provided by Ladies Aflame Ministry, Nigeria. Privacy Policy: https://sites.google.com/view/ladiesaflameapp/privacy

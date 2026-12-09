@@ -70,7 +70,7 @@ You can delete your account at any time:
 
 Deleting your account permanently removes your account, first name, email address, reading and prayer dates, and story reactions (your reactions are also removed from the totals). It also clears your streak on that phone.
 
-Your journal entries are not affected, because they were never with us: they stay on your phone until you delete them or the app. More details are on our account deletion page: https://sites.google.com/view/ladiesaflame/delete-account
+Your journal entries are not affected, because they were never with us: they stay on your phone until you delete them or the app. More details are on our account deletion page: https://sites.google.com/view/ladiesaflameapp/delete-account
 
 ## Your rights
 

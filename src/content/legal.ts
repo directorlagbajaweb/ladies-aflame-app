@@ -5,6 +5,8 @@
  * (RELEASE-CHECKLIST.md, Accounts → Needs the domain).
  */
 export const LEGAL_LINKS = {
-  terms: 'https://sites.google.com/view/ladiesaflame/terms',
-  privacy: 'https://sites.google.com/view/ladiesaflame/privacy',
+  terms: 'https://sites.google.com/view/ladiesaflameapp/Terms',
+  privacy: 'https://sites.google.com/view/ladiesaflameapp/privacy',
+  // For Play Console (Data deletion) and anywhere the app links to it later.
+  deleteAccount: 'https://sites.google.com/view/ladiesaflameapp/delete-account',
 } as const;

@@ -6,7 +6,7 @@ optional; audio and comments don't exist yet. Google words and orders the
 questions slightly differently from time to time; match by meaning. Where an
 answer is a judgement call, it says so.
 
-The privacy policy URL to give Play: https://sites.google.com/view/ladiesaflame/privacy
+The privacy policy URL to give Play: https://sites.google.com/view/ladiesaflameapp/privacy
 
 ---
 
@@ -17,7 +17,7 @@ The privacy policy URL to give Play: https://sites.google.com/view/ladiesaflame/
 | Does your app collect or share any of the required user data types? | **Yes** |
 | Is all of the user data collected by your app encrypted in transit? | **Yes** (all requests to Supabase use HTTPS) |
 | Which of the following methods of account creation does your app support? | **Username and password** (email address and password). No other method. |
-| Do you provide a way for users to request that their data is deleted? | **Yes**. Delete account URL: https://sites.google.com/view/ladiesaflame/delete-account |
+| Do you provide a way for users to request that their data is deleted? | **Yes**. Delete account URL: https://sites.google.com/view/ladiesaflameapp/delete-account |
 
 "Collected" means sent off the phone to us or our service provider (Supabase).
 Data that stays on the phone (the journal, reminders, reading place) is **not**
@@ -64,7 +64,7 @@ these logs, and to keep them described in the privacy policy (they are, under
 
 | Form | Answer |
 | --- | --- |
-| Privacy policy | https://sites.google.com/view/ladiesaflame/privacy |
+| Privacy policy | https://sites.google.com/view/ladiesaflameapp/privacy |
 | Ads | **No**, the app contains no ads |
 | App access | **Some functionality is restricted**: give a demo account (email and password) for Log in. Everything else works without an account. |
 | Target audience and content | **18 and over** only (no younger age groups, so the Families policy doesn't apply). The privacy policy and terms say accounts are for people aged 18 and over, and Sign up asks people to confirm it. |

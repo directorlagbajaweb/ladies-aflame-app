@@ -92,12 +92,15 @@ the feature back with nothing else to change.
 - [ ] **Legal review.** Have someone with legal knowledge review the privacy
       policy and terms (ideally familiar with the Nigeria Data Protection Act
       2023). Update the effective date if the text changes.
-- [ ] **Publish them on Google Sites** with ladiesaflame.app@gmail.com, at
-      `sites.google.com/view/ladiesaflame` with the pages `/privacy`,
-      `/terms` and `/delete-account` (`docs/legal/google-sites-steps.md`).
-      The app's Sign up links (`LEGAL_LINKS` in `src/content/legal.ts`)
-      already point there, so publish before testers sign up. If the address
-      `ladiesaflame` is taken, the links must change to the one chosen.
+- [x] **Legal site published** on Google Sites with
+      ladiesaflame.app@gmail.com (`docs/legal/google-sites-steps.md`). Live:
+      - Home: https://sites.google.com/view/ladiesaflameapp/home
+      - Privacy: https://sites.google.com/view/ladiesaflameapp/privacy
+      - Terms: https://sites.google.com/view/ladiesaflameapp/Terms (capital T)
+      - Delete account: https://sites.google.com/view/ladiesaflameapp/delete-account
+      The app's Sign up links use the Privacy and Terms pages (`LEGAL_LINKS`
+      in `src/content/legal.ts`). Use the Privacy and Delete account URLs in
+      Play Console (Privacy policy; Data deletion).
 - [ ] **Privacy policy link on the About screen.** Add a link to the privacy
       policy on About (`src/app/about.tsx`, next to the "Your journal is saved
       only on this phone." line).

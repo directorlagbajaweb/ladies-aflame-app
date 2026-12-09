@@ -5,11 +5,14 @@ You need: a computer with a web browser, and the Google account
 free. Google changes its menus now and then: if a button has moved, look for
 the same words nearby.
 
-The result is one site with three public pages:
+It is now live (published with the site name **ladiesaflameapp**). The result
+is one site with a home page and three public pages:
 
-- https://sites.google.com/view/ladiesaflame/privacy
-- https://sites.google.com/view/ladiesaflame/terms
-- https://sites.google.com/view/ladiesaflame/delete-account
+- https://sites.google.com/view/ladiesaflameapp/home
+
+- https://sites.google.com/view/ladiesaflameapp/privacy
+- https://sites.google.com/view/ladiesaflameapp/Terms
+- https://sites.google.com/view/ladiesaflameapp/delete-account
 
 The app's Sign up screen already links to the first two, so publish them
 before testers use the app.
@@ -49,7 +52,8 @@ welcome page, and the three documents are pages of their own.
 2. Click **+** (at the bottom of the Pages tab), then **New page**. Name it
    **Privacy Policy**. Open **Advanced** (or **Custom path**) and set the path
    to **privacy**. Click **Done**.
-3. Click **+** again, **New page**: **Terms of Use**, path **terms**. **Done**.
+3. Click **+** again, **New page**: **Terms of Use**, path **Terms** (with a
+   capital T, as the live site has it). **Done**.
 4. Click **+** again, **New page**: **Delete your account**, path
    **delete-account**. **Done**.
 5. Open **Home** and add one short paragraph, for example: "Ladies Aflame is a
@@ -84,8 +88,8 @@ Use**, and `delete-account.md` on **Delete your account**.
 ## 5. Publish
 
 1. Click **Publish** (top right).
-2. Web address: type **ladiesaflame**, so the site lives at
-   `sites.google.com/view/ladiesaflame`. If Google says it's taken, stop and
+2. Web address: type **ladiesaflameapp**, so the site lives at
+   `sites.google.com/view/ladiesaflameapp`. If Google says it's taken, stop and
    tell me: the app's links and the Play Console entries must then use the
    name you choose instead.
 3. Click **Manage** next to "Who can view my site" and make sure it says
@@ -98,9 +102,9 @@ Use**, and `delete-account.md` on **Delete your account**.
 On your phone, **not signed in to Google** (use a private browser tab), open
 each address:
 
-- https://sites.google.com/view/ladiesaflame/privacy
-- https://sites.google.com/view/ladiesaflame/terms
-- https://sites.google.com/view/ladiesaflame/delete-account
+- https://sites.google.com/view/ladiesaflameapp/privacy
+- https://sites.google.com/view/ladiesaflameapp/Terms
+- https://sites.google.com/view/ladiesaflameapp/delete-account
 
 Each should open its page, readable on a small screen, with no sign-in
 request. Then, in the app (Expo Go is fine): **Sign up** → tap **Terms** and

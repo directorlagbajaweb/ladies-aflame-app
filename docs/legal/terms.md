@@ -29,7 +29,7 @@ We may suspend or delete an account that breaks these rules.
 
 ## Your journal and your account
 
-Your journal is saved only on your phone, encrypted. We never see it, so we can't recover it for you if your phone is lost, reset or the app is deleted. You can delete your account at any time in the app (Profile, Delete account) or by emailing us. Our Privacy Policy explains what we collect and how we protect it: https://sites.google.com/view/ladiesaflame/privacy
+Your journal is saved only on your phone, encrypted. We never see it, so we can't recover it for you if your phone is lost, reset or the app is deleted. You can delete your account at any time in the app (Profile, Delete account) or by emailing us. Our Privacy Policy explains what we collect and how we protect it: https://sites.google.com/view/ladiesaflameapp/privacy
 
 ## No warranty
 
