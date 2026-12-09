@@ -63,7 +63,8 @@
           "enableRemoteNotifications": false
         }
       ],
-      "expo-image"
+      "expo-image",
+      "./plugins/withGradleMemory"
     ],
     "experiments": {
       "typedRoutes": true,

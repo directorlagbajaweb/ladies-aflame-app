@@ -297,3 +297,14 @@ Setup steps are in `supabase/SETUP.md`, section 7; the story format in
 
 - [ ] All tests pass, `npx tsc --noEmit` is clean, `npx expo-doctor` passes.
 - [ ] Search the code for `TEMP` and check that nothing above is left.
+- [ ] **Android build memory fix is still in place.** The EAS production
+      `.aab` build failed twice in "Run gradlew" with "Gradle build daemon
+      disappeared unexpectedly" (out of memory on the free EAS machine). The
+      local plugin `plugins/withGradleMemory.js` (listed in `app.json`
+      `plugins`) sets these in `gradle.properties` at prebuild:
+      `org.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=1024m -XX:+HeapDumpOnOutOfMemoryError`,
+      `org.gradle.parallel=false`, `org.gradle.workers.max=2`,
+      `kotlin.compiler.execution.strategy=in-process`. There is no `android/`
+      folder in git, so never edit `android/` by hand; change the plugin.
+      If the build still fails: try `-Xmx2048m`, then the `large` resource
+      class in `eas.json` (paid plan), or turning off release lint.
