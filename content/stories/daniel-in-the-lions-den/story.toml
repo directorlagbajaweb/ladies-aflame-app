@@ -15,10 +15,10 @@ chapter = 6
 label = "Daniel 6"
 
 [approval]
-status = "draft"                  # set to "approved" once proofread
+status = "approved"
 drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
-approved_by = "Name of the approver"
-# approved_on = 2026-12-20        # the date it was approved (remove the #)
+approved_by = "David Godwin"
+approved_on = 2026-12-09
 
 [[passages]]
 text = """Daniel had been taken from Jerusalem to Babylon as a young man. Many years \

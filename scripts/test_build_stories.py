@@ -429,13 +429,14 @@ class RealContent(unittest.TestCase):
         folders = b.story_folders(b.STORIES_DIR)
         self.assertTrue(folders)
         self.assertNotIn("drafts", [f.name for f in folders])
+        today = datetime.now(b.LAGOS).date()  # real approvals carry real dates, as in the script
         stories = []
         for folder in folders:
             data = tomllib.loads((folder / b.STORY_FILE).read_text(encoding="utf-8"))
             if data.get("approval", {}).get("status") == "draft":
-                data["approval"] = {"status": "approved", "approved_by": "Test", "approved_on": TODAY}
+                data["approval"] = {"status": "approved", "approved_by": "Test", "approved_on": today}
             files = {p.name for p in folder.iterdir() if p.is_file()}
-            story, errors = b.validate_story(data, folder.name, files, bible, TODAY)
+            story, errors = b.validate_story(data, folder.name, files, bible, today)
             self.assertEqual(errors, [], folder.name)
             images, errors = b.build_images(story, folder)
             self.assertEqual(errors, [], folder.name)

@@ -25,10 +25,10 @@ end_verse = 10
 label = "Exodus 2:1–10"
 
 [approval]
-status = "draft"                  # set to "approved" once proofread
+status = "approved"
 drafted_by = "AI draft (content/stories/drafts/Bible stories January 2027.md)"
-approved_by = "Name of the approver"
-# approved_on = 2026-12-20        # the date it was approved (remove the #)
+approved_by = "David Godwin"
+approved_on = 2026-12-09
 
 [[passages]]
 text = """The people of Israel were living in Egypt, and they had grown into a great \
