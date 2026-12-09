@@ -81,17 +81,39 @@ the feature back with nothing else to change.
       `data/bible-source.json` by `scripts/build-bible.py`) and the About screen
       text if they set wording. Without permission, consider leaving the UK out
       of the store availability.
-- [ ] **Privacy policy link.** Both stores need a public privacy policy URL (App
-      Store Connect → App Privacy; Play Console → App content → Privacy policy).
-      There is none yet. Write it (the journal is encrypted and stays on the
-      phone; with accounts, the first name, email and streak dates are now
-      collected: see Accounts below), host it, and add a link on the About
-      screen (`src/app/about.tsx`, next to the "Your journal is saved only on
-      this phone." line).
-- [ ] **App Store privacy labels and Play Data safety form.** Fill them in to
-      match the policy. With accounts it is no longer "no data collected": see
-      the Step 23a plan (name, email, user ID, streak dates; linked to the
+- [x] **Privacy policy, terms and account-deletion page drafted (step 26d).**
+      `docs/legal/privacy-policy.md`, `terms.md` and `delete-account.md`,
+      written to match the app (first name, email, user ID, streak dates and
+      story reactions on Supabase; the journal, reading history and reminders
+      stay on the phone).
+- [ ] **Review and fill in the legal pages.** Have someone with legal
+      knowledge review the privacy policy and terms (ideally familiar with the
+      Nigeria Data Protection Act 2023), and fill in [MINISTRY LEGAL NAME],
+      [MINIMUM AGE], [SUPABASE REGION] and [EFFECTIVE DATE].
+- [ ] **Publish them on Google Sites** with ladiesaflame.app@gmail.com, at
+      `sites.google.com/view/ladiesaflame` with the pages `/privacy`,
+      `/terms` and `/delete-account` (`docs/legal/google-sites-steps.md`).
+      The app's Sign up links (`LEGAL_LINKS` in `src/content/legal.ts`)
+      already point there, so publish before testers sign up. If the address
+      `ladiesaflame` is taken, the links must change to the one chosen.
+- [ ] **Privacy policy link on the About screen.** Add a link to the privacy
+      policy on About (`src/app/about.tsx`, next to the "Your journal is saved
+      only on this phone." line).
+- [ ] **Minimum age.** The policy and terms say accounts are for people aged
+      [MINIMUM AGE] and over, but Sign up doesn't ask anyone's age. Decide the
+      age (with the Play target audience), and whether Sign up should say it.
+- [ ] **Play Data safety form.** Fill it in from
+      `docs/legal/store-privacy-answers.md`, with the privacy policy and
+      delete-account URLs. Update it, the policy and the delete-account page
+      before releasing audio, comments, social sign-in or any analytics.
+- [ ] **App Store privacy labels** (needs Apple): the same facts as the Data
+      safety form (name, email, user ID, app interactions; linked to the
       person; app functionality; no tracking).
+- [ ] **Answer deletion emails within 30 days.** The delete-account page
+      promises it. Until the ministry has a tool, delete the account in
+      Supabase → Authentication → Users (its profile, streak days and
+      reactions go with it), after checking the email came from the
+      account's own address.
 
 ## Accounts (Step 23)
 
@@ -128,11 +150,11 @@ Setup steps are in `supabase/SETUP.md`.
       run the forgot-password test above. Until then Supabase can't email a
       reset to anyone outside the project team either, so the ministry needs
       a way to answer those emails by hand.
-- [ ] **Privacy policy and account-deletion web page on the ministry domain.**
-      Both stores need the privacy policy URL; Google Play also needs a web
-      page where people can ask for their account to be deleted without the
-      app. Replace the placeholder Terms and Privacy Policy links in the app
-      with the real ones.
+- [ ] **Move the privacy policy, terms and account-deletion page to the
+      ministry domain.** They are on Google Sites for now (step 26d). Once
+      the domain exists, publish them there, change `LEGAL_LINKS` in
+      `src/content/legal.ts`, the links inside the pages themselves, and the
+      URLs in Play Console (Privacy policy, Data deletion).
 
 ### Other account items
 
