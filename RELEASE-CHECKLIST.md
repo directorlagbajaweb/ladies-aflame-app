@@ -298,25 +298,34 @@ Setup steps are in `supabase/SETUP.md`, section 7; the story format in
 - [ ] All tests pass, `npx tsc --noEmit` is clean, `npx expo-doctor` passes.
 - [ ] Search the code for `TEMP` and check that nothing above is left.
 - [ ] **Android build memory fix is still in place.** The EAS production
-      `.aab` build failed twice in "Run gradlew" with "Gradle build daemon
-      disappeared unexpectedly" (out of memory on the free EAS machine). The
-      local plugin `plugins/withGradleMemory.js` (listed in `app.json`
-      `plugins`) sets these in `gradle.properties` at prebuild:
-      `org.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=1024m -XX:+HeapDumpOnOutOfMemoryError`,
-      `org.gradle.parallel=false`, `org.gradle.workers.max=3`,
-      `kotlin.compiler.execution.strategy=in-process`,
-      `reactNativeArchitectures=armeabi-v7a,arm64-v8a`. There is no `android/`
-      folder in git, so never edit `android/` by hand; change the plugin.
+      `.aab` build (`gradlew :app:bundleRelease`) kept failing with "Gradle
+      build daemon disappeared unexpectedly" (the OS killing it for memory on
+      the free EAS machine), right after the app module's Kotlin compile. The
+      preview APK with Expo's default settings succeeded once. The local plugin
+      `plugins/withGradleMemory.js` (listed in `app.json` `plugins`) sets these
+      in `gradle.properties` at prebuild:
+      `org.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m -XX:+HeapDumpOnOutOfMemoryError`,
+      `org.gradle.parallel=false`, `org.gradle.workers.max=2`,
+      `reactNativeArchitectures=armeabi-v7a,arm64-v8a`,
+      `kotlin.daemon.jvmargs=-Xmx1024m`. It also removes
+      `kotlin.compiler.execution.strategy`, so Kotlin runs in its own daemon
+      again, capped at 1 GB. By default the Kotlin daemon gets the same 2 GB
+      heap as Gradle, so this uses less memory than the preview build that
+      succeeded. It also turns off release lint (lintVital, memory-heavy, runs
+      during `bundleRelease`) by adding
+      `lint { checkReleaseBuilds false; abortOnError false }` inside
+      `android { }` in `app/build.gradle`. That block is tagged, so it is
+      added only once. As a result, lint errors no longer fail a release
+      build. R8 minify (`android.enableMinifyInReleaseBuilds=true`, Expo's
+      default) stays on. There is no `android/` folder in git, so never edit
+      `android/` by hand; change the plugin.
       **45-minute limit:** the free EAS plan cancels any build that runs over
-      45 minutes. With only the memory settings, the build stopped crashing but
-      was canceled at 45 minutes while compiling native C++ (Skia, Reanimated,
-      Worklets) for 4 ABIs. So the plugin builds only `armeabi-v7a` and
-      `arm64-v8a`. `x86`/`x86_64` are only for emulators. Real phones and
-      Google Play need just the two ARM ABIs, and dropping the other two cuts
-      that C++ compile time roughly in half. As a result, a release build won't
-      install on an x86 emulator; test it on a real phone or an ARM emulator.
-      With fewer ABIs using less memory, workers went from 2 to 3 for speed.
-      If it runs out of memory again: put `org.gradle.workers.max` back to 2,
-      then try `-Xmx2048m`. If it still times out: an Expo paid plan gives
-      bigger, faster build machines (the `large` resource class in `eas.json`)
-      and a longer time limit. Turning off release lint can also save time.
+      45 minutes. An earlier attempt was canceled while compiling native C++
+      (Skia, Reanimated, Worklets) for 4 ABIs. So the plugin builds only
+      `armeabi-v7a` and `arm64-v8a`. `x86`/`x86_64` are only for emulators.
+      Real phones and Google Play need just the two ARM ABIs, and dropping the
+      other two cuts that C++ compile time roughly in half. As a result, a
+      release build won't install on an x86 emulator; test it on a real phone
+      or an ARM emulator.
+      If this fails, upgrade to Expo Starter and set resourceClass large in
+      eas.json.
