@@ -303,8 +303,20 @@ Setup steps are in `supabase/SETUP.md`, section 7; the story format in
       local plugin `plugins/withGradleMemory.js` (listed in `app.json`
       `plugins`) sets these in `gradle.properties` at prebuild:
       `org.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=1024m -XX:+HeapDumpOnOutOfMemoryError`,
-      `org.gradle.parallel=false`, `org.gradle.workers.max=2`,
-      `kotlin.compiler.execution.strategy=in-process`. There is no `android/`
+      `org.gradle.parallel=false`, `org.gradle.workers.max=3`,
+      `kotlin.compiler.execution.strategy=in-process`,
+      `reactNativeArchitectures=armeabi-v7a,arm64-v8a`. There is no `android/`
       folder in git, so never edit `android/` by hand; change the plugin.
-      If the build still fails: try `-Xmx2048m`, then the `large` resource
-      class in `eas.json` (paid plan), or turning off release lint.
+      **45-minute limit:** the free EAS plan cancels any build that runs over
+      45 minutes. With only the memory settings, the build stopped crashing but
+      was canceled at 45 minutes while compiling native C++ (Skia, Reanimated,
+      Worklets) for 4 ABIs. So the plugin builds only `armeabi-v7a` and
+      `arm64-v8a`. `x86`/`x86_64` are only for emulators. Real phones and
+      Google Play need just the two ARM ABIs, and dropping the other two cuts
+      that C++ compile time roughly in half. As a result, a release build won't
+      install on an x86 emulator; test it on a real phone or an ARM emulator.
+      With fewer ABIs using less memory, workers went from 2 to 3 for speed.
+      If it runs out of memory again: put `org.gradle.workers.max` back to 2,
+      then try `-Xmx2048m`. If it still times out: an Expo paid plan gives
+      bigger, faster build machines (the `large` resource class in `eas.json`)
+      and a longer time limit. Turning off release lint can also save time.
