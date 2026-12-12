@@ -12,10 +12,11 @@
       }
     },
     "production": {
-      "autoIncrement": true,
+      "autoIncrement": true, 
       "environment": "production",
       "android": {
-        "buildType": "app-bundle"
+        "buildType": "app-bundle",
+        "resourceClass": "large"
       }
     }
   }
