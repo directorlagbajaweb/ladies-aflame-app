@@ -327,5 +327,19 @@ Setup steps are in `supabase/SETUP.md`, section 7; the story format in
       other two cuts that C++ compile time roughly in half. As a result, a
       release build won't install on an x86 emulator; test it on a real phone
       or an ARM emulator.
+      **The actual cause (found 2026-12-12 from the EAS logs of builds 3-8):**
+      every kill came while react-native-skia's C++ was compiling
+      (`:shopify_react-native-skia:buildCMakeRelWithDebInfo`), with R8 running
+      in the Gradle daemon at the same time. Ninja ran 6 Skia compiles at once
+      (4 vCPUs + 2), at roughly 1-1.5 GB each. On EAS, `GRADLE_OPTS` sets
+      `-Dorg.gradle.jvmargs` (4 GB heap, 1 GB metaspace) and
+      `-Dorg.gradle.parallel=true`, and these win over `gradle.properties`,
+      so the 2 GB heap and `parallel=false` above apply only to local builds.
+      The plugin now also adds a tagged block at the end of
+      `android/build.gradle` that gives the Skia module a CMake/Ninja job
+      pool of 1 (`-DCMAKE_JOB_POOLS=rnskia=1`,
+      `-DCMAKE_JOB_POOL_COMPILE=rnskia`, `-DCMAKE_JOB_POOL_LINK=rnskia`), so
+      Skia compiles one file at a time per ABI. Reanimated and Worklets
+      keep full speed.
       If this fails, upgrade to Expo Starter and set resourceClass large in
       eas.json.
