@@ -12,7 +12,7 @@ import { TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { tabBarBottomPadding, tabBarContentHeight, tabBarSpace } from '@/components/tabBarLayout';
-import { TABS } from '@/components/tabs';
+import { VISIBLE_TABS } from '@/components/tabs';
 import { COLORS, LARGE_TEXT, TAB_BAR, TAP_TARGET, TYPE_ROLES } from '@/constants/theme';
 
 /**
@@ -50,7 +50,7 @@ export function TabBar() {
         },
       ]}
     >
-      {TABS.map((tab) => (
+      {VISIBLE_TABS.map((tab) => (
         <TabTrigger key={tab.name} name={tab.name} asChild>
           <TabButton label={tab.label} icon={tab.icon} />
         </TabTrigger>

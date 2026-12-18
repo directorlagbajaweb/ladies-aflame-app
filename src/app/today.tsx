@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
@@ -130,6 +130,9 @@ function Section({ section }: { section: ReadSection }) {
         </Block>
       );
     case 'journal':
+      // Web has no journal (journal-entry.web.tsx sends /journal-entry to
+      // Home), so the button isn't shown there.
+      if (Platform.OS === 'web') return null;
       return (
         <PillButton
           label={section.label}

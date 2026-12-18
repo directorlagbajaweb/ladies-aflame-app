@@ -159,6 +159,9 @@ function InfoCards({ sideBySide }: { sideBySide: boolean }) {
         title={journal.title}
         line={journal.line}
         onPress={() => router.navigate('/journal')}
+        // Web has no journal (journal.web.tsx sends /journal to Home), so
+        // there the card only shows its text and can't be pressed.
+        disabled={Platform.OS === 'web'}
         style={cardStyle}
       />
     </View>

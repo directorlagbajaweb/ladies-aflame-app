@@ -3,7 +3,7 @@ declare const __dirname: string;
 const { existsSync } = require('fs') as { existsSync(path: string): boolean };
 const { join } = require('path') as { join(...parts: string[]): string };
 
-import { TABS } from '@/components/tabs';
+import { TABS, visibleTabs } from '@/components/tabs';
 
 const APP = join(__dirname, '..', 'app');
 
@@ -27,5 +27,20 @@ describe('tabs', () => {
   it('keep Prayer as a pushed screen outside the tabs', () => {
     expect(existsSync(join(APP, '(tabs)', 'prayer.tsx'))).toBe(false);
     expect(existsSync(join(APP, 'prayer.tsx'))).toBe(true);
+  });
+
+  it('hide Journal on web only', () => {
+    expect(visibleTabs('web').map((t) => t.label)).toEqual(['Home', 'Bible', 'Stories', 'Profile']);
+    expect(visibleTabs('ios')).toBe(TABS);
+    expect(visibleTabs('android')).toBe(TABS);
+  });
+
+  it('send /journal to Home on web', () => {
+    expect(existsSync(join(APP, '(tabs)', 'journal.web.tsx'))).toBe(true);
+  });
+
+  it('send /journal-entry to Home on web', () => {
+    expect(existsSync(join(APP, 'journal-entry.tsx'))).toBe(true);
+    expect(existsSync(join(APP, 'journal-entry.web.tsx'))).toBe(true);
   });
 });
