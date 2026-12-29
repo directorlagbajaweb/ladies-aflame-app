@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Animated,
   FlatList,
@@ -47,12 +47,17 @@ export function VerseCarousel({ stacked }: Props) {
   const { dateKey, devotional } = useToday();
   const days = useMemo(() => carouselDays(dateKey), [dateKey]);
 
+  // Counts the times today's card may have become shorter (Row measures again).
+  const [shrinks, setShrinks] = useState(0);
+
   const today = (
     <TodayCard
       devotional={devotional}
+      dateKey={dateKey}
       // Over Home, so Back returns here.
       onPress={() => router.push('/today')}
       onListen={() => router.push('/prayer')}
+      onShrink={() => setShrinks((n) => n + 1)}
       style={styles.fill}
     />
   );
@@ -80,6 +85,7 @@ export function VerseCarousel({ stacked }: Props) {
       cards={carouselOrder(days)}
       today={today}
       todayDay={devotional.day}
+      shrinks={shrinks}
     />
   );
 }
@@ -89,11 +95,13 @@ type RowProps = {
   today: ReactNode;
   /** Re-renders the cards when today's devotional changes. */
   todayDay: number;
+  /** Changes when today's card may be shorter: the row's height is measured again. */
+  shrinks: number;
 };
 
 const keyFor = (card: CarouselCard) => (card.kind === 'past' ? `day-${card.day}` : card.kind);
 
-function Row({ cards, today, todayDay }: RowProps) {
+function Row({ cards, today, todayDay, shrinks }: RowProps) {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
@@ -111,6 +119,7 @@ function Row({ cards, today, todayDay }: RowProps) {
   const [visible, setVisible] = useState(todayIndex);
   // The row never gets shorter as cards come and go, so nothing below it moves.
   const [rowHeight, setRowHeight] = useState(0);
+  useEffect(() => setRowHeight(0), [shrinks]);
 
   const showVisible = useCallback((index: number) => {
     if (index === visibleRef.current) return;

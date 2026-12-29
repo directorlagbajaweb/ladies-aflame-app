@@ -26,9 +26,10 @@ We'll delete your account within **30 days** (usually much sooner) and reply to 
 - your first name
 - your user ID
 - the dates you read or prayed (your streak)
+- the devotionals and Bible verses you saved
 - your reactions to Bible stories (they are also removed from the totals others see)
 
-Deleting in the app also clears your streak on that phone. Short technical server records (such as internet addresses) are deleted automatically after a short time, and deleted information may remain for a short while in encrypted backups until they are replaced.
+Deleting in the app also clears your streak and your saved devotionals and Bible verses on that phone. Short technical server records (such as internet addresses) are deleted automatically after a short time, and deleted information may remain for a short while in encrypted backups until they are replaced.
 
 ## What is not deleted
 

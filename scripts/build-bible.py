@@ -14,7 +14,7 @@ Output, all in src/content/bible/:
   index.json         translation info, notice, book names, verses per chapter
   books/<CODE>.json  one file per book, loaded only when the book is opened
   loaders.ts         one lazy import() per book (generated; do not edit)
-  NOTICE             licence notes for the About screen
+  NOTICE             licence notes for the Bible text
 
 Verse text is copied from the source: Strong's tags, footnotes and other markup
 are dropped, words marked as added (italics) are kept as plain text, ¶ marks are

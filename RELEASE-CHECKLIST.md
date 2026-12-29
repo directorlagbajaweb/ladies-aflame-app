@@ -126,6 +126,13 @@ the feature back with nothing else to change.
 
 Setup steps are in `supabase/SETUP.md`.
 
+- [ ] `supabase/migrations/0010_saved_devotionals.sql`, then
+      `0011_saved_verses.sql`, have been run, and the permission check (SETUP.md, section 8) says ok on every row. Until then
+      saved devotionals and verses stay on the phone and don't sync.
+- [ ] The Google Sites privacy and delete-account pages, and Play's Data
+      safety form, match `docs/legal/` (saved devotionals and Bible
+      verses added 29 December 2026).
+
 ### Needs the domain
 
 - [ ] **Custom SMTP with the ministry domain (Resend).** Until then Supabase's

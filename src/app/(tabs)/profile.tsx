@@ -7,14 +7,19 @@ import { Avatar } from '@/components/Avatar';
 import { DeleteAccountSheet } from '@/components/DeleteAccountSheet';
 import { Icon, type IconName } from '@/components/Icon';
 import { PillButton } from '@/components/PillButton';
+import { SavedList } from '@/components/SavedList';
 import { SectionHeader } from '@/components/SectionHeader';
 import { useTabBarSpace } from '@/components/TabBar';
 import { TextLink } from '@/components/TextLink';
 import { WhiteCard } from '@/components/WhiteCard';
-import { COLORS, PROFILE, RADIUS, SPACE, TYPE_ROLES } from '@/constants/theme';
+import { COLORS, PROFILE, RADIUS, SAVED_LIST, SPACE, TYPE_ROLES } from '@/constants/theme';
 import { breakableEmail } from '@/content/account/validation';
+import { fromDateKey } from '@/content/devotionals/today';
+import { NO_SAVED_DEVOTIONALS } from '@/content/saved';
 import { useAuth } from '@/context/AuthContext';
+import { useSavedDevotionals } from '@/hooks/useSaved';
 import { useStreak } from '@/hooks/useStreak';
+import { formatDayMonth } from '@/utils/date';
 import { titleStyle } from '@/utils/titleStyle';
 
 const ROWS: { label: string; icon: IconName; href: Href }[] = [
@@ -103,10 +108,33 @@ export default function ProfileScreen() {
         ))}
       </View>
 
+      <SavedDevotionals />
+
       {signedIn && <DeleteAccountRow />}
 
       <Text style={styles.footer}>Ladies Aflame Ministry © 2027</Text>
     </ScrollView>
+  );
+}
+
+/** Every saved devotional, newest save first; each opens that day's Read. */
+function SavedDevotionals() {
+  const router = useRouter();
+  const { items } = useSavedDevotionals();
+  // Not read yet: nothing, so it never flashes "nothing saved".
+  if (!items) return null;
+  return (
+    <SavedList
+      title="Saved Devotionals"
+      empty={NO_SAVED_DEVOTIONALS}
+      style={styles.saved}
+      rows={items.map((item) => ({
+        key: String(item.day),
+        title: item.title,
+        line: `${item.reference} · ${formatDayMonth(fromDateKey(item.date).getTime())}`,
+        onPress: () => router.push({ pathname: '/today', params: { day: String(item.day) } }),
+      }))}
+    />
   );
 }
 
@@ -151,7 +179,7 @@ function AccountCard() {
 function LogOutRow() {
   const { logOut } = useAuth();
   const title = 'Log out of Ladies Aflame?';
-  const message = 'Your journal, streak and reminders stay on this phone.';
+  const message = 'Your journal, saves, streak and reminders stay on this phone.';
   const confirm = () => {
     if (Platform.OS === 'web') {
       // Alert has no buttons on web.
@@ -168,7 +196,7 @@ function LogOutRow() {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Log out"
-      accessibilityHint="Asks first. Your journal and streak stay on this phone."
+      accessibilityHint="Asks first. Your journal, saves and streak stay on this phone."
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
       onPress={confirm}
     >
@@ -293,6 +321,9 @@ const styles = StyleSheet.create({
     ...TYPE_ROLES.label,
     flex: 1,
     color: COLORS.text,
+  },
+  saved: {
+    marginTop: SAVED_LIST.sectionMarginTop,
   },
   account: {
     marginTop: PROFILE.accountMarginTop,

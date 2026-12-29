@@ -79,14 +79,13 @@ export const PROFILE = {
   guestCardGap: 8,
 };
 
-// About screen: the app card, the Scripture credit and privacy lines.
+// About screen: the app card and privacy lines.
 export const ABOUT = {
   cardPadding: 16,
   cardGap: 12,
   logoHeight: 40,
   lineGap: 4,
   sectionMarginTop: 24,
-  sectionGap: 10,
   lockIconSize: 14,
   footerGap: 6,
 };
@@ -167,6 +166,22 @@ export const READER = {
   verseScrollOffset: 12,
   highlightPadX: 10,
   highlightPadY: 6,
+  // Each verse's bookmark: one line of scripture tall, so it never spreads
+  // the verses apart; the slop makes it a 44pt target.
+  bookmarkIcon: 18,
+  bookmarkSize: 29,
+  bookmarkSlop: 8,
+  bookmarkGap: 8,
+};
+
+// Saved devotionals (Profile) and saved verses (Bible).
+export const SAVED_LIST = {
+  sectionMarginTop: 24,
+  marginTop: 12,
+  padding: 16,
+  gap: 12,
+  textGap: 4,
+  chevronSize: 16,
 };
 
 // Read screen (/today): the day's devotional in full. Not in the design;
@@ -386,6 +401,13 @@ export const HOME = {
   promptCloseInset: 8,
   // Fade in (none with Reduce Motion).
   promptFadeMs: 250,
+};
+
+// The Save and Share pills on the white verse cards (Home's today card and Read).
+export const CARD_PILL = {
+  iconSize: 18,
+  gap: 8,
+  paddingX: 16,
 };
 
 // Bible stories: the Stories tab's list and locked card, and the reader.

@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Icon } from '@/components/Icon';
+import { VerseActions } from '@/components/VerseActions';
 import {
   COLORS,
   HOME,
@@ -19,22 +20,27 @@ import {
 } from '@/content/devotionals/carousel';
 import { showListen } from '@/content/features';
 import { formatDuration } from '@/utils/date';
+import type { DateKey } from '@/services/streak';
 import { cardVerseStyle } from '@/utils/homeLayout';
 
 type TodayProps = {
   devotional: Devotional;
+  dateKey: DateKey;
   onPress: () => void;
   /** Opens Prayer. The Listen pill shows only with AUDIO_ENABLED and when the day has audio. */
   onListen: () => void;
+  /** The guest's sync prompt closed: the card can be shorter again. */
+  onShrink?: () => void;
   style?: StyleProp<ViewStyle>;
 };
 
 /**
  * Today's devotional on the white card: the label row, a quote mark, the
- * title, the KJV verse and its reference. The card opens Read; the Listen
- * pill, a separate button, opens Prayer. No line limits: the card grows.
+ * title, the KJV verse and its reference. The card opens Read; below it are
+ * separate buttons: Listen opens Prayer, then Save and Share. No line
+ * limits: the card grows.
  */
-export function TodayCard({ devotional, onPress, onListen, style }: TodayProps) {
+export function TodayCard({ devotional, dateKey, onPress, onListen, onShrink, style }: TodayProps) {
   return (
     <View style={[styles.card, style]}>
       <Pressable
@@ -57,19 +63,22 @@ export function TodayCard({ devotional, onPress, onListen, style }: TodayProps) 
         </Text>
         <Text style={styles.reference}>{devotional.verse.reference}</Text>
       </Pressable>
-      {showListen(!!devotional.audio) && devotional.audio && (
-        <View style={styles.listenRow}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Listen, ${formatDuration(devotional.audio.seconds)}`}
-            onPress={onListen}
-            style={({ pressed }) => [styles.listen, pressed && styles.listenPressed]}
-          >
-            <Icon name="headphones" size={HOME.listenIconSize} color={COLORS.onAccent} />
-            <Text style={styles.listenText}>Listen</Text>
-          </Pressable>
-        </View>
-      )}
+      <View style={styles.actions}>
+        {/* A new day starts with no prompt. */}
+        <VerseActions key={devotional.day} devotional={devotional} date={dateKey} onPromptClose={onShrink}>
+          {showListen(!!devotional.audio) && devotional.audio && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Listen, ${formatDuration(devotional.audio.seconds)}`}
+              onPress={onListen}
+              style={({ pressed }) => [styles.listen, pressed && styles.listenPressed]}
+            >
+              <Icon name="headphones" size={HOME.listenIconSize} color={COLORS.onAccent} />
+              <Text style={styles.listenText}>Listen</Text>
+            </Pressable>
+          )}
+        </VerseActions>
+      </View>
     </View>
   );
 }
@@ -109,7 +118,7 @@ const styles = StyleSheet.create({
     ...WHITE_CARD,
     overflow: 'hidden',
   },
-  // The part that opens Read: the whole card when there is no Listen pill.
+  // The part that opens Read: all of the card above the buttons.
   main: {
     flexGrow: 1,
     padding: HOME.cardPadding,
@@ -151,10 +160,9 @@ const styles = StyleSheet.create({
     ...TYPE_ROLES.label,
     color: COLORS.inkMuted,
   },
-  listenRow: {
+  actions: {
     paddingHorizontal: HOME.cardPadding,
     paddingBottom: HOME.cardPadding,
-    flexDirection: 'row',
   },
   listen: {
     minHeight: TAP_TARGET,

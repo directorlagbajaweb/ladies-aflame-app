@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -9,9 +9,10 @@ import { Icon } from '@/components/Icon';
 import { PillButton } from '@/components/PillButton';
 import { ReadMoreText } from '@/components/ReadMoreText';
 import { SectionHeader } from '@/components/SectionHeader';
+import { VerseActions } from '@/components/VerseActions';
 import { WhiteCard } from '@/components/WhiteCard';
 import { COLORS, READ, RADIUS, SPACE, STACK_SCREEN, TYPE_ROLES } from '@/constants/theme';
-import { getDevotional } from '@/content/devotionals';
+import { getDevotional, type Devotional } from '@/content/devotionals';
 import { carouselDays, pastDayNumbers } from '@/content/devotionals/carousel';
 import {
   buildReadSections,
@@ -20,20 +21,34 @@ import {
 } from '@/content/devotionals/readSections';
 import { readDay } from '@/content/devotionals/readDay';
 import { useCountToday } from '@/hooks/useCountToday';
+import { useSavedDevotionals } from '@/hooks/useSaved';
 import { useToday } from '@/hooks/useToday';
+import type { SavedDevotional } from '@/services/savedDevotionals';
+import type { DateKey } from '@/services/streak';
 import { cardVerseStyle } from '@/utils/homeLayout';
 import { titleStyle } from '@/utils/titleStyle';
 
 // The day's devotional in full, opened from Home's verse card. The whole
 // screen scrolls and no text has a line limit. `?day=N` opens a past day of the cycle (Home's past cards and
-// Earlier days); see readDay for which days are allowed. Opening it counts
+// Earlier days) or a saved one (Profile); see readDay for which days are allowed. Opening it counts
 // today for the streak (real date only), whichever day it shows.
 export default function ReadScreen() {
   const insets = useSafeAreaInsets();
   const today = useToday();
   const { day: dayParam } = useLocalSearchParams<{ day?: string }>();
-  const pastDays = pastDayNumbers(carouselDays(today.dateKey));
-  const day = readDay(dayParam, today.day, pastDays);
+  const days = carouselDays(today.dateKey);
+  const pastDays = pastDayNumbers(days);
+  // A saved day opens too, even from an earlier year's cycle. Kept while this
+  // screen is open, so removing the save doesn't change what's being read.
+  const { items: saves } = useSavedDevotionals();
+  const [openedSave, setOpenedSave] = useState<SavedDevotional | null>(null);
+  const save = saves?.find((s) => String(s.day) === dayParam) ?? null;
+  if (save && openedSave?.day !== save.day) setOpenedSave(save);
+  const day = readDay(dayParam, today.day, openedSave ? [...pastDays, openedSave.day] : pastDays);
+  const date =
+    day === today.day
+      ? today.dateKey
+      : (days.past.find((d) => d.day === day)?.dateKey ?? openedSave?.date ?? today.dateKey);
   const devotional = getDevotional(day) ?? today.devotional;
   useCountToday();
   const { fontScale } = useWindowDimensions();
@@ -64,14 +79,22 @@ export default function ReadScreen() {
       </GlowHero>
       <View style={styles.body}>
         {sections.map((section) => (
-          <Section key={section.kind} section={section} />
+          <Section key={section.kind} section={section} devotional={devotional} date={date} />
         ))}
       </View>
     </ScrollView>
   );
 }
 
-function Section({ section }: { section: ReadSection }) {
+function Section({
+  section,
+  devotional,
+  date,
+}: {
+  section: ReadSection;
+  devotional: Devotional;
+  date: DateKey;
+}) {
   const router = useRouter();
 
   switch (section.kind) {
@@ -88,6 +111,7 @@ function Section({ section }: { section: ReadSection }) {
             {section.text}
           </Text>
           <Text style={styles.reference}>{section.reference}</Text>
+          <VerseActions key={devotional.day} devotional={devotional} date={date} />
         </WhiteCard>
       );
     case 'weeklyTheme':

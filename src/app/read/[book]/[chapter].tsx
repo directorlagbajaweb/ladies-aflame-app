@@ -12,6 +12,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { PillButton } from '@/components/PillButton';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { VerseBookmark } from '@/components/VerseBookmark';
 import {
   COLORS,
   LARGE_TEXT,
@@ -21,7 +22,7 @@ import {
   STACK_SCREEN,
   TYPE_ROLES,
 } from '@/constants/theme';
-import { loadBook, type BibleBook } from '@/content/bible/bible';
+import { loadBook, type BibleBook, type BookId } from '@/content/bible/bible';
 import {
   chapterTitle,
   nextChapter,
@@ -32,7 +33,9 @@ import {
   type ChapterRef,
   type VerseRange,
 } from '@/content/bible/navigation';
+import { useSavedVerses } from '@/hooks/useSaved';
 import { saveLastChapter } from '@/services/lastChapter';
+import { verseKey } from '@/services/savedVerses';
 
 type Load = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; book: BibleBook };
 
@@ -129,6 +132,7 @@ export default function ReadingScreen() {
       {ref && load.status === 'ready' && (
         <Chapter
           book={load.book}
+          bookId={ref.book}
           chapter={ref.chapter}
           range={range}
           onChapterLayout={(y) => {
@@ -168,6 +172,7 @@ export default function ReadingScreen() {
 
 type ChapterProps = {
   book: BibleBook;
+  bookId: BookId;
   chapter: number;
   /** Verses to highlight as one block, scrolled to its first verse. */
   range: VerseRange | null;
@@ -175,10 +180,12 @@ type ChapterProps = {
   onVerseLayout: (y: number) => void;
 };
 
-function Chapter({ book, chapter, range, onChapterLayout, onVerseLayout }: ChapterProps) {
+function Chapter({ book, bookId, chapter, range, onChapterLayout, onVerseLayout }: ChapterProps) {
   const verses = book.chapters[chapter - 1] ?? [];
   const title = book.titles?.[String(chapter)];
   const headings = book.headings?.[String(chapter)] ?? {};
+  const { items: savedVerses, setSaved } = useSavedVerses();
+  const saved = new Set(savedVerses?.map(verseKey));
   // Closing notes after Romans–Hebrews (book.subscription) are hidden for now.
 
   // A heading stays outside the highlight when it comes before its first verse.
@@ -189,10 +196,17 @@ function Chapter({ book, chapter, range, onChapterLayout, onVerseLayout }: Chapt
         <Fragment key={n}>
           {heading && <Text style={styles.heading}>{heading}</Text>}
           {/* Selectable so it can be copied; no line limit, so never cut off. */}
-          <Text selectable style={styles.verse}>
-            <Text style={styles.verseNumber}>{n} </Text>
-            {verses[n - 1]}
-          </Text>
+          <View style={styles.verseRow}>
+            <Text selectable style={styles.verse}>
+              <Text style={styles.verseNumber}>{n} </Text>
+              {verses[n - 1]}
+            </Text>
+            <VerseBookmark
+              verse={{ book: bookId, chapter, verse: n, text: verses[n - 1] }}
+              saved={saved.has(verseKey({ book: bookId, chapter, verse: n }))}
+              onChange={setSaved}
+            />
+          </View>
         </Fragment>
       );
     });
@@ -293,8 +307,13 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
     backgroundColor: COLORS.surface,
   },
+  verseRow: {
+    flexDirection: 'row',
+    gap: READER.bookmarkGap,
+  },
   verse: {
     ...TYPE_ROLES.scripture,
+    flex: 1,
     color: COLORS.textSoft,
   },
   verseNumber: {

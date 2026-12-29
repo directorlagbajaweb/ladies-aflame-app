@@ -1,7 +1,7 @@
 # Google Play: Data safety answers
 
 For Play Console → **Policy and programmes → App content → Data safety**.
-These answers match the app as of step 26d (December 2026): accounts are
+These answers match the app as of 29 December 2026 (with saved devotionals and Bible verses): accounts are
 optional; audio and comments don't exist yet. Google words and orders the
 questions slightly differently from time to time; match by meaning. Where an
 answer is a judgement call, it says so.
@@ -35,7 +35,7 @@ without an account; these are only collected for people who create one).
 | Personal info → **Name** | First name given at sign-up | App functionality; Account management |
 | Personal info → **Email address** | Login email | App functionality; Account management |
 | Personal info → **User IDs** | Supabase account ID | App functionality; Account management |
-| App activity → **App interactions** | The dates someone read or prayed (streak), and their Bible-story reactions | App functionality |
+| App activity → **App interactions** | The dates someone read or prayed (streak), the devotionals and Bible verses they saved, and their Bible-story reactions | App functionality |
 
 For every type, leave unticked: Analytics, Developer communications,
 Advertising or marketing, Fraud prevention/security/compliance,

@@ -4,13 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 import { LogoMark } from '@/components/LogoMark';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { SectionHeader } from '@/components/SectionHeader';
 import { ABOUT, COLORS, RADIUS, SPACE, STACK_SCREEN, TYPE_ROLES } from '@/constants/theme';
-import { BIBLE_INDEX } from '@/content/bible/bible';
-
-// The Scripture credit is read from the Bible index, which the build script
-// fills from data/bible-source.json, so it changes without code changes.
-const { notice, source } = BIBLE_INDEX;
 
 export default function AboutScreen() {
   const insets = useSafeAreaInsets();
@@ -29,15 +23,6 @@ export default function AboutScreen() {
           <Text style={styles.muted}>Burning for Christ</Text>
           <Text style={styles.muted}>Ladies Aflame Ministry © 2027</Text>
         </View>
-      </View>
-
-      <View style={styles.section}>
-        <SectionHeader title="Scripture" />
-      </View>
-      <View style={[styles.card, styles.sectionBody]}>
-        <Text style={styles.body}>{notice.title}</Text>
-        <Text style={styles.body}>{notice.credit}</Text>
-        <Text style={styles.muted}>Source: {source.page}</Text>
       </View>
 
       <View style={styles.privacy}>
@@ -77,16 +62,6 @@ const styles = StyleSheet.create({
   },
   appName: {
     ...TYPE_ROLES.h2,
-    color: COLORS.text,
-  },
-  section: {
-    marginTop: ABOUT.sectionMarginTop,
-  },
-  sectionBody: {
-    marginTop: ABOUT.sectionGap,
-  },
-  body: {
-    ...TYPE_ROLES.body,
     color: COLORS.text,
   },
   muted: {

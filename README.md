@@ -20,6 +20,9 @@ a prayer. Readers can keep a private journal alongside it.
   the phone, so they read offline once loaded
 - **Read and Prayer**: the day's devotional in full, and today's prayer (audio
   is not available yet), opened from Home
+- **Saves**: Save on a day's verse keeps the devotional, listed on
+  Profile; each Bible verse has a bookmark, listed at the top of the Bible tab.
+  Signed in, both are also kept in the account (`src/services/savedSync.ts`)
 - **Journal**: private reflections, saved encrypted on the phone only
 - **Profile**: your streak (days Prayer or Read was opened in a row), the daily
   reminder and About
@@ -224,7 +227,7 @@ src/content/bible/
 ├── index.json                  # generated: book names, verses per chapter, notice
 ├── books/<CODE>.json           # generated: one file per book
 ├── loaders.ts                  # generated: one lazy import() per book
-├── NOTICE                      # generated: licence notes for the About screen
+├── NOTICE                      # generated: licence notes for the Bible text
 └── bible.ts                    # BIBLE_INDEX and loadBook()
 ```
 

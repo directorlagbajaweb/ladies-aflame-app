@@ -1,6 +1,6 @@
 # Ladies Aflame Privacy Policy
 
-Effective date: 9 December 2026
+Effective date: 29 December 2026
 
 Ladies Aflame is a free app for daily devotionals, the King James Bible and Bible stories. We want you to be able to use it with peace of mind, so this page explains, in plain words, what the app keeps, what it never collects, and what you can do about it.
 
@@ -12,7 +12,7 @@ If you have any question about your information, email us at **ladiesaflame.app@
 
 ## You can use the app without an account
 
-You don't need an account to read the devotionals, the Bible or the Bible stories, to keep a journal, or to set a daily reminder. An account is only needed if you want your reading streak to follow you to another phone, and to react to Bible stories. If you never create an account, we hold no personal information about you (apart from the short-lived server records described under "Server records" below).
+You don't need an account to read the devotionals, the Bible or the Bible stories, to keep a journal, or to set a daily reminder. An account is only needed if you want your reading streak, saved devotionals and saved Bible verses to follow you to another phone, and to react to Bible stories. If you never create an account, we hold no personal information about you (apart from the short-lived server records described under "Server records" below).
 
 ## What we collect if you create an account
 
@@ -20,6 +20,8 @@ You don't need an account to read the devotionals, the Bible or the Bible storie
 - **Your email address and password.** These let you log in. Your password is stored only in a scrambled (hashed) form that nobody, including us, can read.
 - **An account number (user ID).** A random code that links your information to your account. It doesn't identify you by itself.
 - **The dates you read or prayed.** When you open the day's reading or prayer, the app counts that date for your streak. Only the date is sent (for example "2027-01-13"), never what you read or wrote.
+- **The devotionals you save.** When you tap Save on a devotional, we keep which one it is (its title, verse and date) and when you saved it, so your saves follow you to another phone. Tapping again removes it.
+- **The Bible verses you save.** When you tap the bookmark on a verse, we keep which verse it is (its reference and text) and when you saved it, so it follows you to another phone. Tapping again removes it. If you saved verses or devotionals before signing in, they are added to your account when you sign in.
 - **Your reactions to Bible stories.** If you tap the heart, praying hands or flame on a story, we keep that reaction so you can see it and change it. Other people only ever see **anonymous totals** (for example "12 hearts"). Nobody else can see who reacted.
 
 ## Server records
@@ -29,7 +31,7 @@ Like almost every online service, the servers that send Bible stories and accoun
 ## What we never collect
 
 - **Your journal.** Journal entries are saved only on your phone, locked with encryption. They are never sent to us or to anyone else, and we cannot read them.
-- **Your reading history.** Which chapters, devotionals and stories you read, and where you stopped, stay on your phone.
+- **Your reading history.** Which chapters, devotionals and stories you read, and where you stopped, stay on your phone. We only receive the devotionals and verses you choose to save while you're signed in. If you're not signed in, your saves stay on your phone too.
 - **Your reminders.** The daily reminder is set up on your phone and sent by your phone. We don't know whether you have one or at what time.
 - **Your contacts, photos, location, or anything from other apps.** The app doesn't ask for any of these.
 
@@ -40,6 +42,7 @@ We use your information only to provide the app's features:
 - your first name, to greet you;
 - your email address and password, to let you log in and to keep your account secure;
 - your reading and prayer dates, to keep your streak, including on a new phone;
+- your saved devotionals and Bible verses, to show them to you, including on a new phone;
 - your story reactions, to show your reactions and the anonymous totals.
 
 We use it because you asked for an account and these features (in legal terms, to provide the service you signed up for). We don't use it for anything else.
@@ -56,7 +59,7 @@ Information travels between the app and Supabase over encrypted connections (HTT
 
 ## How long we keep it
 
-- **Your account information** (first name, email, user ID, reading and prayer dates, reactions) is kept for as long as you have an account. When you delete your account, it is deleted straight away.
+- **Your account information** (first name, email, user ID, reading and prayer dates, saved devotionals and Bible verses, reactions) is kept for as long as you have an account. When you delete your account, it is deleted straight away.
 - **Sign-ups that are never confirmed** are deleted automatically after 7 days.
 - **Server records** are kept only for a short time and then deleted automatically.
 - Deleted information may remain for a short while in the encrypted backups that Supabase keeps for recovery, until those backups are replaced.
@@ -68,7 +71,7 @@ You can delete your account at any time:
 - **In the app:** go to **Profile**, tap **Delete account**, type **DELETE** and confirm.
 - **By email:** if you no longer have the app, email **ladiesaflame.app@gmail.com** from the address you signed up with, and ask us to delete your account. We'll do it within 30 days and let you know.
 
-Deleting your account permanently removes your account, first name, email address, reading and prayer dates, and story reactions (your reactions are also removed from the totals). It also clears your streak on that phone.
+Deleting your account permanently removes your account, first name, email address, reading and prayer dates, saved devotionals and Bible verses, and story reactions (your reactions are also removed from the totals). It also clears your streak, saved devotionals and saved Bible verses on that phone.
 
 Your journal entries are not affected, because they were never with us: they stay on your phone until you delete them or the app. More details are on our account deletion page: https://sites.google.com/view/ladiesaflameapp/delete-account
 

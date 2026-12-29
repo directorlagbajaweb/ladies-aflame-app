@@ -31,6 +31,9 @@ export const ICON_NAMES = [
   'wifiOff',
   'heart',
   'prayingHands',
+  'share',
+  'bookmark',
+  'bookmarkFilled',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
@@ -43,6 +46,8 @@ type IconProps = {
 };
 
 type Draw = (color: string, strokeWidth: number) => ReactNode;
+
+const BOOKMARK = 'M6.5 5.5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v15L12 16.6l-5.5 3.9v-15Z';
 
 // Every icon is drawn on a 24×24 grid. Outline icons use `strokeWidth`;
 // flame and play are solid; check keeps its own heavier stroke.
@@ -260,6 +265,23 @@ const ICONS: Record<IconName, Draw> = {
       strokeLinejoin="round"
       d="M12 3.8c-1 .5-1.6 1.6-1.6 2.9v5.1l-3.1 3.1a2.4 2.4 0 0 0-.7 1.7V20M12 3.8c1 .5 1.6 1.6 1.6 2.9v5.1l3.1 3.1c.5.4.7 1 .7 1.7V20M12 3.8v13.4M4.5 20h4.3M15.2 20h4.3"
     />
+  ),
+  // An arrow rising out of a tray: share.
+  share: (c, w) => (
+    <Path
+      stroke={c}
+      strokeWidth={w}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M12 15V3.5M7.8 7.5 12 3.5l4.2 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"
+    />
+  ),
+  // Not saved, and saved.
+  bookmark: (c, w) => (
+    <Path stroke={c} strokeWidth={w} strokeLinejoin="round" d={BOOKMARK} />
+  ),
+  bookmarkFilled: (c, w) => (
+    <Path fill={c} stroke={c} strokeWidth={w} strokeLinejoin="round" d={BOOKMARK} />
   ),
   // A four-point star with a small one beside it.
   sparkle: (c) => (

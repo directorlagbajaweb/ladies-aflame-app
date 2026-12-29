@@ -17,6 +17,7 @@ import { checkName } from '@/content/account/validation';
 import { deleteAccountOnServer } from '@/services/accountDelete';
 import { clearCachedName, loadCachedName, saveCachedName } from '@/services/profileCache';
 import { clearSavedReactions } from '@/services/reactionsCache';
+import { flushSaves, savesBeforeLogOut, syncSaves } from '@/services/savedAll';
 import { forgetStreakSession, streakBeforeLogOut, syncStreak } from '@/services/streakSync';
 import { isSupabaseConfigured, supabase } from '@/services/supabase';
 
@@ -27,7 +28,8 @@ import { isSupabaseConfigured, supabase } from '@/services/supabase';
  *
  * Privacy: nothing here is logged. The password is passed straight to
  * Supabase and never kept. The journal is never sent anywhere; signed in, the
- * streak's dates are copied to the account (streakSync.ts).
+ * streak's dates and the saved devotionals and Bible verses are copied to
+ * the account (streakSync.ts, savedSync.ts).
  */
 
 export const GUEST_KEY = 'ladiesaflame.guest';
@@ -82,7 +84,7 @@ type AuthContextValue = {
   logIn: (input: { email: string; password: string }) => Promise<LogInResult>;
   /**
    * Signs out on this phone only; other phones stay signed in. First tries
-   * (briefly) to send any queued streak days. The phone keeps its streak.
+   * (briefly) to send any queued streak days and saves. The phone keeps both.
    */
   logOut: () => Promise<void>;
   /**
@@ -107,12 +109,12 @@ type AuthContextValue = {
   /**
    * Deletes the account on the server (delete_my_account), then signs out
    * here and clears the account's data on this phone: the cached name, any
-   * sign-up or reset in progress, and the streak (days, owner and upload
-   * queue: it starts again from zero). The journal, its key and reminders
+   * sign-up or reset in progress, the saved devotionals and verses, and the streak (days,
+   * owner and upload queue: it starts again from zero). The journal, its key and reminders
    * stay. On any failure nothing here changes.
    */
   deleteAccount: () => Promise<ActionResult>;
-  /** Home came into view: sends queued streak days (merges first if not done yet). */
+  /** Home came into view: sends queued streak days (merges first if not done yet) and saves. */
   syncStreakNow: () => void;
   /** The account was just deleted: Sign up says so. */
   accountDeleted: boolean;
@@ -255,20 +257,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [status, userId, metadataName]);
 
-  // Streak sync while signed in: at sign-in or launch, and each time the app
+  // Streak and saves sync while signed in: at sign-in or launch, and each time the app
   // returns to the foreground (Home coming into view calls syncStreakNow).
   useEffect(() => {
     if (status === 'signedOut') forgetStreakSession();
     if (!supabase || status !== 'signedIn' || !userId) return;
-    syncStreak(userId).catch(() => {});
+    const sync = () => {
+      syncStreak(userId).catch(() => {});
+      syncSaves(userId).catch(() => {});
+    };
+    sync();
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') syncStreak(userId).catch(() => {});
+      if (state === 'active') sync();
     });
     return () => subscription.remove();
   }, [status, userId]);
 
   const syncStreakNow = useCallback(() => {
-    if (supabase && status === 'signedIn' && userId) syncStreak(userId).catch(() => {});
+    if (!supabase || status !== 'signedIn' || !userId) return;
+    syncStreak(userId).catch(() => {});
+    flushSaves(userId).catch(() => {});
   }, [status, userId]);
 
   // Signed out (later: Log out): forget the cached name.
@@ -391,7 +399,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logOut = useCallback(async () => {
     // Never blocks: gives up on the upload after a few seconds (offline).
-    if (userId) await streakBeforeLogOut(userId).catch(() => {});
+    if (userId) {
+      await Promise.all([streakBeforeLogOut(userId), savesBeforeLogOut(userId)]).catch(() => {});
+    }
     await signOutHere();
     setSignedOutElsewhere(false);
     setLogInFirst(false);
@@ -473,7 +483,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const deleteAccount = useCallback<AuthContextValue['deleteAccount']>(async () => {
     if (!supabase) return { ok: false, problem: notConfigured };
-    // Wipes the streak on this phone only once the server has deleted.
+    // Wipes the streak and saves on this phone only once the server has deleted.
     const decision = await deleteAccountOnServer(supabase);
     if (decision.kind === 'kept') return { ok: false, problem: decision.problem };
     // Deleted. First, so Sign up opens with the banner.

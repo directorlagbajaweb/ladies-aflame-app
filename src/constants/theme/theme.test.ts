@@ -95,6 +95,8 @@ const textPairs: [string, string, string[]][] = [
   ['Delete account row (error) on the Profile card', COLORS.error, ON.surface],
   ['Delete account row (error) on the Profile card, pressed', COLORS.error, ON.raised],
   ['email (muted) on the Profile card', COLORS.muted, ON.surface],
+  ['Sign in link on the sync prompt', COLORS.accentOnLight, [COLORS.blushTile]],
+  ['saved list line (muted) on a row, pressed', COLORS.muted, ON.raised],
 ];
 
 const shapePairs: [string, string, string[]][] = [
@@ -110,6 +112,8 @@ const shapePairs: [string, string, string[]][] = [
   ['accent shapes on the surface (streak flame)', COLORS.accent, ON.surface],
   ['accent on background', COLORS.accent, ON.background],
   ['blush icons on surface (row icons)', COLORS.blush, ON.surface],
+  ['verse bookmark (blush), not saved, on background', COLORS.blush, ON.background],
+  ['verse bookmark (accent), saved, pressed', COLORS.accent, ON.raised],
   ['muted icons on surface (chevrons, trash)', COLORS.muted, ON.surface],
   ['done day (accent) in the week strip, on background', COLORS.accent, ON.background],
   ['accent quote mark on the white card', COLORS.accentOnLight, ON.white],

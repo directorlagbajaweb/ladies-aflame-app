@@ -145,7 +145,7 @@ const defaultDeps: SyncDeps = {
 };
 
 /** The answer, or `fallback` if there's none within `ms` or it fails. */
-function within<T>(task: PromiseLike<T>, ms: number, fallback: T): Promise<T> {
+export function within<T>(task: PromiseLike<T>, ms: number, fallback: T): Promise<T> {
   return new Promise((resolve) => {
     const timer = setTimeout(() => resolve(fallback), ms);
     Promise.resolve(task).then(

@@ -31,7 +31,8 @@ the path as it was when this was written, and what to look for if it has moved.
 ## 2. Run the account migrations
 
 The files are in `supabase/migrations/` in this project. Run each one by
-itself, in order (`0006` to `0008`, the stories, are in section 7). When all
+itself, in order (`0006` to `0008`, the stories, are in section 7; `0010` and `0011`
+need them run first). When all
 are run, check the permissions with section 8.
 
 1. Left menu: **SQL Editor** → **New query** (or the **+** button).
@@ -50,6 +51,8 @@ are run, check the permissions with section 8.
 | `0004_delete_account.sql` | Creates `delete_my_account`, which the app calls for **Delete account**. It removes the person's account, profile and streak days. | **Success. No rows returned.** |
 | `0005_cleanup_unconfirmed.sql` | Turns on the `pg_cron` extension and schedules a nightly job that removes sign-ups never confirmed within 7 days. | One row with a number in it (the job's id). |
 | `0009_account_grants.sql` | Lets signed-in people read their own profile and read and add their own streak days (`profiles`: read; `streak_days`: read and add). Without it the first name and the streak sync fail with "permission denied". Run it after `0005` (it was added later, after the story migrations). | **Success. No rows returned.** |
+| `0010_saved_devotionals.sql` | Creates `saved_devotionals` (the devotionals a signed-in person saved; each person sees only their own) with its permissions, and updates `delete_my_account` to remove them too. Run it after the story migrations (section 7). Without it, saves stay on the phone and don't sync. | **Success. No rows returned.** `saved_devotionals` appears in **Table Editor**. |
+| `0011_saved_verses.sql` | The same for `saved_verses`, the Bible verses a signed-in person saved. Run it last, after `0010`: both replace `delete_my_account`, and this one removes everything. | **Success. No rows returned.** `saved_verses` appears in **Table Editor**. |
 
 If a file fails:
 
@@ -449,8 +452,8 @@ The story format, the rules the script enforces and the approval step are in
 ## 8. Check the permissions on every table
 
 This project doesn't give the app's roles access to new tables
-automatically, so each table needs its own grants (migrations `0008` and
-`0009`). Without them reads fail with "permission denied" (42501), and the
+automatically, so each table needs its own grants (migrations `0008`,
+`0009`, `0010` and `0011`). Without them reads fail with "permission denied" (42501), and the
 app quietly falls back to what's saved on the phone. Run this after any new
 migration that adds a table.
 
@@ -471,6 +474,20 @@ with expected (table_name, role_name, privilege, allowed) as (values
   ('streak_days',     'authenticated', 'INSERT', true),
   ('streak_days',     'authenticated', 'UPDATE', false),
   ('streak_days',     'authenticated', 'DELETE', false),
+  -- Saved devotionals: read, add and remove your own, never change.
+  ('saved_devotionals', 'authenticated', 'SELECT', true),
+  ('saved_devotionals', 'authenticated', 'INSERT', true),
+  ('saved_devotionals', 'authenticated', 'DELETE', true),
+  ('saved_devotionals', 'authenticated', 'UPDATE', false),
+  ('saved_devotionals', 'anon',          'SELECT', false),
+  ('saved_devotionals', 'anon',          'INSERT', false),
+  -- Saved verses: read, add and remove your own, never change.
+  ('saved_verses',      'authenticated', 'SELECT', true),
+  ('saved_verses',      'authenticated', 'INSERT', true),
+  ('saved_verses',      'authenticated', 'DELETE', true),
+  ('saved_verses',      'authenticated', 'UPDATE', false),
+  ('saved_verses',      'anon',          'SELECT', false),
+  ('saved_verses',      'anon',          'INSERT', false),
   -- Stories: everyone reads (released only, by the rule); nobody writes.
   ('stories',         'anon',          'SELECT', true),
   ('stories',         'authenticated', 'SELECT', true),
@@ -513,7 +530,7 @@ Then the same for Row Level Security and the functions:
 select c.relname as table_name, c.relrowsecurity as rls_on
 from pg_class c join pg_namespace n on n.oid = c.relnamespace
 where n.nspname = 'public'
-  and c.relname in ('profiles', 'streak_days', 'stories', 'story_stats', 'story_reactions')
+  and c.relname in ('profiles', 'streak_days', 'saved_devotionals', 'saved_verses', 'stories', 'story_stats', 'story_reactions')
 order by 1;
 ```
 

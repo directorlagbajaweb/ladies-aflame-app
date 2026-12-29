@@ -18,7 +18,7 @@ type Props = {
 };
 
 export const DELETE_EXPLANATION =
-  'This permanently deletes your account and your saved streak. Journal entries stay on this phone until you delete the app.';
+  'This permanently deletes your account, your saved streak and your saved devotionals and Bible verses. Journal entries stay on this phone until you delete the app.';
 
 /**
  * Delete account, as a white sheet from the bottom: what it deletes, a field

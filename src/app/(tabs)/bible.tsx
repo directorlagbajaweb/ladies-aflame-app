@@ -3,9 +3,11 @@ import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
+import { SavedList } from '@/components/SavedList';
 import { SearchPill } from '@/components/SearchPill';
 import { useTabBarSpace } from '@/components/TabBar';
-import { BIBLE, BOX_SHADOW, COLORS, RADIUS, SPACE, TYPE_ROLES, WHITE_CARD } from '@/constants/theme';
+import { VerseBookmark } from '@/components/VerseBookmark';
+import { BIBLE, BOX_SHADOW, COLORS, RADIUS, SAVED_LIST, SPACE, TYPE_ROLES, WHITE_CARD } from '@/constants/theme';
 import { BIBLE_INDEX } from '@/content/bible/bible';
 import { bookCardWidth, bookGridColumns, bookNameMaxScale } from '@/content/bible/bookGrid';
 import {
@@ -15,6 +17,8 @@ import {
   OLD_TESTAMENT,
   type BookSummary,
 } from '@/content/bible/navigation';
+import { useSavedVerses } from '@/hooks/useSaved';
+import { verseKey, verseReference } from '@/services/savedVerses';
 import { titleStyle } from '@/utils/titleStyle';
 
 type Testament = 'old' | 'new';
@@ -73,6 +77,8 @@ export default function BibleScreen() {
         <SearchPill label="Search the Bible" onPress={() => router.push('/search')} />
       </View>
 
+      <SavedVerses />
+
       <View style={styles.toggle} accessibilityRole="tablist">
         {TESTAMENTS.map((t) => {
           const selected = t.key === testament;
@@ -123,6 +129,31 @@ export default function BibleScreen() {
   );
 }
 
+/** Verses saved in the reader, newest first; each opens its chapter there. Nothing until one is saved. */
+function SavedVerses() {
+  const router = useRouter();
+  const { items: verses, setSaved } = useSavedVerses();
+  if (!verses?.length) return null;
+  return (
+    <SavedList
+      title="Saved Verses"
+      style={styles.saved}
+      rows={verses.map((v) => ({
+        key: verseKey(v),
+        title: verseReference(v),
+        line: v.text,
+        maxLines: 2,
+        onPress: () =>
+          router.push({
+            pathname: '/read/[book]/[chapter]',
+            params: { book: v.book, chapter: String(v.chapter), verse: String(v.verse) },
+          }),
+        action: <VerseBookmark verse={v} saved onChange={setSaved} style={styles.savedBookmark} />,
+      }))}
+    />
+  );
+}
+
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
@@ -141,6 +172,13 @@ const styles = StyleSheet.create({
   },
   search: {
     marginTop: BIBLE.searchMarginTop,
+  },
+  saved: {
+    marginTop: SAVED_LIST.sectionMarginTop,
+    marginBottom: SAVED_LIST.marginTop,
+  },
+  savedBookmark: {
+    marginRight: SAVED_LIST.gap,
   },
   toggle: {
     marginTop: BIBLE.toggleMarginTop,
